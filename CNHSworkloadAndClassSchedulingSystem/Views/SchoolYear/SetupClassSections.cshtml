@@ -1,0 +1,198 @@
+﻿
+@model CNHSworkloadAndClassSchedulingSystem.Models.ViewModels.SchoolYearClassSectionSetupViewModel
+
+@{
+    ViewData["Title"] = "Set Up Class Sections";
+}
+
+<div class="container mt-4">
+
+    <div class="card shadow-sm border-0">
+
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0">
+                <i class="bi bi-diagram-3"></i>
+                Set Up Class Sections
+            </h4>
+        </div>
+
+        <div class="card-body p-4">
+
+            <h5 class="fw-bold">
+                School Year: @Model.SchoolYearLabel
+            </h5>
+
+            @if (!string.IsNullOrEmpty(Model.PreviousSchoolYearLabel))
+            {
+                <p class="text-muted">
+                    Select the class sections you want to reuse from
+                    @Model.PreviousSchoolYearLabel.
+                </p>
+            }
+            else
+            {
+                <div class="alert alert-info">
+                    There is no immediately preceding school year
+                    available. You can create new class sections manually.
+                </div>
+            }
+
+            <form asp-action="SaveClassSections" method="post">
+
+                @Html.AntiForgeryToken()
+
+                <input type="hidden"
+                       asp-for="SchoolYearID" />
+
+                @if (Model.PreviousSchoolYearID.HasValue)
+                {
+                    <input type="hidden"
+                           asp-for="PreviousSchoolYearID" />
+                }
+
+                <input type="hidden"
+                       asp-for="SchoolYearLabel" />
+
+                <input type="hidden"
+                       asp-for="PreviousSchoolYearLabel" />
+
+                @if (Model.PreviousClassSections.Any())
+                {
+                    <div class="mb-3">
+
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+
+                            <h5 class="fw-bold mb-0">
+                                Available Previous Sections
+                            </h5>
+
+                            <div>
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-primary"
+                                        id="selectAll">
+                                    Select All
+                                </button>
+
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-secondary"
+                                        id="clearAll">
+                                    Clear
+                                </button>
+                            </div>
+
+                        </div>
+
+                        <div class="table-responsive">
+
+                            <table class="table table-bordered table-hover align-middle">
+
+                                <thead class="table-light">
+                                    <tr>
+                                        <th style="width: 60px;">Select</th>
+                                        <th>Department</th>
+                                        <th>Grade Level</th>
+                                        <th>Section Name</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+
+                                    @for (int i = 0; i < Model.PreviousClassSections.Count; i++)
+                                    {
+                                        <tr>
+                                            <td class="text-center">
+
+                                                <input type="hidden"
+                                                       asp-for="PreviousClassSections[i].ClassSectionID" />
+
+                                                <input type="hidden"
+                                                       asp-for="PreviousClassSections[i].Department" />
+
+                                                <input type="hidden"
+                                                       asp-for="PreviousClassSections[i].GradeLevel" />
+
+                                                <input type="hidden"
+                                                       asp-for="PreviousClassSections[i].SectionName" />
+
+                                                <input asp-for="PreviousClassSections[i].IsSelected"
+                                                       class="form-check-input section-checkbox" />
+
+                                            </td>
+
+                                            <td>
+                                                @Model.PreviousClassSections[i].Department
+                                            </td>
+
+                                            <td>
+                                                Grade @Model.PreviousClassSections[i].GradeLevel
+                                            </td>
+
+                                            <td>
+                                                @Model.PreviousClassSections[i].SectionName
+                                            </td>
+                                        </tr>
+                                    }
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted">
+                        No previous class sections are available for reuse.
+                    </p>
+                }
+
+                <hr />
+
+                <div class="d-flex gap-2">
+
+                    <button type="submit"
+                            class="btn btn-success">
+                        <i class="bi bi-arrow-repeat"></i>
+                        Continue
+                    </button>
+
+                    <a asp-action="Index"
+                       class="btn btn-secondary">
+                        <i class="bi bi-arrow-left-circle"></i>
+                        Back
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+
+    <script>
+
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const checkboxes =
+                document.querySelectorAll(".section-checkbox");
+
+            document.getElementById("selectAll")?.addEventListener("click", function () {
+                checkboxes.forEach(checkbox => checkbox.checked = true);
+            });
+
+            document.getElementById("clearAll")?.addEventListener("click", function () {
+                checkboxes.forEach(checkbox => checkbox.checked = false);
+            });
+
+        });
+
+    </script>
+
+}

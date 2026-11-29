@@ -138,6 +138,9 @@ namespace CNHSworkloadAndClassSchedulingSystem.Migrations
                     b.Property<int>("GradeLevel")
                         .HasColumnType("int");
 
+                    b.Property<bool>("IsArchived")
+                        .HasColumnType("bit");
+
                     b.Property<int?>("PreviousClassSectionID")
                         .HasColumnType("int");
 
@@ -186,6 +189,45 @@ namespace CNHSworkloadAndClassSchedulingSystem.Migrations
                         .IsUnique();
 
                     b.ToTable("ClassSectionSchedules");
+                });
+
+            modelBuilder.Entity("CNHSworkloadAndClassSchedulingSystem.Models.Domain.PreferredSubjectTeacher", b =>
+                {
+                    b.Property<int>("PreferredSubjectTeacherID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("PreferredSubjectTeacherID"));
+
+                    b.Property<int>("Department")
+                        .HasColumnType("int");
+
+                    b.Property<int>("GradeLevel")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("SchoolYearID")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SubjectID")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TeacherID")
+                        .HasColumnType("int");
+
+                    b.HasKey("PreferredSubjectTeacherID");
+
+                    b.HasIndex("SubjectID");
+
+                    b.HasIndex("TeacherID");
+
+                    b.HasIndex("SchoolYearID", "Department", "GradeLevel", "SubjectID")
+                        .IsUnique()
+                        .HasFilter("[IsActive] = 1");
+
+                    b.ToTable("PreferredSubjectTeachers");
                 });
 
             modelBuilder.Entity("CNHSworkloadAndClassSchedulingSystem.Models.Domain.Schedule", b =>
@@ -254,13 +296,46 @@ namespace CNHSworkloadAndClassSchedulingSystem.Migrations
                     b.Property<int>("DifficultyLevel")
                         .HasColumnType("int");
 
+                    b.Property<int>("GradeLevel")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("SubjectAreaID")
+                        .HasColumnType("int");
+
                     b.Property<string>("SubjectName")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
 
                     b.HasKey("SubjectID");
 
-                    b.ToTable("Subject");
+                    b.HasIndex("SubjectAreaID");
+
+                    b.ToTable("Subjects");
+                });
+
+            modelBuilder.Entity("CNHSworkloadAndClassSchedulingSystem.Models.Domain.SubjectArea", b =>
+                {
+                    b.Property<int>("SubjectAreaID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("SubjectAreaID"));
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("SubjectAreaName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("SubjectAreaID");
+
+                    b.ToTable("SubjectAreas");
                 });
 
             modelBuilder.Entity("CNHSworkloadAndClassSchedulingSystem.Models.Domain.SubjectOffering", b =>
@@ -292,7 +367,7 @@ namespace CNHSworkloadAndClassSchedulingSystem.Migrations
                     b.HasIndex("SubjectID", "ClassSectionID", "TermID")
                         .IsUnique();
 
-                    b.ToTable("SubjectOffering");
+                    b.ToTable("SubjectOfferings");
                 });
 
             modelBuilder.Entity("CNHSworkloadAndClassSchedulingSystem.Models.Domain.Teacher", b =>
@@ -333,6 +408,9 @@ namespace CNHSworkloadAndClassSchedulingSystem.Migrations
                     b.Property<bool>("CountsTowardWorkload")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
                     b.Property<int>("TeacherAssignmentID")
                         .HasColumnType("int");
 
@@ -349,7 +427,8 @@ namespace CNHSworkloadAndClassSchedulingSystem.Migrations
                     b.HasIndex("TermID");
 
                     b.HasIndex("TeacherAssignmentID", "TermID", "AncillaryDutyID")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("[IsActive] = 1");
 
                     b.ToTable("TeacherAncillaryDuties");
                 });
@@ -362,7 +441,7 @@ namespace CNHSworkloadAndClassSchedulingSystem.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("TeacherExpertiseID"));
 
-                    b.Property<int>("SubjectID")
+                    b.Property<int>("SubjectAreaID")
                         .HasColumnType("int");
 
                     b.Property<int>("TeacherID")
@@ -370,9 +449,9 @@ namespace CNHSworkloadAndClassSchedulingSystem.Migrations
 
                     b.HasKey("TeacherExpertiseID");
 
-                    b.HasIndex("SubjectID");
+                    b.HasIndex("SubjectAreaID");
 
-                    b.HasIndex("TeacherID", "SubjectID")
+                    b.HasIndex("TeacherID", "SubjectAreaID")
                         .IsUnique();
 
                     b.ToTable("TeacherExpertises");
@@ -683,6 +762,33 @@ namespace CNHSworkloadAndClassSchedulingSystem.Migrations
                     b.Navigation("TimeSchedule");
                 });
 
+            modelBuilder.Entity("CNHSworkloadAndClassSchedulingSystem.Models.Domain.PreferredSubjectTeacher", b =>
+                {
+                    b.HasOne("CNHSworkloadAndClassSchedulingSystem.Models.Domain.SchoolYear", "SchoolYear")
+                        .WithMany()
+                        .HasForeignKey("SchoolYearID")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("CNHSworkloadAndClassSchedulingSystem.Models.Domain.Subject", "Subject")
+                        .WithMany()
+                        .HasForeignKey("SubjectID")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("CNHSworkloadAndClassSchedulingSystem.Models.Domain.Teacher", "Teacher")
+                        .WithMany()
+                        .HasForeignKey("TeacherID")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("SchoolYear");
+
+                    b.Navigation("Subject");
+
+                    b.Navigation("Teacher");
+                });
+
             modelBuilder.Entity("CNHSworkloadAndClassSchedulingSystem.Models.Domain.Schedule", b =>
                 {
                     b.HasOne("CNHSworkloadAndClassSchedulingSystem.Models.Domain.SubjectOffering", "SubjectOffering")
@@ -708,6 +814,17 @@ namespace CNHSworkloadAndClassSchedulingSystem.Migrations
                     b.Navigation("Teacher");
 
                     b.Navigation("TimePeriod");
+                });
+
+            modelBuilder.Entity("CNHSworkloadAndClassSchedulingSystem.Models.Domain.Subject", b =>
+                {
+                    b.HasOne("CNHSworkloadAndClassSchedulingSystem.Models.Domain.SubjectArea", "SubjectArea")
+                        .WithMany("Subjects")
+                        .HasForeignKey("SubjectAreaID")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("SubjectArea");
                 });
 
             modelBuilder.Entity("CNHSworkloadAndClassSchedulingSystem.Models.Domain.SubjectOffering", b =>
@@ -766,9 +883,9 @@ namespace CNHSworkloadAndClassSchedulingSystem.Migrations
 
             modelBuilder.Entity("CNHSworkloadAndClassSchedulingSystem.Models.Domain.TeacherExpertise", b =>
                 {
-                    b.HasOne("CNHSworkloadAndClassSchedulingSystem.Models.Domain.Subject", "Subject")
+                    b.HasOne("CNHSworkloadAndClassSchedulingSystem.Models.Domain.SubjectArea", "SubjectArea")
                         .WithMany("TeacherExpertises")
-                        .HasForeignKey("SubjectID")
+                        .HasForeignKey("SubjectAreaID")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
@@ -778,7 +895,7 @@ namespace CNHSworkloadAndClassSchedulingSystem.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Subject");
+                    b.Navigation("SubjectArea");
 
                     b.Navigation("Teacher");
                 });
@@ -903,6 +1020,11 @@ namespace CNHSworkloadAndClassSchedulingSystem.Migrations
             modelBuilder.Entity("CNHSworkloadAndClassSchedulingSystem.Models.Domain.Subject", b =>
                 {
                     b.Navigation("SubjectOfferings");
+                });
+
+            modelBuilder.Entity("CNHSworkloadAndClassSchedulingSystem.Models.Domain.SubjectArea", b =>
+                {
+                    b.Navigation("Subjects");
 
                     b.Navigation("TeacherExpertises");
                 });

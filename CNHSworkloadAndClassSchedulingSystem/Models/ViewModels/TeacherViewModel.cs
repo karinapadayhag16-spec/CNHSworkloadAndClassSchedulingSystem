@@ -1,5 +1,4 @@
-﻿
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using CNHSworkloadAndClassSchedulingSystem.Models.Enums;
 
@@ -24,7 +23,13 @@ namespace CNHSworkloadAndClassSchedulingSystem.Models.ViewModels
         // School year for the teacher's assignment
         public int SchoolYearID { get; set; }
 
-        // Dropdown data
+        // Department dropdown data
         public List<SelectListItem> Departments { get; set; } = new();
+
+        // Selected subject areas of expertise
+        public List<int> SelectedSubjectAreaIDs { get; set; } = new();
+
+        // Available active subject areas
+        public List<SelectListItem> AvailableSubjectAreas { get; set; } = new();
     }
 }

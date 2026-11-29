@@ -1,0 +1,70 @@
+﻿@model IEnumerable<CNHSworkloadAndClassSchedulingSystem.Models.Domain.PreferredSubjectTeacher>
+
+@{
+    ViewData["Title"] = "Inactive Preferred Teachers";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h2>Inactive Preferred Teachers</h2>
+            <p class="text-muted mb-0">
+                School Year: @ViewBag.ActiveSchoolYear
+            </p>
+        </div>
+
+        <a asp-action="Index" class="btn btn-secondary">
+            Back to Preferred Teachers
+        </a>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            There are no inactive preferred teacher assignments
+            for the active school year.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped align-middle">
+                <thead>
+                    <tr>
+                        <th>Department</th>
+                        <th>Grade Level</th>
+                        <th>Subject</th>
+                        <th>Preferred Teacher</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.Department</td>
+                            <td>@item.GradeLevel</td>
+                            <td>@item.Subject.SubjectName</td>
+                            <td>
+                                @item.Teacher.FirstName @item.Teacher.LastName
+                            </td>
+                            <td>
+                                <form asp-action="Reactivate"
+                                      asp-route-id="@item.PreferredSubjectTeacherID"
+                                      method="post"
+                                      onsubmit="return confirm('Are you sure you want to reactivate this preferred teacher assignment?');">
+
+                                    @Html.AntiForgeryToken()
+
+                                    <button type="submit" class="btn btn-success btn-sm">
+                                        <i class="bi bi-arrow-counterclockwise"></i> Reactivate
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

@@ -1,0 +1,475 @@
+﻿
+@model CNHSworkloadAndClassSchedulingSystem.Models.ViewModels.BulkSubjectOfferingViewModel
+
+@{
+    ViewData["Title"] = "Bulk Subject Assignment";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Bulk Subject Assignment</h2>
+            <p class="text-muted mb-0">
+                Assign multiple subjects with individual weekly instructional minutes to multiple class sections.
+            </p>
+        </div>
+
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i> Back to Subject Offerings
+        </a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <form asp-action="BulkCreate" method="post">
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="ModelOnly"
+                     class="alert alert-danger"></div>
+
+                <h5 class="mb-3">Assignment Details</h5>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Department" class="form-label">Department</label>
+                        <select asp-for="Department"
+                                asp-items="Model.Departments"
+                                class="form-select"
+                                id="Department">
+                            <option value="">-- Select Department --</option>
+                        </select>
+                        <span asp-validation-for="Department" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="GradeLevel" class="form-label">Grade Level</label>
+                        <select asp-for="GradeLevel"
+                                asp-items="Model.GradeLevels"
+                                class="form-select"
+                                id="GradeLevel">
+                            <option value="">-- Select Grade Level --</option>
+                        </select>
+                        <span asp-validation-for="GradeLevel" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="TermID" class="form-label">Term</label>
+                    <select asp-for="TermID"
+                            asp-items="Model.Terms"
+                            class="form-select">
+                        <option value="">-- Select Term --</option>
+                    </select>
+                    <span asp-validation-for="TermID" class="text-danger"></span>
+                </div>
+
+                <hr />
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <h5 class="mb-1">Select Subjects</h5>
+                        <p class="text-muted small mb-0">
+                            Add each subject and specify its required instructional minutes per week.
+                        </p>
+                    </div>
+
+                    <button type="button" id="addSubject"
+                            class="btn btn-sm btn-outline-primary">
+                        <i class="bi bi-plus-circle me-1"></i> Add Subject
+                    </button>
+                </div>
+
+                <div id="subjectContainer">
+                    <p class="text-muted" id="subjectMessage">
+                        Select a grade level to load available subjects.
+                    </p>
+                </div>
+
+                <span asp-validation-for="Subjects" class="text-danger"></span>
+
+                <hr />
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <h5 class="mb-1">Select Class Sections</h5>
+                        <p class="text-muted small mb-0">
+                            Only sections matching the selected department and grade level will be displayed.
+                        </p>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="button" id="selectAll"
+                                class="btn btn-sm btn-outline-primary">
+                            Select All
+                        </button>
+
+                        <button type="button" id="clearSelection"
+                                class="btn btn-sm btn-outline-secondary">
+                            Clear
+                        </button>
+                    </div>
+                </div>
+
+                <div class="mb-2">
+                    <span class="badge bg-primary">
+                        Selected: <span id="selectedCount">0</span>
+                    </span>
+                </div>
+
+                <div id="sectionContainer"
+                     class="border rounded p-3"
+                     style="min-height: 100px;">
+
+                    <p class="text-muted mb-0" id="sectionMessage">
+                        Select a department and grade level to load available class sections.
+                    </p>
+
+                    <div id="sectionList" class="row"></div>
+                </div>
+
+                <span asp-validation-for="SelectedClassSectionIDs"
+                      class="text-danger"></span>
+
+                <div class="d-flex justify-content-end gap-2 mt-4">
+                    <a asp-action="Index" class="btn btn-outline-secondary">
+                        Cancel
+                    </a>
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save me-1"></i>
+                        Assign to Selected Sections
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const departmentSelect = document.getElementById("Department");
+            const gradeLevelSelect = document.getElementById("GradeLevel");
+
+            const subjectContainer = document.getElementById("subjectContainer");
+            const subjectMessage = document.getElementById("subjectMessage");
+            const addSubjectButton = document.getElementById("addSubject");
+            addSubjectButton.disabled = true;
+
+            const sectionList = document.getElementById("sectionList");
+            const sectionMessage = document.getElementById("sectionMessage");
+            const selectedCount = document.getElementById("selectedCount");
+
+            const selectAllButton = document.getElementById("selectAll");
+            const clearSelectionButton = document.getElementById("clearSelection");
+
+            const sectionsUrl = '@Url.Action("GetClassSections", "SubjectOffering")';
+            const subjectsUrl = '@Url.Action("GetSubjects", "SubjectOffering")';
+
+            const gradeOptions = {
+                JHS: [7, 8, 9, 10],
+                SHS: [11, 12]
+            };
+
+            let availableSubjects = [];
+            let subjectRowIndex = 0;
+
+            function updateSelectedCount() {
+                const checked = sectionList.querySelectorAll(
+                    'input[name="SelectedClassSectionIDs"]:checked'
+                );
+
+                selectedCount.textContent = checked.length;
+            }
+
+            function clearSections(message) {
+                sectionList.innerHTML = "";
+                sectionMessage.textContent = message;
+                sectionMessage.classList.remove("d-none");
+                updateSelectedCount();
+            }
+
+            function clearSubjects(message) {
+                subjectContainer.innerHTML = "";
+
+                const paragraph = document.createElement("p");
+                paragraph.className = "text-muted";
+                paragraph.textContent = message;
+
+                subjectContainer.appendChild(paragraph);
+
+                availableSubjects = [];
+                subjectRowIndex = 0;
+
+                addSubjectButton.disabled = true;
+            }
+
+            function filterGradeLevels() {
+                const department = departmentSelect.value;
+
+                gradeLevelSelect.innerHTML =
+                    '<option value="">-- Select Grade Level --</option>';
+
+                const grades = gradeOptions[department] || [];
+
+                grades.forEach(function (grade) {
+                    const option = document.createElement("option");
+                    option.value = grade;
+                    option.textContent = "Grade " + grade;
+                    gradeLevelSelect.appendChild(option);
+                });
+
+                clearSections(
+                    "Select a grade level to load available class sections."
+                );
+
+                clearSubjects(
+                    "Select a grade level to load available subjects."
+                );
+            }
+
+            function addSubjectRow() {
+
+                if (availableSubjects.length === 0) {
+                    alert("No available subjects. Please select a grade level first.");
+                    return;
+                }
+
+                const rowIndex = subjectRowIndex++;
+
+                const row = document.createElement("div");
+                row.className = "row align-items-end mb-3 subject-row";
+
+                const subjectColumn = document.createElement("div");
+                subjectColumn.className = "col-md-6";
+
+                const subjectLabel = document.createElement("label");
+                subjectLabel.className = "form-label";
+                subjectLabel.textContent = "Subject";
+
+                const subjectSelect = document.createElement("select");
+                subjectSelect.className = "form-select";
+                subjectSelect.name = `Subjects[${rowIndex}].SubjectID`;
+                subjectSelect.required = true;
+
+                const defaultOption = document.createElement("option");
+                defaultOption.value = "";
+                defaultOption.textContent = "-- Select Subject --";
+                subjectSelect.appendChild(defaultOption);
+
+                availableSubjects.forEach(function (subject) {
+                    const option = document.createElement("option");
+                    option.value = subject.id;
+                    option.textContent = subject.text;
+                    subjectSelect.appendChild(option);
+                });
+
+                subjectColumn.appendChild(subjectLabel);
+                subjectColumn.appendChild(subjectSelect);
+
+                const minutesColumn = document.createElement("div");
+                minutesColumn.className = "col-md-4";
+
+                const minutesLabel = document.createElement("label");
+                minutesLabel.className = "form-label";
+                minutesLabel.textContent = "Required Minutes Per Week";
+
+                const minutesInput = document.createElement("input");
+                minutesInput.type = "number";
+                minutesInput.name =
+                    `Subjects[${rowIndex}].RequiredMinutesPerWeek`;
+                minutesInput.className = "form-control";
+                minutesInput.min = "1";
+                minutesInput.max = "1800";
+                minutesInput.required = true;
+                minutesInput.placeholder = "e.g. 300";
+
+                minutesColumn.appendChild(minutesLabel);
+                minutesColumn.appendChild(minutesInput);
+
+                const buttonColumn = document.createElement("div");
+                buttonColumn.className = "col-md-2 mb-1";
+
+                const removeButton = document.createElement("button");
+                removeButton.type = "button";
+                removeButton.className = "btn btn-outline-danger w-100";
+                removeButton.innerHTML =
+                    '<i class="bi bi-trash"></i> Remove';
+
+                removeButton.addEventListener("click", function () {
+                    row.remove();
+                });
+
+                buttonColumn.appendChild(removeButton);
+
+                row.appendChild(subjectColumn);
+                row.appendChild(minutesColumn);
+                row.appendChild(buttonColumn);
+
+                subjectContainer.appendChild(row);
+            }
+
+            
+            async function loadSubjects() {
+
+                const gradeLevel = gradeLevelSelect.value;
+
+                clearSubjects("Loading subjects...");
+
+                if (!gradeLevel) {
+                    clearSubjects("Select a grade level to load available subjects.");
+                    return;
+                }
+
+                try {
+                    const url = new URL(subjectsUrl, window.location.origin);
+                    url.searchParams.append("gradeLevel", gradeLevel);
+
+                    const response = await fetch(url);
+
+                    if (!response.ok) {
+                        throw new Error("Unable to load subjects.");
+                    }
+
+                    const subjects = await response.json();
+
+                    if (subjects.length === 0) {
+                        clearSubjects("No available subjects for this grade level.");
+                        return;
+                    }
+
+                    // Clear the loading message without resetting availableSubjects.
+                    subjectContainer.innerHTML = "";
+
+                    // Preserve the subjects returned by the server.
+                    availableSubjects = subjects;
+                    subjectRowIndex = 0;
+
+                    addSubjectButton.disabled = false;
+
+                    // Automatically add the first subject row.
+                    addSubjectRow();
+
+                } catch (error) {
+                    console.error(error);
+                    clearSubjects("Error loading subjects. Please try again.");
+                }
+            }
+
+
+            async function loadClassSections() {
+
+                const department = departmentSelect.value;
+                const gradeLevel = gradeLevelSelect.value;
+
+                clearSections("Loading class sections...");
+
+                if (!department || !gradeLevel) {
+                    clearSections(
+                        "Select a department and grade level to load available class sections."
+                    );
+                    return;
+                }
+
+                try {
+                    const url = new URL(sectionsUrl, window.location.origin);
+
+                    url.searchParams.append("department", department);
+                    url.searchParams.append("gradeLevel", gradeLevel);
+
+                    const response = await fetch(url);
+
+                    if (!response.ok) {
+                        throw new Error("Unable to load class sections.");
+                    }
+
+                    const sections = await response.json();
+
+                    sectionList.innerHTML = "";
+
+                    if (sections.length === 0) {
+                        clearSections("No available class sections for this selection.");
+                        return;
+                    }
+
+                    sectionMessage.classList.add("d-none");
+
+                    sections.forEach(function (section) {
+
+                        const column = document.createElement("div");
+                        column.className = "col-md-6 col-lg-4 mb-2";
+
+                        const wrapper = document.createElement("div");
+                        wrapper.className = "form-check border rounded p-3 ps-5";
+
+                        const checkbox = document.createElement("input");
+                        checkbox.type = "checkbox";
+                        checkbox.className = "form-check-input";
+                        checkbox.name = "SelectedClassSectionIDs";
+                        checkbox.value = section.id;
+                        checkbox.id = "section_" + section.id;
+
+                        const label = document.createElement("label");
+                        label.className = "form-check-label";
+                        label.htmlFor = checkbox.id;
+                        label.textContent = section.text;
+
+                        checkbox.addEventListener("change", updateSelectedCount);
+
+                        wrapper.appendChild(checkbox);
+                        wrapper.appendChild(label);
+
+                        column.appendChild(wrapper);
+                        sectionList.appendChild(column);
+                    });
+
+                    updateSelectedCount();
+
+                } catch (error) {
+                    console.error(error);
+                    clearSections("Error loading class sections. Please try again.");
+                }
+            }
+
+            addSubjectButton.addEventListener("click", addSubjectRow);
+
+            departmentSelect.addEventListener("change", filterGradeLevels);
+
+            gradeLevelSelect.addEventListener("change", function () {
+                loadClassSections();
+                loadSubjects();
+            });
+
+            selectAllButton.addEventListener("click", function () {
+                const checkboxes = sectionList.querySelectorAll(
+                    'input[name="SelectedClassSectionIDs"]'
+                );
+
+                checkboxes.forEach(function (checkbox) {
+                    checkbox.checked = true;
+                });
+
+                updateSelectedCount();
+            });
+
+            clearSelectionButton.addEventListener("click", function () {
+                const checkboxes = sectionList.querySelectorAll(
+                    'input[name="SelectedClassSectionIDs"]'
+                );
+
+                checkboxes.forEach(function (checkbox) {
+                    checkbox.checked = false;
+                });
+
+                updateSelectedCount();
+            });
+
+            filterGradeLevels();
+        });
+    </script>
+}

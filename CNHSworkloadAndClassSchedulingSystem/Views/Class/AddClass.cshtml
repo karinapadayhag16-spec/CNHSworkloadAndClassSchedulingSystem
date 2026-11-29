@@ -41,7 +41,6 @@
                                     id="SchoolYearID">
                                 <option value="">Select School Year</option>
                             </select>
-
                             <span asp-validation-for="SchoolYearID"
                                   class="text-danger"></span>
                         </div>
@@ -131,7 +130,30 @@
                             </div>
 
                         </div>
+                        <!-- OPTIONAL TIME SCHEDULE -->
+                        <div class="mb-3">
+                            <label asp-for="TimeScheduleId"
+                                   class="form-label fw-bold">
+                                Time Schedule
+                            </label>
 
+                            <select asp-for="TimeScheduleId"
+                                    asp-items="Model.AvailableTimeSchedules"
+                                    class="form-select"
+                                    id="TimeScheduleId">
+
+                                <option value="">No Time Schedule Assigned Yet</option>
+                            </select>
+
+                            <span asp-validation-for="TimeScheduleId"
+                                  class="text-danger"></span>
+
+                            <div class="form-text">
+                                Optional. If selected, this time schedule will be assigned
+                                to the class section for all terms in the active school year.
+                                You can also assign or update it later.
+                            </div>
+                        </div>
                         <hr class="my-4" />
 
                         <!-- BUTTONS -->

@@ -7,11 +7,32 @@
 
 <div class="container mt-4">
 
-    <div class="d-flex justify-content-between align-items-center mb-3">
+    
+<div class="d-flex justify-content-between align-items-center mb-3">
 
-        <h2 class="fw-bold">
-            Class Management
-        </h2>
+    <h2 class="fw-bold">
+        Class Management
+    </h2>
+
+    <div class="d-flex gap-2">
+
+        <a asp-controller="Class"
+           asp-action="AssignClassTimeSchedule"
+           class="btn btn-outline-primary"
+           data-bs-toggle="tooltip"
+           data-bs-placement="top"
+           title="Assign a time schedule to multiple class sections">
+
+            <i class="bi bi-calendar-week"></i>
+            Assign Time Schedule
+
+        </a>
+        <a asp-controller="Class"
+           asp-action="ArchivedClassSections"
+           class="btn btn-secondary">
+            <i class="bi bi-archive"></i>
+            Archived Classes
+        </a>
 
         <a asp-controller="Class"
            asp-action="AddClass"
@@ -24,8 +45,20 @@
             Add Class
 
         </a>
+        <a asp-controller="SubjectOffering"
+           asp-action="Index"
+           class="btn btn-outline-success"
+           data-bs-toggle="tooltip"
+           title="Manage subject offerings for all class sections">
 
+            <i class="bi bi-journal-check"></i>
+            Subject Offerings
+
+        </a>
     </div>
+
+</div>
+
 
     @if (TempData["ErrorMessage"] != null)
     {
@@ -68,11 +101,12 @@
         <thead class="table-dark">
 
             <tr>
-                <th width="80">#</th>
+                <th width="60">#</th>
                 <th>Department</th>
                 <th>Grade Level</th>
                 <th>Section</th>
                 <th>Adviser</th>
+                <th>Assigned Time Schedule</th>
                 <th width="150">Actions</th>
             </tr>
 
@@ -123,6 +157,48 @@
                             }
 
                         </td>
+                                             
+                        <td class="text-start">
+
+                            @if (classSection.ScheduleAssignments != null &&
+                                 classSection.ScheduleAssignments.Any())
+                            {
+                                var schedules = classSection.ScheduleAssignments
+                                    .Where(a => a.TimeSchedule != null)
+                                    .Select(a => a.TimeSchedule)
+                                    .GroupBy(ts => ts.TimeScheduleId)
+                                    .Select(g => g.First())
+                                    .ToList();
+
+                                @if (schedules.Any())
+                                {
+                                    @foreach (var schedule in schedules)
+                                    {
+                                        <div class="mb-1">
+                                            <i class="bi bi-calendar-week me-1"></i>
+                                            <strong>@schedule.ScheduleName</strong>
+                                            <span class="text-muted">
+                                                (V@(schedule.VersionNumber))
+                                            </span>
+                                        </div>
+                                    }
+                                }
+                                else
+                                {
+                                    <span class="text-muted fst-italic">
+                                        No assigned time schedule yet
+                                    </span>
+                                }
+                            }
+                            else
+                            {
+                                <span class="text-muted fst-italic">
+                                    No assigned time schedule yet
+                                </span>
+                            }
+
+                        </td>
+
 
                         <td>
 
@@ -138,7 +214,24 @@
                                 Edit
 
                             </a>
+                            <form asp-controller="Class"
+                                  asp-action="ArchiveClass"
+                                  asp-route-id="@classSection.ClassSectionID"
+                                  method="post"
+                                  class="d-inline"
+                                  onsubmit="return confirm('Are you sure you want to archive this class section? It will no longer be available in active class operations.');">
 
+                                <button type="submit"
+                                        class="btn btn-danger btn-sm"
+                                        data-bs-toggle="tooltip"
+                                        title="Archive this class section">
+
+                                    <i class="bi bi-archive"></i>
+                                    Archive
+
+                                </button>
+
+                            </form>
                         </td>
 
                     </tr>
@@ -150,7 +243,7 @@
             {
                 <tr>
 
-                    <td colspan="6"
+                    <td colspan="7"
                         class="text-muted py-4">
 
                         No classes have been added yet.

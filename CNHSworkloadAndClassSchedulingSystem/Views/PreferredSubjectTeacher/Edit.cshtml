@@ -1,0 +1,182 @@
+﻿
+@model CNHSworkloadAndClassSchedulingSystem.Models.ViewModels.PreferredSubjectTeacherViewModel
+
+@using CNHSworkloadAndClassSchedulingSystem.Models.Enums
+
+@{
+    ViewData["Title"] = "Edit Preferred Teacher";
+}
+
+<div class="container-fluid">
+    <div class="mb-4">
+        <h2>Edit Preferred Subject Teacher</h2>
+        <p class="text-muted">
+            Update the preferred teacher assignment for this subject.
+        </p>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            <form asp-action="Edit" method="post">
+
+                <input asp-for="PreferredSubjectTeacherID" type="hidden" />
+                <input asp-for="SchoolYearID" type="hidden" />
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3"></div>
+
+                <div class="mb-3">
+                    <label class="form-label">School Year</label>
+                    <input value="@ViewBag.ActiveSchoolYear"
+                           class="form-control"
+                           readonly />
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Department" class="form-label">
+                        Department
+                    </label>
+
+                    <select asp-for="Department"
+                            class="form-select">
+                        <option value="">Select Department</option>
+
+                        @foreach (var department in Enum.GetValues<Department>())
+                        {
+                            <option value="@((int)department)">
+                                @department
+                            </option>
+                        }
+                    </select>
+
+                    <span asp-validation-for="Department"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="GradeLevel" class="form-label">
+                        Grade Level
+                    </label>
+
+                    <select asp-for="GradeLevel"
+                            class="form-select"
+                            id="GradeLevel">
+                        <option value="">Select Grade Level</option>
+
+                        @for (int grade = 7; grade <= 12; grade++)
+                        {
+                            <option value="@grade">
+                                Grade @grade
+                            </option>
+                        }
+                    </select>
+
+                    <span asp-validation-for="GradeLevel"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="SubjectID" class="form-label">
+                        Subject
+                    </label>
+
+                    <select asp-for="SubjectID"
+                            asp-items="Model.AvailableSubjects"
+                            class="form-select"
+                            id="SubjectID">
+                        <option value="">Select Subject</option>
+                    </select>
+
+                    <span asp-validation-for="SubjectID"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="TeacherID" class="form-label">
+                        Preferred Teacher
+                    </label>
+
+                    <select asp-for="TeacherID"
+                            asp-items="Model.AvailableTeachers"
+                            class="form-select">
+                        <option value="">Select Preferred Teacher</option>
+                    </select>
+
+                    <span asp-validation-for="TeacherID"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save"></i>
+                        Save Changes
+                    </button>
+
+                    <a asp-action="Index" class="btn btn-secondary">
+                        Cancel
+                    </a>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById("GradeLevel").addEventListener("change", async function () {
+
+        const gradeLevel = this.value;
+        const subjectDropdown = document.getElementById("SubjectID");
+
+        subjectDropdown.innerHTML =
+            '<option value="">Loading subjects...</option>';
+
+        subjectDropdown.disabled = true;
+
+        if (!gradeLevel) {
+            subjectDropdown.innerHTML =
+                '<option value="">Select a grade level first</option>';
+            return;
+        }
+
+        try {
+            const url =
+                '@Url.Action("GetSubjectsByGradeLevel", "PreferredSubjectTeacher")'
+                + '?gradeLevel=' + encodeURIComponent(gradeLevel);
+
+            const response = await fetch(url);
+
+            if (!response.ok) {
+                throw new Error("Unable to retrieve subjects.");
+            }
+
+            const subjects = await response.json();
+
+            subjectDropdown.innerHTML =
+                '<option value="">Select Subject</option>';
+
+            subjects.forEach(subject => {
+                const option = document.createElement("option");
+
+                option.value = subject.value;
+                option.textContent = subject.text;
+
+                subjectDropdown.appendChild(option);
+            });
+
+            subjectDropdown.disabled = subjects.length === 0;
+
+            if (subjects.length === 0) {
+                subjectDropdown.innerHTML =
+                    '<option value="">No active subjects available</option>';
+            }
+        }
+        catch (error) {
+            subjectDropdown.innerHTML =
+                '<option value="">Error loading subjects</option>';
+
+            console.error(error);
+        }
+    });
+</script>

@@ -1,0 +1,97 @@
+﻿
+@model CNHSworkloadAndClassSchedulingSystem.Models.ViewModels.SubjectViewModel
+
+@{
+    ViewData["Title"] = "Add Subject";
+}
+
+<div class="container-fluid">
+    <div class="mb-4">
+        <h2>Add Subject</h2>
+        <p class="text-muted mb-0">
+            Add a new subject to the school's subject catalog.
+        </p>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <form asp-action="Create" method="post">
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3"></div>
+
+                <div class="mb-3">
+                    <label asp-for="SubjectName"
+                           class="form-label">Subject Name</label>
+
+                    <input asp-for="SubjectName"
+                           class="form-control"
+                           placeholder="e.g. Science, Mathematics, English" />
+
+                    <span asp-validation-for="SubjectName"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="GradeLevel"
+                           class="form-label">Grade Level</label>
+
+                    <select asp-for="GradeLevel"
+                            asp-items="Model.AvailableGradeLevels"
+                            class="form-select">
+                        <option value="">-- Select Grade Level --</option>
+                    </select>
+
+                    <span asp-validation-for="GradeLevel"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="SubjectAreaID"
+                           class="form-label">Subject Area</label>
+
+                    <select asp-for="SubjectAreaID"
+                            asp-items="Model.AvailableSubjectAreas"
+                            class="form-select">
+                        <option value="">-- Select Subject Area --</option>
+                    </select>
+
+                    <span asp-validation-for="SubjectAreaID"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="DifficultyLevel"
+                           class="form-label">Difficulty Level</label>
+
+                    <select asp-for="DifficultyLevel"
+                            asp-items="Html.GetEnumSelectList<CNHSworkloadAndClassSchedulingSystem.Models.Enums.DifficultyLevel>()"
+                            class="form-select">
+                        <option value="">-- Select Difficulty Level --</option>
+                    </select>
+
+                    <span asp-validation-for="DifficultyLevel"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a asp-action="Index"
+                       class="btn btn-outline-secondary">
+                        Cancel
+                    </a>
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save me-1"></i> Save Subject
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

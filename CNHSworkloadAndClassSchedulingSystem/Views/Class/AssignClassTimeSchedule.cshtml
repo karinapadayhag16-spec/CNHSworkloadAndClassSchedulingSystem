@@ -1,0 +1,285 @@
+﻿
+@model CNHSworkloadAndClassSchedulingSystem.Models.ViewModels.AssignClassTimeScheduleViewModel
+
+@{
+    ViewData["Title"] = "Assign Class Time Schedule";
+
+    var groupedClasses = Model.AvailableClassSections
+        .GroupBy(c => c.GradeLevel)
+        .OrderBy(g => g.Key);
+}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Assign Class Time Schedule</h2>
+            <p class="text-muted mb-0">
+                Assign one time schedule template to multiple class sections.
+            </p>
+        </div>
+
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Classes
+        </a>
+    </div>
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert alert-danger">
+            <div asp-validation-summary="All"></div>
+        </div>
+    }
+
+    <form asp-action="AssignClassTimeSchedule"
+          method="post">
+
+        @Html.AntiForgeryToken()
+
+        <input type="hidden" asp-for="SchoolYearID" />
+
+        <!-- ACTIVE SCHOOL YEAR -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <label class="form-label fw-bold">
+                    Active School Year
+                </label>
+
+                <div class="form-control bg-light">
+                    @(
+                        Model.AvailableSchoolYears
+                            .FirstOrDefault(x => x.Value == Model.SchoolYearID.ToString())?.Text
+                            ?? "No active school year found"
+                    )
+                </div>
+
+                <small class="text-muted">
+                    The active school year is automatically selected.
+                </small>
+            </div>
+        </div>
+
+        <!-- DEPARTMENT -->
+        <div class="card mb-4">
+            <div class="card-body">
+
+                <label asp-for="Department"
+                       class="form-label fw-bold">
+                    Department
+                </label>
+
+                <select asp-for="Department"
+                        class="form-select"
+                        onchange="loadDepartment(this.value)">
+
+                    <option value="">-- Select Department --</option>
+                    <option value="JHS">Junior High School (JHS)</option>
+                    <option value="SHS">Senior High School (SHS)</option>
+
+                </select>
+
+                <span asp-validation-for="Department"
+                      class="text-danger"></span>
+
+            </div>
+        </div>
+
+        <!-- TIME SCHEDULE -->
+        <div class="card mb-4">
+            <div class="card-body">
+
+                <label asp-for="TimeScheduleId"
+                       class="form-label fw-bold">
+                    Time Schedule Template
+                </label>
+
+                <select asp-for="TimeScheduleId"
+                        asp-items="Model.AvailableTimeSchedules"
+                        class="form-select">
+
+                    <option value="">-- Select Time Schedule --</option>
+
+                </select>
+
+                <span asp-validation-for="TimeScheduleId"
+                      class="text-danger"></span>
+
+            </div>
+        </div>
+
+        <!-- CLASS SECTIONS -->
+        @if (Model.Department.HasValue)
+        {
+            <div class="card mb-4">
+
+                <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Select Class Sections</h5>
+
+                    <div>
+                        <button type="button"
+                                class="btn btn-sm btn-outline-primary"
+                                onclick="toggleAll(true)">
+                            Select All
+                        </button>
+
+                        <button type="button"
+                                class="btn btn-sm btn-outline-secondary"
+                                onclick="toggleAll(false)">
+                            Clear
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card-body">
+
+                    @if (!groupedClasses.Any())
+                    {
+                        <div class="alert alert-warning mb-0">
+                            No class sections found for the selected department.
+                        </div>
+                    }
+                    else
+                    {
+                        @foreach (var group in groupedClasses)
+                        {
+                            <div class="mb-4">
+
+                                <h6 class="fw-bold border-bottom pb-2">
+                                    Grade @group.Key
+                                </h6>
+
+                                <div class="row">
+
+                                    @foreach (var classSection in group)
+                                    {
+                                        var checkboxId =
+                                            $"class_{classSection.ClassSectionID}";
+
+                                        <div class="col-md-4 col-sm-6 mb-2">
+
+                                            <div class="form-check">
+
+                                                <input class="form-check-input class-checkbox"
+                                                       type="checkbox"
+                                                       name="SelectedClassSectionIDs"
+                                                       value="@classSection.ClassSectionID"
+                                                       id="@checkboxId"
+                                                       checked="@Model.SelectedClassSectionIDs.Contains(classSection.ClassSectionID)" />                                              
+                                                    <label class="form-check-label"
+                                                           for="@checkboxId">
+
+                                                        <strong>@classSection.SectionName</strong>
+
+                                                        @if (!string.IsNullOrWhiteSpace(
+                                                            classSection.AssignedTimeScheduleName))
+                                                        {
+                                                            <span class="text-success ms-2">
+                                                                <i class="bi bi-calendar-check"></i>
+                                                                @classSection.AssignedTimeScheduleName
+                                                            </span>
+                                                        }
+                                                        else
+                                                        {
+                                                            <span class="text-muted fst-italic ms-2">
+                                                                (No assigned schedule yet)
+                                                            </span>
+                                                        }
+
+                                                    </label>
+
+
+                                            </div>
+
+                                        </div>
+                                    }
+
+                                </div>
+
+                            </div>
+                        }
+                    }
+
+                    <span asp-validation-for="SelectedClassSectionIDs"
+                          class="text-danger"></span>
+
+                </div>
+
+                <div class="card-footer bg-light">
+                    <strong>Selected Classes:</strong>
+                    <span id="selectedCount">0</span>
+                </div>
+
+            </div>
+        }
+
+        <!-- SUBMIT -->
+        <div class="d-flex justify-content-end gap-2 mb-5">
+
+            <a asp-action="Index"
+               class="btn btn-secondary">
+                Cancel
+            </a>
+
+            <button type="submit"
+                    class="btn btn-primary"
+                    @(Model.AvailableClassSections.Any() ? "" : "disabled")>
+                <i class="bi bi-calendar-check"></i>
+                Assign Time Schedule
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+
+        function loadDepartment(department) {
+            const url = '@Url.Action("AssignClassTimeSchedule", "Class")';
+
+            window.location.href =
+                department ? `${url}?department=${department}` : url;
+        }
+
+        function toggleAll(select) {
+            document.querySelectorAll(".class-checkbox")
+                .forEach(checkbox => {
+                    checkbox.checked = select;
+                });
+
+            updateSelectedCount();
+        }
+
+        function updateSelectedCount() {
+            const count = document.querySelectorAll(
+                ".class-checkbox:checked"
+            ).length;
+
+            const display = document.getElementById("selectedCount");
+
+            if (display) {
+                display.textContent = count;
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+
+            document.querySelectorAll(".class-checkbox")
+                .forEach(checkbox => {
+                    checkbox.addEventListener(
+                        "change",
+                        updateSelectedCount
+                    );
+                });
+
+            updateSelectedCount();
+
+        });
+
+    </script>
+}

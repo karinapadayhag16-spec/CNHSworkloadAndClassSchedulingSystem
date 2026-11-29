@@ -113,7 +113,41 @@
                             </div>
 
                         </div>
+                        <!-- Subject Areas of Expertise -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">
+                                Subject Areas of Expertise
+                            </label>
 
+                            <div class="row">
+                                @foreach (var area in Model.AvailableSubjectAreas)
+                                {
+                                    <div class="col-md-4 col-sm-6 mb-2">
+                                        <div class="form-check">
+                                            <input class="form-check-input"
+                                                   type="checkbox"
+                                                   name="SelectedSubjectAreaIDs"
+                                                   value="@area.Value"
+                                                   id="subjectArea_@area.Value"
+                                                   checked="@area.Selected" />
+
+                                            <label class="form-check-label"
+                                                   for="subjectArea_@area.Value">
+                                                @area.Text
+                                            </label>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+
+                            <span asp-validation-for="SelectedSubjectAreaIDs"
+                                  class="text-danger"></span>
+
+                            <small class="text-muted">
+                                Select all subject areas that the teacher is qualified to teach.
+                                This field is optional.
+                            </small>
+                        </div>
                         <hr />
 
                         <div class="text-end">

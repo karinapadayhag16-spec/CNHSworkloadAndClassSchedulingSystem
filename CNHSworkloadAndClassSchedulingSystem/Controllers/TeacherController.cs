@@ -11,12 +11,10 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
     public class TeacherController : Controller
     {
         private readonly ApplicationDbContext _context;
-
         public TeacherController(ApplicationDbContext context)
         {
             _context = context;
         }
-
         private void PopulateTeacherDropdowns(TeacherViewModel model)
         {
             model.Departments = Enum.GetValues<Department>()
@@ -27,8 +25,21 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
                 })
                 .ToList();
         }
-
-        // GET: Teacher
+        private async Task PopulateSubjectAreaCheckboxes(TeacherViewModel model)
+        {
+            model.AvailableSubjectAreas = await _context.SubjectAreas
+                .AsNoTracking()
+                .Where(sa => sa.IsActive)
+                .OrderBy(sa => sa.SubjectAreaName)
+                .Select(sa => new SelectListItem
+                {
+                    Value = sa.SubjectAreaID.ToString(),
+                    Text = sa.SubjectAreaName,
+                    Selected = model.SelectedSubjectAreaIDs
+                        .Contains(sa.SubjectAreaID)
+                })
+                .ToListAsync();
+        }
 
         // GET: Teacher
         public async Task<IActionResult> Index(int? termId)
@@ -89,7 +100,7 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
                     .ThenInclude(a => a.AncillaryDuties)
                         .ThenInclude(d => d.AncillaryDuty)
                 .Include(t => t.SubjectExpertise)
-                    .ThenInclude(te => te.Subject)
+                    .ThenInclude(te => te.SubjectArea)
                 .OrderBy(t => t.LastName)
                 .ThenBy(t => t.FirstName)
                 .ToListAsync();
@@ -127,7 +138,7 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
 
                 var expertise = string.Join(", ",
                     teacher.SubjectExpertise
-                        .Select(te => te.Subject.SubjectName)
+                        .Select(te => te.SubjectArea.SubjectAreaName)
                         .Distinct()
                         .OrderBy(name => name));
 
@@ -149,13 +160,17 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
                     AncillaryDutyMinutes = assignment.AncillaryDuties
                         .Where(d =>
                             d.TermID == selectedTerm.TermID &&
+                            d.IsActive &&
                             d.CountsTowardWorkload)
                         .Sum(d => d.WeeklyMinutes),
 
-                                        AssignedAncillaryDuties = assignment.AncillaryDuties
-                        .Where(d => d.TermID == selectedTerm.TermID)
+                    AssignedAncillaryDuties = assignment.AncillaryDuties
+                        .Where(d =>
+                            d.TermID == selectedTerm.TermID &&
+                            d.IsActive)
                         .Select(d => new AssignedAncillaryDutyViewModel
                         {
+                            TeacherAncillaryDutyID = d.TeacherAncillaryDutyID,
                             DutyName = d.AncillaryDuty.DutyName,
                             WeeklyMinutes = d.WeeklyMinutes,
                             CountsTowardWorkload = d.CountsTowardWorkload
@@ -192,7 +207,7 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
             ViewBag.ActiveSchoolYear = activeSchoolYear.YearLabel;
 
             PopulateTeacherDropdowns(model);
-
+            await PopulateSubjectAreaCheckboxes(model);
             return View(model);
         }
 
@@ -220,7 +235,22 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
                     nameof(model.Department),
                     "Please select a valid department.");
             }
+            // Validate selected subject areas
+            var selectedSubjectAreaIDs = (model.SelectedSubjectAreaIDs ?? new List<int>())
+                .Distinct()
+                .ToList();
 
+            var selectedSubjectAreas = await _context.SubjectAreas
+                .Where(sa => sa.IsActive &&
+                             selectedSubjectAreaIDs.Contains(sa.SubjectAreaID))
+                .ToListAsync();
+
+            if (selectedSubjectAreas.Count != selectedSubjectAreaIDs.Count)
+            {
+                ModelState.AddModelError(
+                    nameof(model.SelectedSubjectAreaIDs),
+                    "One or more selected subject areas are invalid or inactive.");
+            }
             if (!ModelState.IsValid)
             {
                 model.SchoolYearID = activeSchoolYear.SchoolYearId;
@@ -228,7 +258,7 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
                 ViewBag.ActiveSchoolYear = activeSchoolYear.YearLabel;
 
                 PopulateTeacherDropdowns(model);
-
+                await PopulateSubjectAreaCheckboxes(model);
                 return View(model);
             }
 
@@ -236,7 +266,14 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
             var teacher = new Teacher
             {
                 FirstName = model.FirstName.Trim(),
-                LastName = model.LastName.Trim()
+                LastName = model.LastName.Trim(),
+
+                SubjectExpertise = selectedSubjectAreas
+                    .Select(sa => new TeacherExpertise
+                    {
+                        SubjectAreaID = sa.SubjectAreaID
+                    })
+                    .ToList()
             };
 
             // Create the teacher's assignment for the active school year
@@ -276,6 +313,7 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
             // Find the teacher's assignment for the active school year
             var assignment = await _context.TeacherSchoolYearAssignments
                 .Include(a => a.Teacher)
+                    .ThenInclude(t => t.SubjectExpertise)
                 .FirstOrDefaultAsync(a =>
                     a.TeacherID == id &&
                     a.SchoolYearID == activeSchoolYear.SchoolYearId);
@@ -292,13 +330,15 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
                 FirstName = assignment.Teacher.FirstName,
                 LastName = assignment.Teacher.LastName,
                 Department = assignment.Department,
-                SchoolYearID = activeSchoolYear.SchoolYearId
+                SchoolYearID = activeSchoolYear.SchoolYearId,
+                SelectedSubjectAreaIDs = assignment.Teacher.SubjectExpertise
+                    .Select(te => te.SubjectAreaID)
+                    .ToList()
             };
 
             ViewBag.ActiveSchoolYear = activeSchoolYear.YearLabel;
-
             PopulateTeacherDropdowns(model);
-
+            await PopulateSubjectAreaCheckboxes(model);
             return View(model);
         }
 
@@ -327,10 +367,26 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
                     nameof(model.Department),
                     "Please select a valid department.");
             }
+            // Validate selected subject areas
+            var selectedSubjectAreaIDs = (model.SelectedSubjectAreaIDs ?? new List<int>())
+                .Distinct()
+                .ToList();
 
+            var selectedSubjectAreas = await _context.SubjectAreas
+                .Where(sa => sa.IsActive &&
+                             selectedSubjectAreaIDs.Contains(sa.SubjectAreaID))
+                .ToListAsync();
+
+            if (selectedSubjectAreas.Count != selectedSubjectAreaIDs.Count)
+            {
+                ModelState.AddModelError(
+                    nameof(model.SelectedSubjectAreaIDs),
+                    "One or more selected subject areas are invalid or inactive.");
+            }
             // Find the teacher's assignment for the active school year
             var assignment = await _context.TeacherSchoolYearAssignments
                 .Include(a => a.Teacher)
+                    .ThenInclude(t => t.SubjectExpertise)
                 .FirstOrDefaultAsync(a =>
                     a.TeacherID == model.TeacherID &&
                     a.SchoolYearID == activeSchoolYear.SchoolYearId);
@@ -346,6 +402,7 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
                 ViewBag.ActiveSchoolYear = activeSchoolYear.YearLabel;
 
                 PopulateTeacherDropdowns(model);
+                await PopulateSubjectAreaCheckboxes(model);
 
                 return View(model);
             }
@@ -355,7 +412,35 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
             assignment.Teacher.LastName = model.LastName.Trim();
 
             // Update department for the active school year only
+            // Update department for the active school year only
             assignment.Department = model.Department.Value;
+
+            // Update subject areas of expertise
+            var existingExpertise = assignment.Teacher.SubjectExpertise
+                .ToList();
+
+            // Identify expertise records to remove
+            var expertiseToRemove = existingExpertise
+                .Where(te => !selectedSubjectAreaIDs.Contains(te.SubjectAreaID))
+                .ToList();
+
+            _context.TeacherExpertises.RemoveRange(expertiseToRemove);
+
+            // Identify subject areas to add
+            var existingSubjectAreaIDs = existingExpertise
+                .Select(te => te.SubjectAreaID)
+                .ToList();
+
+            var expertiseToAdd = selectedSubjectAreas
+                .Where(sa => !existingSubjectAreaIDs.Contains(sa.SubjectAreaID))
+                .Select(sa => new TeacherExpertise
+                {
+                    TeacherID = assignment.Teacher.TeacherID,
+                    SubjectAreaID = sa.SubjectAreaID
+                })
+                .ToList();
+
+            _context.TeacherExpertises.AddRange(expertiseToAdd);
 
             await _context.SaveChangesAsync();
 
@@ -428,10 +513,12 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
                 .Include(d => d.AncillaryDuty)
                 .Where(d =>
                     d.TeacherAssignmentID == assignment.TeacherAssignmentID &&
-                    d.TermID == selectedTerm.TermID)
+                    d.TermID == selectedTerm.TermID &&
+                    d.IsActive)
                 .OrderBy(d => d.AncillaryDuty.DutyName)
                 .Select(d => new AssignedAncillaryDutyViewModel
                 {
+                    TeacherAncillaryDutyID = d.TeacherAncillaryDutyID,
                     DutyName = d.AncillaryDuty.DutyName,
                     WeeklyMinutes = d.WeeklyMinutes,
                     CountsTowardWorkload = d.CountsTowardWorkload
@@ -534,7 +621,8 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
                     .AnyAsync(a =>
                         a.TeacherAssignmentID == assignment.TeacherAssignmentID &&
                         a.TermID == selectedTerm.TermID &&
-                        a.AncillaryDutyID == duty.AncillaryDutyID);
+                        a.AncillaryDutyID == duty.AncillaryDutyID &&
+                        a.IsActive);
 
                 if (alreadyAssigned)
                 {
@@ -601,6 +689,7 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
                     .OrderBy(d => d.AncillaryDuty.DutyName)
                     .Select(d => new AssignedAncillaryDutyViewModel
                     {
+                        TeacherAncillaryDutyID = d.TeacherAncillaryDutyID,
                         DutyName = d.AncillaryDuty.DutyName,
                         WeeklyMinutes = d.WeeklyMinutes,
                         CountsTowardWorkload = d.CountsTowardWorkload
@@ -646,5 +735,138 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
                 });
         }
 
+        [HttpGet]
+        public async Task<IActionResult> EditAncillaryDuty(int id)
+        {
+            var assignedDuty = await _context.TeacherAncillaryDuties
+                .Include(d => d.TeacherAssignment)
+                    .ThenInclude(a => a.Teacher)
+                .Include(d => d.AncillaryDuty)
+                .FirstOrDefaultAsync(d =>
+                    d.TeacherAncillaryDutyID == id);
+
+            if (assignedDuty == null)
+            {
+                return NotFound();
+            }
+
+            var model = new EditTeacherAncillaryDutyViewModel
+            {
+                TeacherAncillaryDutyID = assignedDuty.TeacherAncillaryDutyID,
+
+                TeacherID = assignedDuty.TeacherAssignment.TeacherID,
+
+                TermID = assignedDuty.TermID,
+
+                TeacherName =
+                    $"{assignedDuty.TeacherAssignment.Teacher.FirstName} " +
+                    $"{assignedDuty.TeacherAssignment.Teacher.LastName}",
+
+                DutyName = assignedDuty.AncillaryDuty.DutyName,
+
+                WeeklyMinutes = assignedDuty.WeeklyMinutes,
+
+                IsFixed = assignedDuty.AncillaryDuty.FixedWeeklyMinutes.HasValue,
+
+                FixedWeeklyMinutes =
+                    assignedDuty.AncillaryDuty.FixedWeeklyMinutes,
+
+                CountsTowardWorkload = assignedDuty.CountsTowardWorkload
+            };
+
+            return View(model);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> EditAncillaryDuty(
+            EditTeacherAncillaryDutyViewModel model)
+        {
+            var assignedDuty = await _context.TeacherAncillaryDuties
+                .Include(d => d.TeacherAssignment)
+                .Include(d => d.AncillaryDuty)
+                .FirstOrDefaultAsync(d =>
+                    d.TeacherAncillaryDutyID == model.TeacherAncillaryDutyID);
+
+            if (assignedDuty == null)
+            {
+                return NotFound();
+            }
+
+            // Validate that the submitted teacher and term
+            // match the existing assignment.
+            if (assignedDuty.TeacherAssignment.TeacherID != model.TeacherID ||
+                assignedDuty.TermID != model.TermID)
+            {
+                return BadRequest();
+            }
+
+            // Fixed duties cannot have their minutes changed.
+            if (!assignedDuty.AncillaryDuty.FixedWeeklyMinutes.HasValue)
+            {
+                if (!ModelState.IsValid)
+                {
+                    model.TeacherName = await _context.Teachers
+                        .Where(t => t.TeacherID == model.TeacherID)
+                        .Select(t => t.FirstName + " " + t.LastName)
+                        .FirstOrDefaultAsync() ?? string.Empty;
+
+                    model.DutyName = assignedDuty.AncillaryDuty.DutyName;
+
+                    model.IsFixed = false;
+
+                    return View(model);
+                }
+
+                assignedDuty.WeeklyMinutes = model.WeeklyMinutes;
+            }
+
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] =
+                "Ancillary duty updated successfully.";
+
+            return RedirectToAction(
+                nameof(AssignAncillaryDuties),
+                new
+                {
+                    id = model.TeacherID,
+                    termId = model.TermID
+                });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> RemoveAncillaryDuty(int id)
+        {
+            var assignedDuty = await _context.TeacherAncillaryDuties
+                .Include(d => d.TeacherAssignment)
+                .Include(d => d.AncillaryDuty)
+                .FirstOrDefaultAsync(d =>
+                    d.TeacherAncillaryDutyID == id &&
+                    d.IsActive);
+
+            if (assignedDuty == null)
+            {
+                return NotFound();
+            }
+
+            // Mark the assignment as inactive.
+            // The database record is preserved for historical reference.
+            assignedDuty.IsActive = false;
+
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] =
+                $"{assignedDuty.AncillaryDuty.DutyName} removed successfully.";
+
+            return RedirectToAction(
+                nameof(AssignAncillaryDuties),
+                new
+                {
+                    id = assignedDuty.TeacherAssignment.TeacherID,
+                    termId = assignedDuty.TermID
+                });
+        }
     }
 }

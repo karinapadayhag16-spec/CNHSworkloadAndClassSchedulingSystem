@@ -1,0 +1,55 @@
+﻿
+@model CNHSworkloadAndClassSchedulingSystem.Models.ViewModels.SubjectAreaViewModel
+
+@{
+    ViewData["Title"] = "Add Subject Area";
+}
+
+<div class="container-fluid">
+    <div class="mb-4">
+        <h2>Add Subject Area</h2>
+        <p class="text-muted mb-0">
+            Create a new category for organizing school subjects.
+        </p>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <form asp-action="Create" method="post">
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3"></div>
+
+                <div class="mb-3">
+                    <label asp-for="SubjectAreaName"
+                           class="form-label">Subject Area Name</label>
+
+                    <input asp-for="SubjectAreaName"
+                           class="form-control"
+                           placeholder="e.g. Mathematics, Science, ICT" />
+
+                    <span asp-validation-for="SubjectAreaName"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a asp-action="Index"
+                       class="btn btn-outline-secondary">
+                        Cancel
+                    </a>
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save me-1"></i> Save Subject Area
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

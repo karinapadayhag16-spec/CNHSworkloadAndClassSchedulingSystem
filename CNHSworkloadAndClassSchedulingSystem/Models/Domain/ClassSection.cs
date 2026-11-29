@@ -17,5 +17,6 @@ namespace CNHSworkloadAndClassSchedulingSystem.Models.Domain
         public ClassSection? PreviousClassSection { get; set; }
         public ICollection<ClassSectionSchedule> ScheduleAssignments
         { get; set; } = new List<ClassSectionSchedule>();
+        public bool IsArchived { get; set; } = false;
     }
 }

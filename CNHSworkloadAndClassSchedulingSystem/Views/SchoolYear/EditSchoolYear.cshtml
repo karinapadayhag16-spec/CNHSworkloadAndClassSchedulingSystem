@@ -1,6 +1,5 @@
 ﻿
 @model CNHSworkloadAndClassSchedulingSystem.Models.ViewModels.AddSchoolYearViewModel
-@using CNHSworkloadAndClassSchedulingSystem.Models.Enums
 
 @{
     ViewData["Title"] = "Edit School Year";
@@ -70,26 +69,21 @@
 
                         </div>
 
-                        <div class="form-check mb-4">
-
-                            <input type="hidden"
-                                   name="Status"
-                                   id="schoolYearStatus"
-                                   value="@((int)Model.Status)" />
-
-                            <input type="checkbox"
-                                   class="form-check-input"
-                                   id="currentSchoolYear"
-                                   checked="@(Model.Status == SchoolYearStatus.Active)"
-                                   data-bs-toggle="tooltip"
-                                   data-bs-placement="right"
-                                   title="Set this School Year as the active School Year" />
-
-                            <label class="form-check-label"
-                                   for="currentSchoolYear">
-                                Current School Year
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">
+                                School Year Status
                             </label>
 
+                            <div>
+                                <span class="badge bg-secondary">
+                                    @Model.Status
+                                </span>
+                            </div>
+
+                            <div class="form-text">
+                                School year status is managed through
+                                the school year setup and activation process.
+                            </div>
                         </div>
 
                         <div class="d-flex gap-2">
@@ -130,81 +124,6 @@
 
 </div>
 
-<!-- Warning Modal -->
-<div class="modal fade"
-     id="currentSchoolYearModal"
-     tabindex="-1"
-     aria-labelledby="currentSchoolYearModalLabel"
-     aria-hidden="true">
-
-    <div class="modal-dialog modal-dialog-centered">
-
-        <div class="modal-content border-danger">
-
-            <div class="modal-header bg-danger text-white">
-
-                <h5 class="modal-title"
-                    id="currentSchoolYearModalLabel">
-
-                    <i class="bi bi-exclamation-triangle-fill"></i>
-                    Warning
-
-                </h5>
-
-                <button type="button"
-                        class="btn-close btn-close-white"
-                        data-bs-dismiss="modal">
-                </button>
-
-            </div>
-
-            <div class="modal-body">
-
-                <div class="alert alert-danger mb-0">
-
-                    <h6 class="fw-bold">
-                        Are you sure?
-                    </h6>
-
-                    <p class="mb-2">
-                        You are about to set this School Year as the
-                        <strong>Current School Year.</strong>
-                    </p>
-
-                    <p class="mb-0">
-                        This action will automatically change the status
-                        of any existing Active School Year to Completed.
-                    </p>
-
-                </div>
-
-            </div>
-
-            <div class="modal-footer">
-
-                <button type="button"
-                        class="btn btn-secondary"
-                        data-bs-dismiss="modal">
-                    Cancel
-                </button>
-
-                <button type="button"
-                        class="btn btn-danger"
-                        id="confirmCurrentSchoolYear">
-
-                    <i class="bi bi-check-circle"></i>
-                    Yes, Set as Current
-
-                </button>
-
-            </div>
-
-        </div>
-
-    </div>
-
-</div>
-
 @section Scripts {
 
     <partial name="_ValidationScriptsPartial" />
@@ -222,79 +141,6 @@
             tooltipTriggerList.forEach(function(tooltipTriggerEl) {
 
                 new bootstrap.Tooltip(tooltipTriggerEl);
-
-            });
-
-            // Current School Year Modal
-            const checkbox =
-                document.getElementById("currentSchoolYear");
-
-            const modalElement =
-                document.getElementById("currentSchoolYearModal");
-
-            const confirmButton =
-                document.getElementById("confirmCurrentSchoolYear");
-
-            const statusInput =
-                document.getElementById("schoolYearStatus");
-
-            const form =
-                document.getElementById("editSchoolYearForm");
-
-            if (!checkbox || !modalElement ||
-                !confirmButton || !statusInput || !form)
-                return;
-
-            const modal =
-                new bootstrap.Modal(modalElement);
-
-            let confirmed = false;
-
-            checkbox.addEventListener("change", function() {
-
-                if (checkbox.checked && !confirmed) {
-
-                    checkbox.checked = false;
-
-                    modal.show();
-
-                }
-
-                else if (!checkbox.checked) {
-
-                    // If unchecked, set status to Setup
-                    statusInput.value = "0";
-
-                    confirmed = false;
-
-                }
-
-            });
-
-            confirmButton.addEventListener("click", function() {
-
-                confirmed = true;
-
-                checkbox.checked = true;
-
-                statusInput.value = "1"; // Active
-
-                modal.hide();
-
-            });
-
-            // Set status before submitting
-            form.addEventListener("submit", function() {
-
-                if (checkbox.checked) {
-
-                    statusInput.value = "1"; // Active
-
-                } else {
-
-                    statusInput.value = "0"; // Setup
-
-                }
 
             });
 

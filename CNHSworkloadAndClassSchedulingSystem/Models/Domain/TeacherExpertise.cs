@@ -1,13 +1,14 @@
-﻿namespace CNHSworkloadAndClassSchedulingSystem.Models.Domain
+﻿
+namespace CNHSworkloadAndClassSchedulingSystem.Models.Domain
 {
     public class TeacherExpertise
     {
         public int TeacherExpertiseID { get; set; }
 
         public int TeacherID { get; set; }
-        public Teacher Teacher { get; set; }
+        public Teacher Teacher { get; set; } = null!;
 
-        public int SubjectID { get; set; }
-        public Subject Subject { get; set; }
+        public int SubjectAreaID { get; set; }
+        public SubjectArea SubjectArea { get; set; } = null!;
     }
 }

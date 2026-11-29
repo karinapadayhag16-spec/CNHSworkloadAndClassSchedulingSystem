@@ -1,0 +1,69 @@
+﻿@model CNHSworkloadAndClassSchedulingSystem.Models.ViewModels.SubjectAreaViewModel
+
+@{
+    ViewData["Title"] = "Edit Subject Area";
+}
+
+<div class="container-fluid">
+    <div class="mb-4">
+        <h2>Edit Subject Area</h2>
+        <p class="text-muted mb-0">
+            Update the subject area information.
+        </p>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <form asp-action="Edit"
+                  asp-route-id="@Model.SubjectAreaID"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <input type="hidden" asp-for="SubjectAreaID" />
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3"></div>
+
+                <div class="mb-3">
+                    <label asp-for="SubjectAreaName"
+                           class="form-label">Subject Area Name</label>
+
+                    <input asp-for="SubjectAreaName"
+                           class="form-control"
+                           placeholder="Enter subject area name" />
+
+                    <span asp-validation-for="SubjectAreaName"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="alert alert-info">
+                    <strong>Status:</strong>
+                    @(Model.IsActive ? "Active" : "Inactive")
+
+                    <p class="mb-0 small">
+                        Use the Activate/Deactivate action on the
+                        Subject Area Management page to change this status.
+                    </p>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a asp-action="Index"
+                       class="btn btn-outline-secondary">
+                        Cancel
+                    </a>
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save me-1"></i> Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

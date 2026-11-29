@@ -24,8 +24,11 @@ namespace CNHSworkloadAndClassSchedulingSystem.Data
         public DbSet<TeacherExpertise> TeacherExpertises { get; set; }
         public DbSet<TeacherSchoolYearAssignment> TeacherSchoolYearAssignments { get; set; }
         public DbSet<AncillaryDuty> AncillaryDuties { get; set; }
-
         public DbSet<TeacherAncillaryDuty> TeacherAncillaryDuties { get; set; }
+        public DbSet<Subject> Subjects { get; set; }
+        public DbSet<SubjectOffering> SubjectOfferings { get; set; }
+        public DbSet<SubjectArea> SubjectAreas { get; set; }
+        public DbSet<PreferredSubjectTeacher> PreferredSubjectTeachers { get; set; }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -75,16 +78,23 @@ namespace CNHSworkloadAndClassSchedulingSystem.Data
                 .WithMany(a => a.TeacherAncillaryDuties)
                 .HasForeignKey(d => d.AncillaryDutyID)
                 .OnDelete(DeleteBehavior.Restrict);
+            
+            modelBuilder.Entity<Subject>()
+                .HasOne(s => s.SubjectArea)
+                .WithMany(sa => sa.Subjects)
+                .HasForeignKey(s => s.SubjectAreaID)
+                .OnDelete(DeleteBehavior.Restrict);
 
             // Prevent duplicate duty assignments for the same teacher assignment
             modelBuilder.Entity<TeacherAncillaryDuty>()
-                .HasIndex(a => new
-                {
-                    a.TeacherAssignmentID,
-                    a.TermID,
-                    a.AncillaryDutyID
-                })
-                .IsUnique();
+                 .HasIndex(d => new
+                 {
+                     d.TeacherAssignmentID,
+                     d.TermID,
+                     d.AncillaryDutyID
+                 })
+                 .IsUnique()
+                 .HasFilter("[IsActive] = 1");
 
             modelBuilder.Entity<SchoolYear>()
                 .HasIndex(s => s.YearLabel)
@@ -113,16 +123,16 @@ namespace CNHSworkloadAndClassSchedulingSystem.Data
                 .OnDelete(DeleteBehavior.Cascade);
 
             modelBuilder.Entity<TeacherExpertise>()
-                .HasOne(te => te.Subject)
-                .WithMany(s => s.TeacherExpertises)
-                .HasForeignKey(te => te.SubjectID)
+                .HasOne(te => te.SubjectArea)
+                .WithMany(sa => sa.TeacherExpertises)
+                .HasForeignKey(te => te.SubjectAreaID)
                 .OnDelete(DeleteBehavior.Restrict);
 
             modelBuilder.Entity<TeacherExpertise>()
                 .HasIndex(te => new
                 {
                     te.TeacherID,
-                    te.SubjectID
+                    te.SubjectAreaID
                 })
                 .IsUnique();
 
@@ -237,6 +247,37 @@ namespace CNHSworkloadAndClassSchedulingSystem.Data
                 .HasOne(cs => cs.PreviousClassSection)
                 .WithMany()
                 .HasForeignKey(cs => cs.PreviousClassSectionID)
+                .OnDelete(DeleteBehavior.Restrict);
+            // Prevent duplicate preferred teacher assignments
+            modelBuilder.Entity<PreferredSubjectTeacher>()
+                .HasIndex(p => new
+                {
+                    p.SchoolYearID,
+                    p.Department,
+                    p.GradeLevel,
+                    p.SubjectID
+                })
+                .IsUnique()
+                .HasFilter("[IsActive] = 1");
+            // PreferredSubjectTeacher - SchoolYear
+            modelBuilder.Entity<PreferredSubjectTeacher>()
+                .HasOne(p => p.SchoolYear)
+                .WithMany()
+                .HasForeignKey(p => p.SchoolYearID)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // PreferredSubjectTeacher - Subject
+            modelBuilder.Entity<PreferredSubjectTeacher>()
+                .HasOne(p => p.Subject)
+                .WithMany()
+                .HasForeignKey(p => p.SubjectID)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // PreferredSubjectTeacher - Teacher
+            modelBuilder.Entity<PreferredSubjectTeacher>()
+                .HasOne(p => p.Teacher)
+                .WithMany()
+                .HasForeignKey(p => p.TeacherID)
                 .OnDelete(DeleteBehavior.Restrict);
         }
     }

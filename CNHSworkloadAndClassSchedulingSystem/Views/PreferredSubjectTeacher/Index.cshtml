@@ -1,0 +1,94 @@
+﻿
+@model List<CNHSworkloadAndClassSchedulingSystem.Models.Domain.PreferredSubjectTeacher>
+
+@{
+    ViewData["Title"] = "Preferred Subject Teachers";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Preferred Subject Teachers</h2>
+            <p class="text-muted mb-0">
+                School Year: @(ViewBag.ActiveSchoolYear ?? "No active school year")
+            </p>
+        </div>
+
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i>
+            Add Preferred Teacher
+        </a>
+        <a asp-action="Inactive" class="btn btn-secondary">
+            <i class="bi bi-archive"></i> Inactive Assignments
+        </a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            @if (Model.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Department</th>
+                                <th>Grade Level</th>
+                                <th>Subject</th>
+                                <th>Preferred Teacher</th>
+                                <th style="width: 120px;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td>@item.Department</td>
+                                    <td>Grade @item.GradeLevel</td>
+                                    <td>@item.Subject.SubjectName</td>
+                                    <td>
+                                        @item.Teacher.FirstName
+                                        @item.Teacher.LastName
+                                    </td>
+                                    <td>
+                                        <div class="d-flex gap-1">
+                                            <a asp-action="Edit"
+                                               asp-route-id="@item.PreferredSubjectTeacherID"
+                                               class="btn btn-warning btn-sm">
+                                                <i class="bi bi-pencil-square"></i>
+                                                Edit
+                                            </a>
+
+                                            <form asp-action="Deactivate"
+                                                  asp-route-id="@item.PreferredSubjectTeacherID"
+                                                  method="post"
+                                                  onsubmit="return confirm('Are you sure you want to deactivate this preferred teacher assignment?');">
+
+                                                @Html.AntiForgeryToken()
+
+                                                <button type="submit" class="btn btn-danger btn-sm">
+                                                    <i class="bi bi-person-x"></i>
+                                                    Deactivate
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-4">
+                    <i class="bi bi-person-check fs-1 text-muted"></i>
+                    <h5 class="mt-2">No preferred teachers assigned yet</h5>
+                    <p class="text-muted">
+                        Add preferred teachers for the subjects offered
+                        in the active school year.
+                    </p>
+                </div>
+            }
+        </div>
+    </div>
+</div>

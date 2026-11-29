@@ -1,5 +1,4 @@
-﻿
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using CNHSworkloadAndClassSchedulingSystem.Data;
 using CNHSworkloadAndClassSchedulingSystem.Models.Domain;
@@ -18,19 +17,51 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
             _context = context;
         }
 
-        // =========================================
         // POPULATE CLASS DROPDOWNS
-        // =========================================
 
         private async Task PopulateClassDropdowns(ClassViewModel model)
         {
-            // School Years
+            // Active School Year
             model.SchoolYears = await _context.SchoolYears
-                .OrderByDescending(sy => sy.YearLabel)
+                .Where(sy => sy.Status == SchoolYearStatus.Active)
                 .Select(sy => new SelectListItem
                 {
                     Value = sy.SchoolYearId.ToString(),
                     Text = sy.YearLabel
+                })
+                .ToListAsync();
+            // School Years
+            model.Advisers = await _context.Teachers
+                .Where(t => !t.IsArchived &&
+                    t.SchoolYearAssignments.Any(a =>
+                        a.SchoolYearID == model.SchoolYearID))
+                .OrderBy(t => t.LastName)
+                .ThenBy(t => t.FirstName)
+                .Select(t => new SelectListItem
+                {
+                    Value = t.TeacherID.ToString(),
+                    Text = t.LastName + ", " + t.FirstName
+                })
+                .ToListAsync();
+            // Active Time Schedule Templates
+            model.AvailableTimeSchedules = await _context.TimeSchedules
+                .Where(ts => !ts.IsArchived)
+                .OrderBy(ts => ts.ScheduleName)
+                .ThenByDescending(ts => ts.VersionNumber)
+                .Select(ts => new SelectListItem
+                {
+                    Value = ts.TimeScheduleId.ToString(),
+                    Text = $"{ts.ScheduleName} - Version {ts.VersionNumber}"
+                })
+                .ToListAsync();
+            // Terms belonging to the selected school year
+            model.Terms = await _context.Terms
+                .Where(t => t.SchoolYearID == model.SchoolYearID)
+                .OrderBy(t => t.TermNumber)
+                .Select(t => new SelectListItem
+                {
+                    Value = t.TermID.ToString(),
+                    Text = $"Term {t.TermNumber}"
                 })
                 .ToListAsync();
 
@@ -69,6 +100,273 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
 
         }
 
+        private async Task PopulateAssignTimeScheduleDropdowns(
+            AssignClassTimeScheduleViewModel model)
+        {
+            // School Years
+            model.AvailableSchoolYears = await _context.SchoolYears
+                .OrderByDescending(sy => sy.YearLabel)
+                .Select(sy => new SelectListItem
+                {
+                    Value = sy.SchoolYearId.ToString(),
+                    Text = sy.YearLabel
+                })
+                .ToListAsync();
+
+            // Active (non-archived) Time Schedule Templates
+            model.AvailableTimeSchedules = await _context.TimeSchedules
+                .Where(ts => !ts.IsArchived)
+                .OrderBy(ts => ts.ScheduleName)
+                .ThenByDescending(ts => ts.VersionNumber)
+                .Select(ts => new SelectListItem
+                {
+                    Value = ts.TimeScheduleId.ToString(),
+                    Text = $"{ts.ScheduleName} - Version {ts.VersionNumber}"
+                })
+                .ToListAsync();
+
+            // Available Class Sections based on selected School Year
+            // and Department
+            model.AvailableClassSections = new List<ClassSectionOptionViewModel>();
+
+            if (model.SchoolYearID.HasValue &&
+                model.Department.HasValue)
+            {
+
+                // Available Class Sections based on selected School Year
+                // and Department
+                model.AvailableClassSections =
+                    new List<ClassSectionOptionViewModel>();
+
+                if (model.SchoolYearID.HasValue &&
+                    model.Department.HasValue)
+                {
+                    var classSections = await _context.ClassSections
+                        .Where(cs =>
+                            cs.SchoolYearID == model.SchoolYearID.Value &&
+                            cs.Department == model.Department.Value)
+                        .Include(cs => cs.ScheduleAssignments)
+                            .ThenInclude(css => css.TimeSchedule)
+                        .OrderBy(cs => cs.GradeLevel)
+                        .ThenBy(cs => cs.SectionName)
+                        .ToListAsync();
+
+                    model.AvailableClassSections = classSections
+                        .Select(cs => new ClassSectionOptionViewModel
+                        {
+                            ClassSectionID = cs.ClassSectionID,
+                            GradeLevel = cs.GradeLevel,
+                            SectionName = cs.SectionName,
+
+                            AssignedTimeScheduleName = string.Join(", ",
+                                cs.ScheduleAssignments
+                                    .Where(a => a.TimeSchedule != null)
+                                    .Select(a =>
+                                        $"{a.TimeSchedule.ScheduleName} (V{a.TimeSchedule.VersionNumber})")
+                                    .Distinct())
+                        })
+                        .ToList();
+                }
+            }
+        }
+
+
+        [HttpGet]
+        public async Task<IActionResult> AssignClassTimeSchedule(
+            Department? department)
+        {
+            var activeSchoolYear = await _context.SchoolYears
+                .FirstOrDefaultAsync(sy =>
+                    sy.Status == SchoolYearStatus.Active);
+
+            if (activeSchoolYear == null)
+            {
+                TempData["ErrorMessage"] =
+                    "There is no active school year.";
+
+                return RedirectToAction(nameof(Index));
+            }
+
+            var model = new AssignClassTimeScheduleViewModel
+            {
+                SchoolYearID = activeSchoolYear.SchoolYearId,
+                Department = department
+            };
+
+            await PopulateAssignTimeScheduleDropdowns(model);
+
+            return View(model);
+        }
+
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AssignClassTimeSchedule(
+            AssignClassTimeScheduleViewModel model)
+        {
+            // Get the active school year
+            var activeSchoolYear = await _context.SchoolYears
+                .FirstOrDefaultAsync(sy =>
+                    sy.Status == SchoolYearStatus.Active);
+
+            if (activeSchoolYear == null)
+            {
+                TempData["ErrorMessage"] =
+                    "There is no active school year.";
+
+                return RedirectToAction(nameof(Index));
+            }
+
+            // Always use the active school year from the database
+            model.SchoolYearID = activeSchoolYear.SchoolYearId;
+
+            // Validate department
+            if (!model.Department.HasValue)
+            {
+                ModelState.AddModelError(
+                    nameof(model.Department),
+                    "Please select a department.");
+            }
+
+            // Validate time schedule selection
+            var timeSchedule = await _context.TimeSchedules
+                .FirstOrDefaultAsync(ts =>
+                    ts.TimeScheduleId == model.TimeScheduleId &&
+                    !ts.IsArchived);
+
+            if (timeSchedule == null)
+            {
+                ModelState.AddModelError(
+                    nameof(model.TimeScheduleId),
+                    "Please select a valid, active time schedule.");
+            }
+
+            // Validate selected classes
+            if (model.SelectedClassSectionIDs == null ||
+                !model.SelectedClassSectionIDs.Any())
+            {
+                ModelState.AddModelError(
+                    nameof(model.SelectedClassSectionIDs),
+                    "Please select at least one class section.");
+            }
+
+            List<ClassSection> selectedClasses = new();
+
+            if (model.Department.HasValue &&
+                model.SelectedClassSectionIDs != null &&
+                model.SelectedClassSectionIDs.Any())
+            {
+                // Remove duplicate IDs
+                var selectedIDs = model.SelectedClassSectionIDs
+                    .Distinct()
+                    .ToList();
+
+                selectedClasses = await _context.ClassSections
+                    .Where(cs =>
+                        selectedIDs.Contains(cs.ClassSectionID) &&
+                        cs.SchoolYearID == activeSchoolYear.SchoolYearId &&
+                        cs.Department == model.Department.Value)
+                    .ToListAsync();
+
+                // Ensure every selected class belongs to the
+                // active school year and selected department
+                if (selectedClasses.Count != selectedIDs.Count)
+                {
+                    ModelState.AddModelError(
+                        nameof(model.SelectedClassSectionIDs),
+                        "One or more selected classes are invalid or do not belong to the selected department and active school year.");
+                }
+            }
+
+            // Get all terms belonging to the active school year
+            var terms = await _context.Terms
+                .Where(t => t.SchoolYearID == activeSchoolYear.SchoolYearId)
+                .OrderBy(t => t.TermNumber)
+                .ToListAsync();
+
+            if (!terms.Any())
+            {
+                ModelState.AddModelError(
+                    "",
+                    "No terms have been configured for the active school year.");
+            }
+
+            // Stop if validation fails
+            if (!ModelState.IsValid)
+            {
+                await PopulateAssignTimeScheduleDropdowns(model);
+                return View(model);
+            }
+
+            using var transaction =
+                await _context.Database.BeginTransactionAsync();
+            try
+            {
+                int createdCount = 0;
+                int updatedCount = 0;
+
+                foreach (var classSection in selectedClasses)
+                {
+                    foreach (var term in terms)
+                    {
+                        // Check for an existing assignment
+                        var existingAssignment =
+                            await _context.ClassSectionSchedules
+                                .FirstOrDefaultAsync(css =>
+                                    css.ClassSectionID == classSection.ClassSectionID &&
+                                    css.TermID == term.TermID);
+
+                        if (existingAssignment != null)
+                        {
+                            // Update the existing assignment
+                            existingAssignment.TimeScheduleId =
+                                timeSchedule!.TimeScheduleId;
+
+                            updatedCount++;
+                        }
+                        else
+                        {
+                            // Create a new assignment
+                            var newAssignment = new ClassSectionSchedule
+                            {
+                                ClassSectionID = classSection.ClassSectionID,
+                                TimeScheduleId = timeSchedule!.TimeScheduleId,
+                                TermID = term.TermID
+                            };
+
+                            _context.ClassSectionSchedules.Add(newAssignment);
+
+                            createdCount++;
+                        }
+                    }
+                }
+
+                await _context.SaveChangesAsync();
+
+                await transaction.CommitAsync();
+
+                TempData["SuccessMessage"] =
+                    $"Time schedule successfully assigned/updated for " +
+                    $"{selectedClasses.Count} class section(s) across {terms.Count} term(s).";
+
+                return RedirectToAction(nameof(Index));
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+
+                ModelState.AddModelError(
+                    "",
+                    "An error occurred while assigning or updating the time schedule. No changes were saved.");
+
+                await PopulateAssignTimeScheduleDropdowns(model);
+
+                return View(model);
+            }
+        }
+
+
+
         // =========================================
         // GET PREVIOUS CLASS SECTION
         // =========================================
@@ -103,10 +401,11 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
                 .Include(cs => cs.Adviser)
                 .FirstOrDefaultAsync(cs =>
                     cs.SchoolYearID == previousSchoolYear.SchoolYearId &&
+                    !cs.IsArchived &&
                     cs.Department == model.Department &&
                     cs.GradeLevel == model.GradeLevel &&
                     cs.SectionName == model.SectionName);
-        }
+                    }
 
         // =========================================
         // INDEX
@@ -126,15 +425,20 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
                 return View(new List<ClassSection>());
             }
 
+
             var classes = await _context.ClassSections
                 .Include(cs => cs.Adviser)
                 .Include(cs => cs.SchoolYear)
+                .Include(cs => cs.ScheduleAssignments)
+                    .ThenInclude(css => css.TimeSchedule)
                 .Where(cs =>
-                    cs.SchoolYearID == activeSchoolYear.SchoolYearId)
+                    cs.SchoolYearID == activeSchoolYear.SchoolYearId &&
+                    !cs.IsArchived)
                 .OrderBy(cs => cs.Department)
                 .ThenBy(cs => cs.GradeLevel)
                 .ThenBy(cs => cs.SectionName)
                 .ToListAsync();
+
 
             ViewBag.ActiveSchoolYear = activeSchoolYear.YearLabel;
 
@@ -186,6 +490,7 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
                 .Include(cs => cs.Adviser)
                 .FirstOrDefaultAsync(cs =>
                     cs.SchoolYearID == previousSchoolYear.SchoolYearId &&
+                    !cs.IsArchived &&
                     cs.Department == department &&
                     cs.GradeLevel == gradeLevel &&
                     cs.SectionName == sectionName.Trim());
@@ -288,7 +593,6 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
                         t.SchoolYearAssignments.Any(a =>
                             a.SchoolYearID == activeSchoolYear.SchoolYearId));
 
-
                 if (!adviserExists)
                 {
                     ModelState.AddModelError(
@@ -297,19 +601,53 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
                 }
             }
 
-            // Check for duplicate class sections
+            // Validate optional time schedule
+            if (model.TimeScheduleId.HasValue)
+            {
+                bool timeScheduleExists = await _context.TimeSchedules
+                    .AnyAsync(ts =>
+                        ts.TimeScheduleId == model.TimeScheduleId.Value &&
+                        !ts.IsArchived);
+
+                if (!timeScheduleExists)
+                {
+                    ModelState.AddModelError(
+                        "TimeScheduleId",
+                        "Please select a valid active time schedule.");
+                }
+                else
+                {
+                    // A schedule can only be assigned if the school year has terms
+                    bool hasTerms = await _context.Terms
+                        .AnyAsync(t =>
+                            t.SchoolYearID == activeSchoolYear.SchoolYearId);
+
+                    if (!hasTerms)
+                    {
+                        ModelState.AddModelError(
+                            "TimeScheduleId",
+                            "No terms have been configured for the active school year.");
+                    }
+                }
+            }
+
+            // Check for an existing class section
+            ClassSection? existingClassSection = null;
+
             if (ModelState.IsValid)
             {
                 string sectionName = model.SectionName.Trim();
 
-                bool sectionExists = await _context.ClassSections
-                    .AnyAsync(cs =>
+                existingClassSection = await _context.ClassSections
+                    .FirstOrDefaultAsync(cs =>
                         cs.SchoolYearID == activeSchoolYear.SchoolYearId &&
                         cs.Department == model.Department &&
                         cs.GradeLevel == model.GradeLevel &&
                         cs.SectionName.ToLower() == sectionName.ToLower());
 
-                if (sectionExists)
+                // Only active sections should trigger a duplicate warning
+                if (existingClassSection != null &&
+                    !existingClassSection.IsArchived)
                 {
                     ModelState.AddModelError(
                         "SectionName",
@@ -329,23 +667,99 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
                 model,
                 activeSchoolYear);
 
-            // Create the class section
-            var classSection = new ClassSection
+            // Retrieve all terms belonging to the active school year
+            var terms = new List<Term>();
+
+            if (model.TimeScheduleId.HasValue)
             {
-                Department = model.Department.Value,
-                GradeLevel = model.GradeLevel,
-                SectionName = model.SectionName.Trim(),
-                AdviserID = model.AdviserID,
-                SchoolYearID = activeSchoolYear.SchoolYearId,
-                PreviousClassSectionID = previousClass?.ClassSectionID
-            };
+                terms = await _context.Terms
+                    .Where(t =>
+                        t.SchoolYearID == activeSchoolYear.SchoolYearId)
+                    .OrderBy(t => t.TermNumber)
+                    .ToListAsync();
+            }
 
-            _context.ClassSections.Add(classSection);
+            // Create class and optional schedule assignments in one transaction
+            await using var transaction =
+                await _context.Database.BeginTransactionAsync();
 
-            await _context.SaveChangesAsync();
+            try
+            {
+                // Reactivate an archived class section if a matching record exists
+                ClassSection classSection;
 
-            TempData["SuccessMessage"] =
-                "Class section successfully added.";
+                if (existingClassSection != null &&
+                    existingClassSection.IsArchived)
+                {
+                    classSection = existingClassSection;
+
+                    classSection.IsArchived = false;
+                    classSection.AdviserID = model.AdviserID;
+                }
+                else
+                {
+                    // Create a new class section
+                    classSection = new ClassSection
+                    {
+                        Department = model.Department.Value,
+                        GradeLevel = model.GradeLevel,
+                        SectionName = model.SectionName.Trim(),
+                        AdviserID = model.AdviserID,
+                        SchoolYearID = activeSchoolYear.SchoolYearId,
+                        PreviousClassSectionID = previousClass?.ClassSectionID
+                    };
+
+                    _context.ClassSections.Add(classSection);
+                }
+
+                // Save first to generate ClassSectionID
+                await _context.SaveChangesAsync();
+
+                // Assign or update the selected time schedule for every term
+                if (model.TimeScheduleId.HasValue)
+                {
+                    foreach (var term in terms)
+                    {
+                        var existingAssignment = await _context.ClassSectionSchedules
+                            .FirstOrDefaultAsync(css =>
+                                css.ClassSectionID == classSection.ClassSectionID &&
+                                css.TermID == term.TermID);
+
+                        if (existingAssignment != null)
+                        {
+                            // Update the existing assignment
+                            existingAssignment.TimeScheduleId =
+                                model.TimeScheduleId.Value;
+                        }
+                        else
+                        {
+                            // Create an assignment if none exists
+                            var assignment = new ClassSectionSchedule
+                            {
+                                ClassSectionID = classSection.ClassSectionID,
+                                TimeScheduleId = model.TimeScheduleId.Value,
+                                TermID = term.TermID
+                            };
+
+                            _context.ClassSectionSchedules.Add(assignment);
+                        }
+                    }
+
+                    await _context.SaveChangesAsync();
+                }
+
+                await transaction.CommitAsync();
+
+                TempData["SuccessMessage"] =
+                    model.TimeScheduleId.HasValue
+                        ? "Class section successfully added with its time schedule assigned to all terms."
+                        : "Class section successfully added.";
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+                throw;
+            }
 
             return RedirectToAction(nameof(Index));
         }
@@ -526,6 +940,132 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
                 "Class section successfully updated.";
 
             return RedirectToAction(nameof(Index));
+        }
+        // =========================================
+        // ARCHIVE CLASS SECTION
+        // =========================================
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ArchiveClass(int id)
+        {
+            // Get the active school year
+            var activeSchoolYear = await _context.SchoolYears
+                .FirstOrDefaultAsync(sy =>
+                    sy.Status == SchoolYearStatus.Active);
+
+            if (activeSchoolYear == null)
+            {
+                TempData["ErrorMessage"] =
+                    "There is no active school year.";
+
+                return RedirectToAction(nameof(Index));
+            }
+
+            // Find the selected class section
+            var classSection = await _context.ClassSections
+                .FirstOrDefaultAsync(cs =>
+                    cs.ClassSectionID == id);
+
+            if (classSection == null)
+            {
+                return NotFound();
+            }
+
+            // Only allow archiving sections in the active school year
+            if (classSection.SchoolYearID != activeSchoolYear.SchoolYearId)
+            {
+                TempData["ErrorMessage"] =
+                    "Only class sections belonging to the active school year can be archived.";
+
+                return RedirectToAction(nameof(Index));
+            }
+
+            // Prevent archiving an already archived section
+            if (classSection.IsArchived)
+            {
+                TempData["ErrorMessage"] =
+                    "This class section is already archived.";
+
+                return RedirectToAction(nameof(Index));
+            }
+
+            // Archive instead of deleting
+            classSection.IsArchived = true;
+
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] =
+                "Class section successfully archived.";
+
+            return RedirectToAction(nameof(Index));
+        }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> RestoreClass(int id)
+        {
+            var classSection = await _context.ClassSections
+                .FirstOrDefaultAsync(cs => cs.ClassSectionID == id);
+
+            if (classSection == null)
+            {
+                return NotFound();
+            }
+
+            if (!classSection.IsArchived)
+            {
+                TempData["ErrorMessage"] =
+                    "This class section is not archived.";
+
+                return RedirectToAction(nameof(ArchivedClassSections));
+            }
+
+            // Check if another active record has the same section details
+            bool duplicateExists = await _context.ClassSections
+                .AnyAsync(cs =>
+                    cs.ClassSectionID != id &&
+                    cs.SchoolYearID == classSection.SchoolYearID &&
+                    cs.Department == classSection.Department &&
+                    cs.GradeLevel == classSection.GradeLevel &&
+                    cs.SectionName.ToLower() ==
+                        classSection.SectionName.ToLower() &&
+                    !cs.IsArchived);
+
+            if (duplicateExists)
+            {
+                TempData["ErrorMessage"] =
+                    "Cannot restore this class section because an active section with the same details already exists.";
+
+                return RedirectToAction(nameof(ArchivedClassSections));
+            }
+
+            classSection.IsArchived = false;
+
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] =
+                "Class section successfully restored.";
+
+            return RedirectToAction(nameof(ArchivedClassSections));
+        }
+        // =========================================
+        // ARCHIVED CLASS SECTIONS
+        // =========================================
+
+        [HttpGet]
+        public async Task<IActionResult> ArchivedClassSections()
+        {
+            var archivedClasses = await _context.ClassSections
+                .Include(cs => cs.SchoolYear)
+                .Include(cs => cs.Adviser)
+                .Where(cs => cs.IsArchived)
+                .OrderByDescending(cs => cs.SchoolYear.YearLabel)
+                .ThenBy(cs => cs.Department)
+                .ThenBy(cs => cs.GradeLevel)
+                .ThenBy(cs => cs.SectionName)
+                .ToListAsync();
+
+            return View(archivedClasses);
         }
     }
 }

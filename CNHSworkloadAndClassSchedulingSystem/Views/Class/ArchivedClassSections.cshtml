@@ -1,0 +1,101 @@
+﻿
+@model IEnumerable<CNHSworkloadAndClassSchedulingSystem.Models.Domain.ClassSection>
+
+@{
+    ViewData["Title"] = "Archived Class Sections";
+}
+
+<div class="container mt-4">
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-secondary text-white d-flex justify-content-between align-items-center">
+            <h4 class="mb-0">
+                <i class="bi bi-archive"></i>
+                Archived Class Sections
+            </h4>
+
+            <a asp-action="Index" class="btn btn-light btn-sm">
+                <i class="bi bi-arrow-left"></i>
+                Back to Class Management
+            </a>
+        </div>
+
+        <div class="card-body p-4">
+
+            <p class="text-muted">
+                These class sections are archived and are excluded
+                from active class operations.
+            </p>
+
+            @if (!Model.Any())
+            {
+                <div class="alert alert-info">
+                    There are no archived class sections.
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>School Year</th>
+                                <th>Department</th>
+                                <th>Grade Level</th>
+                                <th>Section Name</th>
+                                <th>Adviser</th>
+                                <th class="text-center">Status</th>
+                                <th class="text-center">Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td>@item.SchoolYear?.YearLabel</td>
+                                    <td>@item.Department</td>
+                                    <td>Grade @item.GradeLevel</td>
+                                    <td>@item.SectionName</td>
+
+                                    <td>
+                                        @if (item.Adviser != null)
+                                        {
+                                            @($"{item.Adviser.FirstName} {item.Adviser.LastName}")
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">No adviser</span>
+                                        }
+                                    </td>
+
+                                    <td class="text-center">
+                                        <span class="badge bg-secondary">
+                                            Archived
+                                        </span>
+                                    </td>
+
+                                    <td class="text-center">
+                                        <form asp-controller="Class"
+                                              asp-action="RestoreClass"
+                                              asp-route-id="@item.ClassSectionID"
+                                              method="post"
+                                              class="d-inline"
+                                              onsubmit="return confirm('Are you sure you want to restore this class section?');">
+
+                                            <button type="submit" class="btn btn-success btn-sm">
+                                                <i class="bi bi-arrow-counterclockwise"></i>
+                                                Restore
+                                            </button>
+
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+
+        </div>
+    </div>
+</div>

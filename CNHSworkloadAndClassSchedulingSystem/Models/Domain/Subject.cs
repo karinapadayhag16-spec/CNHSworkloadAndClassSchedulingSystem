@@ -1,4 +1,5 @@
-﻿using CNHSworkloadAndClassSchedulingSystem.Models.Enums;
+﻿using System.ComponentModel.DataAnnotations;
+using CNHSworkloadAndClassSchedulingSystem.Models.Enums;
 
 namespace CNHSworkloadAndClassSchedulingSystem.Models.Domain
 {
@@ -6,15 +7,17 @@ namespace CNHSworkloadAndClassSchedulingSystem.Models.Domain
     {
         public int SubjectID { get; set; }
 
-        public string SubjectName { get; set; }
+        [Required(ErrorMessage = "Subject name is required.")]
+        [StringLength(150)]
+        public string SubjectName { get; set; } = string.Empty;
 
+        [Range(7, 12, ErrorMessage = "Grade level must be between 7 and 12.")]
+        public int GradeLevel { get; set; }
+        public int SubjectAreaID { get; set; }
+        public SubjectArea SubjectArea { get; set; } = null!;
         public DifficultyLevel DifficultyLevel { get; set; }
-
-        public ICollection<TeacherExpertise> TeacherExpertises { get; set; }
-            = new List<TeacherExpertise>();
-
+        public bool IsActive { get; set; } = true;
         public ICollection<SubjectOffering> SubjectOfferings { get; set; }
             = new List<SubjectOffering>();
     }
 }
-

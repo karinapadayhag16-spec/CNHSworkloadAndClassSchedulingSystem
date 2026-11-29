@@ -1,0 +1,361 @@
+﻿
+@model CNHSworkloadAndClassSchedulingSystem.Models.ViewModels.SubjectOfferingViewModel
+
+@{
+    ViewData["Title"] = "Add Subject Offering";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Add Subject Offering</h2>
+            <p class="text-muted mb-0">
+                Assign a subject to a class section and term.
+            </p>
+        </div>
+
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i> Back to List
+        </a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <form asp-action="Create" method="post">
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3"></div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Department"
+                               class="form-label">
+                            Department
+                        </label>
+
+                        <select asp-for="Department"
+                                asp-items="Model.Departments"
+                                class="form-select">
+                            <option value="">-- Select Department --</option>
+                        </select>
+
+                        <span asp-validation-for="Department"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="GradeLevel"
+                               class="form-label">
+                            Grade Level
+                        </label>
+
+                        <select asp-for="GradeLevel"
+                                asp-items="Model.GradeLevels"
+                                class="form-select">
+                            <option value="">-- Select Grade Level --</option>
+                        </select>
+
+                        <span asp-validation-for="GradeLevel"
+                              class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="ClassSectionID"
+                           class="form-label">
+                        Class Section
+                    </label>
+
+                    <select asp-for="ClassSectionID"
+                            asp-items="Model.ClassSections"
+                            class="form-select">
+                        <option value="">-- Select Class Section --</option>
+                    </select>
+
+                    <span asp-validation-for="ClassSectionID"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="TermID"
+                           class="form-label">
+                        Term
+                    </label>
+
+                    <select asp-for="TermID"
+                            asp-items="Model.Terms"
+                            class="form-select">
+                        <option value="">-- Select Term --</option>
+                    </select>
+
+                    <span asp-validation-for="TermID"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="SubjectID"
+                           class="form-label">
+                        Subject
+                    </label>
+
+                    <select asp-for="SubjectID"
+                            asp-items="Model.Subjects"
+                            class="form-select">
+                        <option value="">-- Select Subject --</option>
+                    </select>
+
+                    <span asp-validation-for="SubjectID"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="RequiredMinutesPerWeek"
+                           class="form-label">
+                        Required Minutes Per Week
+                    </label>
+
+                    <input asp-for="RequiredMinutesPerWeek"
+                           type="number"
+                           min="1"
+                           max="1800"
+                           class="form-control"
+                           placeholder="Enter required minutes per week" />
+
+                    <div class="form-text">
+                        Enter the total instructional minutes this subject
+                        must be taught per week.
+                    </div>
+
+                    <span asp-validation-for="RequiredMinutesPerWeek"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 mt-4">
+                    <a asp-action="Index"
+                       class="btn btn-outline-secondary">
+                        Cancel
+                    </a>
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save me-1"></i> Save Subject Offering
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const departmentSelect =
+                document.getElementById("Department");
+
+            const gradeLevelSelect =
+                document.getElementById("GradeLevel");
+
+            const classSectionSelect =
+                document.getElementById("ClassSectionID");
+
+            const subjectSelect =
+                document.getElementById("SubjectID");
+
+            const classSectionsUrl =
+                '@Url.Action("GetClassSections", "SubjectOffering")';
+
+            const subjectsUrl =
+                '@Url.Action("GetSubjects", "SubjectOffering")';
+
+            // Filter grade levels according to department.
+            function filterGradeLevels() {
+
+                const department = departmentSelect.value;
+                const selectedGrade = gradeLevelSelect.value;
+
+                gradeLevelSelect.innerHTML =
+                    '<option value="">-- Select Grade Level --</option>';
+
+                let grades = [];
+
+                if (department === "JHS") {
+                    grades = [7, 8, 9, 10];
+                }
+                else if (department === "SHS") {
+                    grades = [11, 12];
+                }
+
+                grades.forEach(function (grade) {
+
+                    const option = document.createElement("option");
+
+                    option.value = grade;
+                    option.textContent = "Grade " + grade;
+
+                    if (selectedGrade === grade.toString()) {
+                        option.selected = true;
+                    }
+
+                    gradeLevelSelect.appendChild(option);
+                });
+
+                // Clear dependent dropdowns.
+                classSectionSelect.innerHTML =
+                    '<option value="">-- Select Class Section --</option>';
+
+                subjectSelect.innerHTML =
+                    '<option value="">-- Select Subject --</option>';
+            }
+
+            // Load class sections from the controller.
+            async function loadClassSections() {
+
+                const department = departmentSelect.value;
+                const gradeLevel = gradeLevelSelect.value;
+
+                classSectionSelect.innerHTML =
+                    '<option value="">Loading class sections...</option>';
+
+                if (!department || !gradeLevel) {
+
+                    classSectionSelect.innerHTML =
+                        '<option value="">-- Select Class Section --</option>';
+
+                    return;
+                }
+
+                try {
+
+                    const url = new URL(classSectionsUrl, window.location.origin);
+
+                    url.searchParams.append("department", department);
+                    url.searchParams.append("gradeLevel", gradeLevel);
+
+                    const response = await fetch(url);
+
+                    if (!response.ok) {
+                        throw new Error("Unable to load class sections.");
+                    }
+
+                    const sections = await response.json();
+
+                    classSectionSelect.innerHTML =
+                        '<option value="">-- Select Class Section --</option>';
+
+                    if (sections.length === 0) {
+
+                        classSectionSelect.innerHTML =
+                            '<option value="">No available class sections</option>';
+
+                        return;
+                    }
+
+                    sections.forEach(function (section) {
+
+                        const option = document.createElement("option");
+
+                        option.value = section.id;
+                        option.textContent = section.text;
+
+                        classSectionSelect.appendChild(option);
+                    });
+
+                }
+                catch (error) {
+
+                    console.error(error);
+
+                    classSectionSelect.innerHTML =
+                        '<option value="">Error loading class sections</option>';
+                }
+            }
+
+            // Load subjects according to grade level.
+            async function loadSubjects() {
+
+                const gradeLevel = gradeLevelSelect.value;
+
+                subjectSelect.innerHTML =
+                    '<option value="">Loading subjects...</option>';
+
+                if (!gradeLevel) {
+
+                    subjectSelect.innerHTML =
+                        '<option value="">-- Select Subject --</option>';
+
+                    return;
+                }
+
+                try {
+
+                    const url = new URL(subjectsUrl, window.location.origin);
+
+                    url.searchParams.append("gradeLevel", gradeLevel);
+
+                    const response = await fetch(url);
+
+                    if (!response.ok) {
+                        throw new Error("Unable to load subjects.");
+                    }
+
+                    const subjects = await response.json();
+
+                    subjectSelect.innerHTML =
+                        '<option value="">-- Select Subject --</option>';
+
+                    if (subjects.length === 0) {
+
+                        subjectSelect.innerHTML =
+                            '<option value="">No available subjects</option>';
+
+                        return;
+                    }
+
+                    subjects.forEach(function (subject) {
+
+                        const option = document.createElement("option");
+
+                        option.value = subject.id;
+                        option.textContent = subject.text;
+
+                        subjectSelect.appendChild(option);
+                    });
+
+                }
+                catch (error) {
+
+                    console.error(error);
+
+                    subjectSelect.innerHTML =
+                        '<option value="">Error loading subjects</option>';
+                }
+            }
+
+            // Department changed.
+            departmentSelect.addEventListener("change", function () {
+
+                filterGradeLevels();
+
+            });
+
+            // Grade level changed.
+            gradeLevelSelect.addEventListener("change", function () {
+
+                loadClassSections();
+                loadSubjects();
+
+            });
+
+            // Initialize dropdowns.
+            filterGradeLevels();
+
+        });
+    </script>
+}
+

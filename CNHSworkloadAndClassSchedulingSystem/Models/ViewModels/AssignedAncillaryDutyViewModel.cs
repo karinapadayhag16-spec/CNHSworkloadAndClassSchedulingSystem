@@ -2,6 +2,7 @@
 {
     public class AssignedAncillaryDutyViewModel
     {
+        public int TeacherAncillaryDutyID { get; set; }
         public string DutyName { get; set; } = string.Empty;
 
         public int WeeklyMinutes { get; set; }

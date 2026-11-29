@@ -1,0 +1,109 @@
+﻿@model CNHSworkloadAndClassSchedulingSystem.Models.ViewModels.EditTeacherAncillaryDutyViewModel
+
+@{
+    ViewData["Title"] = "Edit Ancillary Duty";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-primary">
+                    <h3 class="mb-0 fw-bold text-white">
+                        <i class="bi bi-pencil-square"></i>
+                        Edit Ancillary Duty
+                    </h3>
+                </div>
+
+                <div class="card-body p-4">
+
+                    <div class="mb-4">
+                        <h5 class="fw-bold">@Model.TeacherName</h5>
+                        <p class="text-muted mb-0">
+                            Ancillary Duty: @Model.DutyName
+                        </p>
+                        <p class="text-muted mb-0">
+                            Term: @Model.TermID
+                        </p>
+                    </div>
+
+                    <hr />
+
+                    <form asp-controller="Teacher"
+                          asp-action="EditAncillaryDuty"
+                          method="post">
+
+                        @Html.AntiForgeryToken()
+
+                        <input type="hidden"
+                               asp-for="TeacherAncillaryDutyID" />
+
+                        <input type="hidden"
+                               asp-for="TeacherID" />
+
+                        <input type="hidden"
+                               asp-for="TermID" />
+
+                        <div class="mb-3">
+                            <label asp-for="WeeklyMinutes"
+                                   class="form-label fw-bold">
+                                Weekly Minutes
+                            </label>
+
+                            @if (Model.IsFixed)
+                            {
+                                <input type="number"
+                                       class="form-control"
+                                       value="@Model.FixedWeeklyMinutes"
+                                       readonly />
+
+                                <small class="text-muted">
+                                    This is a fixed ancillary duty.
+                                    Its minutes are configured in the
+                                    Ancillary Duty settings.
+                                </small>
+                            }
+                            else
+                            {
+                                <input asp-for="WeeklyMinutes"
+                                       type="number"
+                                       min="0"
+                                       max="1800"
+                                       class="form-control" />
+
+                                <span asp-validation-for="WeeklyMinutes"
+                                      class="text-danger"></span>
+                            }
+                        </div>
+
+                        <hr />
+
+                        <div class="text-end">
+                            <button type="submit"
+                                    class="btn btn-success">
+                                <i class="bi bi-save"></i>
+                                Save Changes
+                            </button>
+
+                            <a asp-controller="Teacher"
+                               asp-action="AssignAncillaryDuties"
+                               asp-route-id="@Model.TeacherID"
+                               asp-route-termId="@Model.TermID"
+                               class="btn btn-secondary">
+                                <i class="bi bi-arrow-left-circle"></i>
+                                Cancel
+                            </a>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
