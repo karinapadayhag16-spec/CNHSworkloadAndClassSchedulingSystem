@@ -1,91 +1,145 @@
-﻿
-@model CNHSworkloadAndClassSchedulingSystem.Models.ViewModels.SubjectViewModel
+﻿@model CNHSworkloadAndClassSchedulingSystem.Models.ViewModels.SubjectViewModel
 
 @{
     ViewData["Title"] = "Add Subject";
 }
 
-<div class="container-fluid">
-    <div class="mb-4">
-        <h2>Add Subject</h2>
-        <p class="text-muted mb-0">
-            Add a new subject to the school's subject catalog.
-        </p>
-    </div>
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-11">
 
-    <div class="card shadow-sm">
-        <div class="card-body">
-            <form asp-action="Create" method="post">
-                @Html.AntiForgeryToken()
+            <div class="card shadow-lg border-0">
 
-                <div asp-validation-summary="ModelOnly"
-                     class="text-danger mb-3"></div>
-
-                <div class="mb-3">
-                    <label asp-for="SubjectName"
-                           class="form-label">Subject Name</label>
-
-                    <input asp-for="SubjectName"
-                           class="form-control"
-                           placeholder="e.g. Science, Mathematics, English" />
-
-                    <span asp-validation-for="SubjectName"
-                          class="text-danger"></span>
+                <!-- HEADER -->
+                <div class="card-header bg-primary">
+                    <h3 class="mb-0 fw-bold text-white">
+                        <i class="bi bi-plus-circle"></i>
+                        Add Subject
+                    </h3>
                 </div>
 
-                <div class="mb-3">
-                    <label asp-for="GradeLevel"
-                           class="form-label">Grade Level</label>
+                <div class="card-body p-4">
 
-                    <select asp-for="GradeLevel"
-                            asp-items="Model.AvailableGradeLevels"
-                            class="form-select">
-                        <option value="">-- Select Grade Level --</option>
-                    </select>
+                    <p class="text-muted mb-4">
+                        Add a new subject to the school's subject catalog.
+                    </p>
 
-                    <span asp-validation-for="GradeLevel"
-                          class="text-danger"></span>
+                    <form asp-action="Create" method="post">
+
+                        @Html.AntiForgeryToken()
+
+                        <div asp-validation-summary="ModelOnly"
+                             class="text-danger mb-3">
+                        </div>
+
+                        <!-- SUBJECT NAME -->
+                        <div class="mb-4">
+
+                            <label asp-for="SubjectName"
+                                   class="form-label fw-bold">
+                                Subject Name
+                            </label>
+
+                            <input asp-for="SubjectName"
+                                   class="form-control"
+                                   placeholder="e.g. Science, Mathematics, English" />
+
+                            <span asp-validation-for="SubjectName"
+                                  class="text-danger"></span>
+
+                        </div>
+
+                        <!-- GRADE LEVEL -->
+                        <div class="mb-4">
+
+                            <label asp-for="GradeLevel"
+                                   class="form-label fw-bold">
+                                Grade Level
+                            </label>
+
+                            <select asp-for="GradeLevel"
+                                    asp-items="Model.AvailableGradeLevels"
+                                    class="form-select">
+
+                                <option value="">-- Select Grade Level --</option>
+
+                            </select>
+
+                            <span asp-validation-for="GradeLevel"
+                                  class="text-danger"></span>
+
+                        </div>
+
+                        <!-- SUBJECT AREA -->
+                        <div class="mb-4">
+
+                            <label asp-for="SubjectAreaID"
+                                   class="form-label fw-bold">
+                                Subject Area
+                            </label>
+
+                            <select asp-for="SubjectAreaID"
+                                    asp-items="Model.AvailableSubjectAreas"
+                                    class="form-select">
+
+                                <option value="">-- Select Subject Area --</option>
+
+                            </select>
+
+                            <span asp-validation-for="SubjectAreaID"
+                                  class="text-danger"></span>
+
+                        </div>
+
+                        <!-- DIFFICULTY LEVEL -->
+                        <div class="mb-4">
+
+                            <label asp-for="DifficultyLevel"
+                                   class="form-label fw-bold">
+                                Difficulty Level
+                            </label>
+
+                            <select asp-for="DifficultyLevel"
+                                    asp-items="Html.GetEnumSelectList<CNHSworkloadAndClassSchedulingSystem.Models.Enums.DifficultyLevel>()"
+                                    class="form-select">
+
+                                <option value="">-- Select Difficulty Level --</option>
+
+                            </select>
+
+                            <span asp-validation-for="DifficultyLevel"
+                                  class="text-danger"></span>
+
+                        </div>
+
+                        <hr class="my-4" />
+
+                        <!-- BUTTONS -->
+                        <div class="d-flex justify-content-end gap-2">
+
+                            <a asp-action="Index"
+                               class="btn btn-secondary">
+
+                                <i class="bi bi-arrow-left-circle"></i>
+                                Back
+
+                            </a>
+
+                            <button type="submit"
+                                    class="btn btn-success">
+
+                                <i class="bi bi-save"></i>
+                                Save Subject
+
+                            </button>
+
+                        </div>
+
+                    </form>
+
                 </div>
+            </div>
 
-                <div class="mb-3">
-                    <label asp-for="SubjectAreaID"
-                           class="form-label">Subject Area</label>
-
-                    <select asp-for="SubjectAreaID"
-                            asp-items="Model.AvailableSubjectAreas"
-                            class="form-select">
-                        <option value="">-- Select Subject Area --</option>
-                    </select>
-
-                    <span asp-validation-for="SubjectAreaID"
-                          class="text-danger"></span>
-                </div>
-
-                <div class="mb-3">
-                    <label asp-for="DifficultyLevel"
-                           class="form-label">Difficulty Level</label>
-
-                    <select asp-for="DifficultyLevel"
-                            asp-items="Html.GetEnumSelectList<CNHSworkloadAndClassSchedulingSystem.Models.Enums.DifficultyLevel>()"
-                            class="form-select">
-                        <option value="">-- Select Difficulty Level --</option>
-                    </select>
-
-                    <span asp-validation-for="DifficultyLevel"
-                          class="text-danger"></span>
-                </div>
-
-                <div class="d-flex justify-content-end gap-2">
-                    <a asp-action="Index"
-                       class="btn btn-outline-secondary">
-                        Cancel
-                    </a>
-
-                    <button type="submit" class="btn btn-primary">
-                        <i class="bi bi-save me-1"></i> Save Subject
-                    </button>
-                </div>
-            </form>
         </div>
     </div>
 </div>

@@ -1,5 +1,4 @@
-﻿
-@model CNHSworkloadAndClassSchedulingSystem.Models.ViewModels.PreferredSubjectTeacherViewModel
+﻿@model CNHSworkloadAndClassSchedulingSystem.Models.ViewModels.PreferredSubjectTeacherViewModel
 
 @using CNHSworkloadAndClassSchedulingSystem.Models.Enums
 
@@ -7,124 +6,151 @@
     ViewData["Title"] = "Add Preferred Teacher";
 }
 
-<div class="container-fluid">
-    <div class="mb-4">
-        <h2>Add Preferred Subject Teacher</h2>
-        <p class="text-muted">
-            Assign a preferred teacher to a subject for the active school year.
-        </p>
-    </div>
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-11">
 
-    <div class="card shadow-sm">
-        <div class="card-body">
-            <form asp-action="Create" method="post">
+            <div class="card shadow-lg border-0">
 
-                <div asp-validation-summary="ModelOnly"
-                     class="text-danger mb-3"></div>
-
-                <div class="mb-3">
-                    <label class="form-label">School Year</label>
-
-                    <input value="@Model.AvailableSchoolYears.FirstOrDefault()?.Text"
-                           class="form-control"
-                           readonly />
-
-                    <input asp-for="SchoolYearID" type="hidden" />
+                <!-- HEADER -->
+                <div class="card-header bg-primary">
+                    <h3 class="mb-0 fw-bold text-white">
+                        <i class="bi bi-person-plus"></i>
+                        Add Preferred Subject Teacher
+                    </h3>
                 </div>
 
-                <div class="mb-3">
-                    <label asp-for="Department" class="form-label">
-                        Department
-                    </label>
+                <div class="card-body p-4">
 
-                    <select asp-for="Department"
-                            class="form-select">
-                        <option value="">Select Department</option>
+                    <p class="text-muted mb-4">
+                        Assign a preferred teacher to a subject for the active school year.
+                    </p>
 
-                        @foreach (var department in Enum.GetValues<Department>())
-                        {
-                            <option value="@((int)department)">
-                                @department
-                            </option>
-                        }
-                    </select>
+                    <form asp-action="Create" method="post">
 
-                    <span asp-validation-for="Department"
-                          class="text-danger"></span>
+                        <div asp-validation-summary="ModelOnly"
+                             class="text-danger mb-3">
+                        </div>
+
+                        <!-- SCHOOL YEAR -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">School Year</label>
+
+                            <input value="@Model.AvailableSchoolYears.FirstOrDefault()?.Text"
+                                   class="form-control"
+                                   readonly />
+
+                            <input asp-for="SchoolYearID" type="hidden" />
+                        </div>
+
+                        <!-- DEPARTMENT -->
+                        <div class="mb-4">
+                            <label asp-for="Department" class="form-label fw-bold">
+                                Department
+                            </label>
+
+                            <select asp-for="Department" class="form-select">
+                                <option value="">Select Department</option>
+
+                                @foreach (var department in Enum.GetValues<Department>())
+                                {
+                                    <option value="@((int)department)">
+                                        @department
+                                    </option>
+                                }
+                            </select>
+
+                            <span asp-validation-for="Department"
+                                  class="text-danger">
+                            </span>
+                        </div>
+
+                        <!-- GRADE LEVEL -->
+                        <div class="mb-4">
+                            <label asp-for="GradeLevel" class="form-label fw-bold">
+                                Grade Level
+                            </label>
+
+                            <select asp-for="GradeLevel"
+                                    class="form-select"
+                                    id="GradeLevel">
+                                <option value="">Select Grade Level</option>
+
+                                @for (int grade = 7; grade <= 12; grade++)
+                                {
+                                    <option value="@grade">
+                                        Grade @grade
+                                    </option>
+                                }
+                            </select>
+
+                            <span asp-validation-for="GradeLevel"
+                                  class="text-danger">
+                            </span>
+                        </div>
+
+                        <!-- SUBJECT -->
+                        <div class="mb-4">
+                            <label asp-for="SubjectID" class="form-label fw-bold">
+                                Subject
+                            </label>
+
+                            <select asp-for="SubjectID"
+                                    asp-items="Model.AvailableSubjects"
+                                    class="form-select"
+                                    id="SubjectID"
+                                    disabled>
+                                <option value="">Select a grade level first</option>
+                            </select>
+
+                            <span asp-validation-for="SubjectID"
+                                  class="text-danger">
+                            </span>
+                        </div>
+
+                        <!-- PREFERRED TEACHER -->
+                        <div class="mb-4">
+                            <label asp-for="TeacherID" class="form-label fw-bold">
+                                Preferred Teacher
+                            </label>
+
+                            <select asp-for="TeacherID"
+                                    asp-items="Model.AvailableTeachers"
+                                    class="form-select">
+                                <option value="">Select Preferred Teacher</option>
+                            </select>
+
+                            <span asp-validation-for="TeacherID"
+                                  class="text-danger">
+                            </span>
+                        </div>
+
+                        <hr class="my-4" />
+
+                        <!-- BUTTONS -->
+                        <div class="d-flex justify-content-end gap-2">
+                            <a asp-action="Index" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left-circle"></i>
+                                Back
+                            </a>
+
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-save"></i>
+                                Save Assignment
+                            </button>
+                        </div>
+
+                    </form>
+
                 </div>
+            </div>
 
-                <div class="mb-3">
-                    <label asp-for="GradeLevel" class="form-label">
-                        Grade Level
-                    </label>
-
-                    <select asp-for="GradeLevel"
-                            class="form-select"
-                            id="GradeLevel">
-                        <option value="">Select Grade Level</option>
-
-                        @for (int grade = 7; grade <= 12; grade++)
-                        {
-                            <option value="@grade">
-                                Grade @grade
-                            </option>
-                        }
-                    </select>
-
-                    <span asp-validation-for="GradeLevel"
-                          class="text-danger"></span>
-                </div>
-
-                <div class="mb-3">
-                    <label asp-for="SubjectID" class="form-label">
-                        Subject
-                    </label>
-
-                    <select asp-for="SubjectID"
-                            asp-items="Model.AvailableSubjects"
-                            class="form-select"
-                            id="SubjectID"
-                            disabled>
-                        <option value="">Select a grade level first</option>
-                    </select>
-
-                    <span asp-validation-for="SubjectID"
-                          class="text-danger"></span>
-                </div>
-
-                <div class="mb-3">
-                    <label asp-for="TeacherID" class="form-label">
-                        Preferred Teacher
-                    </label>
-
-                    <select asp-for="TeacherID"
-                            asp-items="Model.AvailableTeachers"
-                            class="form-select">
-                        <option value="">Select Preferred Teacher</option>
-                    </select>
-
-                    <span asp-validation-for="TeacherID"
-                          class="text-danger"></span>
-                </div>
-
-                <div class="d-flex gap-2">
-                    <button type="submit" class="btn btn-primary">
-                        <i class="bi bi-save"></i>
-                        Save Assignment
-                    </button>
-
-                    <a asp-action="Index" class="btn btn-secondary">
-                        Cancel
-                    </a>
-                </div>
-
-            </form>
         </div>
     </div>
 </div>
 
 <script>
-    document.getElementById("GradeLevel").addEventListener("change", async function () {
+    document.getElementById("GradeLevel").addEventListener("change", async function() {
 
         const gradeLevel = this.value;
         const subjectDropdown = document.getElementById("SubjectID");
