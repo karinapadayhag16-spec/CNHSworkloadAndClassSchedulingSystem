@@ -1,5 +1,4 @@
-﻿
-@model CNHSworkloadAndClassSchedulingSystem.Models.ViewModels.TimeScheduleViewModel
+﻿@model CNHSworkloadAndClassSchedulingSystem.Models.ViewModels.TimeScheduleViewModel
 
 @{
     ViewData["Title"] = "Add Schedule";
@@ -36,6 +35,7 @@
                             </label>
 
                             <input asp-for="ScheduleName"
+                                   id="ScheduleName"
                                    class="form-control"
                                    style="max-width:500px;"
                                    placeholder="e.g. Regular Schedule"
@@ -54,6 +54,7 @@
                             </label>
 
                             <textarea asp-for="Description"
+                                      id="Description"
                                       class="form-control"
                                       style="max-width:500px;"
                                       rows="2"
@@ -69,6 +70,7 @@
 
                         <div id="scheduleRows">
 
+                            <!-- Initial Period -->
                             <div class="schedule-row border rounded p-3 mb-3"
                                  data-index="0">
 
@@ -89,6 +91,7 @@
 
                                 <div class="row align-items-end">
 
+                                    <!-- Period Number -->
                                     <div class="col-md-1 text-center">
                                         <label class="form-label d-block">
                                             Period
@@ -99,12 +102,14 @@
                                         </span>
                                     </div>
 
+                                    <!-- Start Time -->
                                     <div class="col-md-5">
                                         <label class="form-label fw-semibold">
                                             Start Time
                                         </label>
 
                                         <div class="d-flex gap-2">
+
                                             <select class="form-select start-hour">
                                                 @for (int i = 1; i <= 12; i++)
                                                 {
@@ -130,15 +135,18 @@
                                                 <option selected>AM</option>
                                                 <option>PM</option>
                                             </select>
+
                                         </div>
                                     </div>
 
-                                    <div class="col-md-5">
+                                    <!-- End Time with Remove Button -->
+                                    <div class="col-md-6">
                                         <label class="form-label fw-semibold">
                                             End Time
                                         </label>
 
-                                        <div class="d-flex gap-2">
+                                        <div class="d-flex gap-2 align-items-center">
+
                                             <select class="form-select end-hour">
                                                 @for (int i = 1; i <= 12; i++)
                                                 {
@@ -164,11 +172,20 @@
                                                 <option selected>AM</option>
                                                 <option>PM</option>
                                             </select>
+
+                                            <button type="button"
+                                                    class="btn btn-danger btn-sm remove-row flex-shrink-0"
+                                                    title="Remove this period"
+                                                    data-bs-toggle="tooltip">
+                                                <i class="bi bi-x-lg"></i>
+                                            </button>
+
                                         </div>
                                     </div>
 
                                 </div>
 
+                                <!-- Break Checkbox -->
                                 <div class="mt-3">
                                     <div class="form-check">
 
@@ -246,19 +263,55 @@
 
     <script>
 
-        document.addEventListener("DOMContentLoaded", function () {
+        document.addEventListener("DOMContentLoaded", function() {
 
             initializeTooltips();
 
             document.querySelectorAll(".schedule-row")
                 .forEach(updateRowTimes);
 
+            renumberRows();
+
+            // Schedule Name automatic capitalization
+            const scheduleNameInput =
+                document.getElementById("ScheduleName");
+
+            const descriptionInput =
+                document.getElementById("Description");
+
+            scheduleNameInput.addEventListener("input", function() {
+
+                const start = this.selectionStart;
+                const end = this.selectionEnd;
+
+                this.value = this.value.replace(/\b\w/g, function(letter) {
+                    return letter.toUpperCase();
+                });
+
+                this.setSelectionRange(start, end);
+
+            });
+
+            // Press Enter to move to Description
+            scheduleNameInput.addEventListener("keydown", function(event) {
+
+                if (event.key === "Enter") {
+
+                    event.preventDefault();
+
+                    descriptionInput.focus();
+
+                }
+
+            });
+
         });
 
+        // Initialize Bootstrap Tooltips
         function initializeTooltips() {
 
             document.querySelectorAll('[data-bs-toggle="tooltip"]')
-                .forEach(function (element) {
+                .forEach(function(element) {
 
                     if (!bootstrap.Tooltip.getInstance(element)) {
                         new bootstrap.Tooltip(element);
@@ -281,9 +334,10 @@
             }
 
             return String(h).padStart(2, "0") + ":" +
-                   String(minute).padStart(2, "0") + ":00";
+                String(minute).padStart(2, "0") + ":00";
         }
 
+        // Update hidden time values
         function updateRowTimes(row) {
 
             const startTime = convertTo24Hour(
@@ -303,8 +357,8 @@
 
         }
 
-        // Update hidden values whenever an administrator changes time
-        document.addEventListener("change", function (event) {
+        // Update hidden values whenever time changes
+        document.addEventListener("change", function(event) {
 
             if (event.target.closest(".schedule-row")) {
 
@@ -315,6 +369,77 @@
             }
 
         });
+
+        // Renumber periods and update input names
+        function renumberRows() {
+
+            const container =
+                document.getElementById("scheduleRows");
+
+            const rows =
+                container.querySelectorAll(".schedule-row");
+
+            rows.forEach(function(row, index) {
+
+                row.dataset.index = index;
+
+                row.querySelector(".period-number").value = index + 1;
+
+                row.querySelector(".period-label").textContent = index + 1;
+
+                // Update model binding indexes
+                row.querySelectorAll("[name]").forEach(function(input) {
+
+                    input.name = input.name.replace(
+                        /TimePeriods\[\d+\]/,
+                        `TimePeriods[${index}]`
+                    );
+
+                });
+
+                // Disable removal if only one period remains
+                const removeButton = row.querySelector(".remove-row");
+
+                if (removeButton) {
+                    removeButton.disabled = rows.length === 1;
+                }
+
+            });
+
+        }
+
+        // Remove unwanted period
+        document.getElementById("scheduleRows")
+            .addEventListener("click", function(event) {
+
+                const removeButton =
+                    event.target.closest(".remove-row");
+
+                if (!removeButton) {
+                    return;
+                }
+
+                const container =
+                    document.getElementById("scheduleRows");
+
+                const rows =
+                    container.querySelectorAll(".schedule-row");
+
+                if (rows.length <= 1) {
+                    return;
+                }
+
+                const row =
+                    removeButton.closest(".schedule-row");
+
+                bootstrap.Tooltip.getInstance(removeButton)?.hide();
+
+                row.remove();
+
+                // Renumber remaining periods
+                renumberRows();
+
+            });
 
         // Convert minutes since midnight into 12-hour display values
         function setTime(selectors, totalMinutes) {
@@ -342,6 +467,7 @@
 
         }
 
+        // Convert 12-hour time into minutes
         function getMinutes(hour, minute, period) {
 
             let h = parseInt(hour);
@@ -359,7 +485,7 @@
 
         // Add a new period
         document.getElementById("addRow")
-            .addEventListener("click", function () {
+            .addEventListener("click", function() {
 
                 bootstrap.Tooltip.getInstance(this)?.hide();
 
@@ -379,7 +505,7 @@
                     lastRow.querySelector(".end-period").value
                 );
 
-                // Default next period starts when previous period ends
+                // Next period starts when previous period ends
                 const nextStart = lastEnd;
                 const nextEnd = lastEnd + 60;
 
@@ -392,105 +518,115 @@
 
                 newRow.innerHTML = `
 
-                    <input type="hidden"
-                           name="TimePeriods[${index}].PeriodNumber"
-                           class="period-number"
-                           value="${index + 1}" />
-
-                    <input type="hidden"
-                           name="TimePeriods[${index}].StartTime"
-                           class="start-time-value" />
-
-                    <input type="hidden"
-                           name="TimePeriods[${index}].EndTime"
-                           class="end-time-value" />
-
-                    <div class="row align-items-end">
-
-                        <div class="col-md-1 text-center">
-                            <label class="form-label d-block">
-                                Period
-                            </label>
-
-                            <span class="fw-bold fs-5 period-label">
-                                ${index + 1}
-                            </span>
-                        </div>
-
-                        <div class="col-md-5">
-
-                            <label class="form-label fw-semibold">
-                                Start Time
-                            </label>
-
-                            <div class="d-flex gap-2">
-
-                                <select class="form-select start-hour">
-                                    ${generateHours()}
-                                </select>
-
-                                <select class="form-select start-minute">
-                                    ${generateMinutes()}
-                                </select>
-
-                                <select class="form-select start-period">
-                                    <option>AM</option>
-                                    <option>PM</option>
-                                </select>
-
-                            </div>
-
-                        </div>
-
-                        <div class="col-md-5">
-
-                            <label class="form-label fw-semibold">
-                                End Time
-                            </label>
-
-                            <div class="d-flex gap-2">
-
-                                <select class="form-select end-hour">
-                                    ${generateHours()}
-                                </select>
-
-                                <select class="form-select end-minute">
-                                    ${generateMinutes()}
-                                </select>
-
-                                <select class="form-select end-period">
-                                    <option>AM</option>
-                                    <option>PM</option>
-                                </select>
-
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                    <div class="mt-3">
-
-                        <div class="form-check">
-
-                            <input type="checkbox"
-                                   name="TimePeriods[${index}].IsBreak"
-                                   value="true"
-                                   class="form-check-input is-break" />
+                            <input type="hidden"
+                                   name="TimePeriods[${index}].PeriodNumber"
+                                   class="period-number"
+                                   value="${index + 1}" />
 
                             <input type="hidden"
-                                   name="TimePeriods[${index}].IsBreak"
-                                   value="false" />
+                                   name="TimePeriods[${index}].StartTime"
+                                   class="start-time-value" />
 
-                            <label class="form-check-label fw-semibold">
-                                Break Period (e.g. Recess or Lunch)
-                            </label>
+                            <input type="hidden"
+                                   name="TimePeriods[${index}].EndTime"
+                                   class="end-time-value" />
 
-                        </div>
+                            <div class="row align-items-end">
 
-                    </div>
+                                <div class="col-md-1 text-center">
+                                    <label class="form-label d-block">
+                                        Period
+                                    </label>
 
-                `;
+                                    <span class="fw-bold fs-5 period-label">
+                                        ${index + 1}
+                                    </span>
+                                </div>
+
+                                <!-- Start Time -->
+                                <div class="col-md-5">
+
+                                    <label class="form-label fw-semibold">
+                                        Start Time
+                                    </label>
+
+                                    <div class="d-flex gap-2">
+
+                                        <select class="form-select start-hour">
+                                            ${generateHours()}
+                                        </select>
+
+                                        <select class="form-select start-minute">
+                                            ${generateMinutes()}
+                                        </select>
+
+                                        <select class="form-select start-period">
+                                            <option>AM</option>
+                                            <option>PM</option>
+                                        </select>
+
+                                    </div>
+
+                                </div>
+
+                                <!-- End Time with Remove Button -->
+                                <div class="col-md-6">
+
+                                    <label class="form-label fw-semibold">
+                                        End Time
+                                    </label>
+
+                                    <div class="d-flex gap-2 align-items-center">
+
+                                        <select class="form-select end-hour">
+                                            ${generateHours()}
+                                        </select>
+
+                                        <select class="form-select end-minute">
+                                            ${generateMinutes()}
+                                        </select>
+
+                                        <select class="form-select end-period">
+                                            <option>AM</option>
+                                            <option>PM</option>
+                                        </select>
+
+                                        <button type="button"
+                                                class="btn btn-danger btn-sm remove-row flex-shrink-0"
+                                                title="Remove this period"
+                                                data-bs-toggle="tooltip">
+                                            <i class="bi bi-x-lg"></i>
+                                        </button>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            <!-- Break Checkbox -->
+                            <div class="mt-3">
+
+                                <div class="form-check">
+
+                                    <input type="checkbox"
+                                           name="TimePeriods[${index}].IsBreak"
+                                           value="true"
+                                           class="form-check-input is-break" />
+
+                                    <input type="hidden"
+                                           name="TimePeriods[${index}].IsBreak"
+                                           value="false" />
+
+                                    <label class="form-check-label fw-semibold">
+                                        Break Period (e.g. Recess or Lunch)
+                                    </label>
+
+                                </div>
+
+                            </div>
+
+                        `;
 
                 container.appendChild(newRow);
 
@@ -511,10 +647,13 @@
 
                 updateRowTimes(newRow);
 
+                renumberRows();
+
                 initializeTooltips();
 
             });
 
+        // Generate hour options
         function generateHours() {
 
             let html = "";
@@ -531,6 +670,7 @@
 
         }
 
+        // Generate minute options
         function generateMinutes() {
 
             let html = "";

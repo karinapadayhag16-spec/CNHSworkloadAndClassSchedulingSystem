@@ -42,7 +42,8 @@
 
                                 <select asp-for="Department"
                                         asp-items="Model.Departments"
-                                        class="form-select">
+                                        class="form-select"
+                                        id="Department">
                                     <option value="">Select Department</option>
                                 </select>
 
@@ -58,7 +59,8 @@
 
                                 <select asp-for="GradeLevel"
                                         asp-items="Model.GradeLevels"
-                                        class="form-select">
+                                        class="form-select"
+                                        id="GradeLevel">
                                     <option value="">Select Grade Level</option>
                                 </select>
 
@@ -79,6 +81,7 @@
 
                                 <input asp-for="SectionName"
                                        class="form-control"
+                                       id="SectionName"
                                        placeholder="Enter section name" />
 
                                 <span asp-validation-for="SectionName"
@@ -93,10 +96,9 @@
 
                                 <select asp-for="AdviserID"
                                         asp-items="Model.Advisers"
-                                        class="form-select">
-                                    <option value="">
-                                        No Adviser Assigned Yet
-                                    </option>
+                                        class="form-select"
+                                        id="AdviserID">
+                                    <option value="">No Adviser Assigned Yet</option>
                                 </select>
 
                                 <span asp-validation-for="AdviserID"
@@ -128,13 +130,259 @@
                     </form>
 
                 </div>
-
             </div>
         </div>
     </div>
 </div>
 
-@section Scripts
-{
+@section Scripts {
+
     <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+
+            const departmentDropdown =
+                document.getElementById("Department");
+
+            const gradeDropdown =
+                document.getElementById("GradeLevel");
+
+            const sectionInput =
+                document.getElementById("SectionName");
+
+            const adviserDropdown =
+                document.getElementById("AdviserID");
+
+
+            // STORE ORIGINAL GRADE OPTIONS
+            const allGrades = Array.from(gradeDropdown.options)
+                .filter(option => option.value !== "")
+                .map(option => ({
+                    value: option.value,
+                    text: option.text
+                }));
+
+
+            // GET DEPARTMENT NAME
+            function getDepartmentName() {
+
+                const selected =
+                    departmentDropdown.options[
+                    departmentDropdown.selectedIndex
+                    ];
+
+                if (!selected || !selected.value) {
+                    return "";
+                }
+
+                const value = selected.value.trim().toUpperCase();
+                const text = selected.text.trim().toUpperCase();
+
+                // Check the displayed department text first.
+                if (text.includes("JHS") ||
+                    text.includes("JUNIOR HIGH")) {
+                    return "JHS";
+                }
+
+                if (text.includes("SHS") ||
+                    text.includes("SENIOR HIGH")) {
+                    return "SHS";
+                }
+
+                // Check the department value.
+                if (value.includes("JHS") ||
+                    value.includes("JUNIORHIGH")) {
+                    return "JHS";
+                }
+
+                if (value.includes("SHS") ||
+                    value.includes("SENIORHIGH")) {
+                    return "SHS";
+                }
+
+                // Numeric enum fallback.
+                if (value === "0") return "JHS";
+                if (value === "1") return "SHS";
+
+                return "";
+            }
+
+
+            // OPEN DROPDOWN AUTOMATICALLY
+            function openDropdown(dropdown) {
+
+                if (!dropdown || dropdown.disabled) return;
+
+                setTimeout(function() {
+
+                    dropdown.focus();
+
+                    if (typeof dropdown.showPicker === "function") {
+                        try {
+                            dropdown.showPicker();
+                        }
+                        catch (error) {
+                            dropdown.focus();
+                        }
+                    }
+
+                }, 150);
+            }
+
+
+            // FOCUS INPUT AUTOMATICALLY
+            function focusInput(input) {
+
+                if (!input) return;
+
+                setTimeout(function() {
+                    input.focus();
+                }, 150);
+            }
+
+
+            // FILTER GRADE LEVELS
+            function filterGradeLevels(keepSelected) {
+
+                const department = getDepartmentName();
+
+                const selectedGrade = keepSelected
+                    ? gradeDropdown.value
+                    : "";
+
+                gradeDropdown.innerHTML =
+                    '<option value="">Select Grade Level</option>';
+
+                // If no department is selected, disable Grade Level.
+                if (!department) {
+
+                    gradeDropdown.disabled =
+                        !departmentDropdown.value;
+
+                    // If a department is selected but its name
+                    // is unrecognized, show all available grades.
+                    if (departmentDropdown.value) {
+
+                        gradeDropdown.disabled = false;
+
+                        allGrades.forEach(function(item) {
+
+                            const option =
+                                document.createElement("option");
+
+                            option.value = item.value;
+                            option.textContent = item.text;
+
+                            gradeDropdown.appendChild(option);
+                        });
+                    }
+
+                    return;
+                }
+
+                gradeDropdown.disabled = false;
+
+                allGrades.forEach(function(item) {
+
+                    const grade = parseInt(item.value, 10);
+
+                    let allowed = false;
+
+                    if (department === "JHS") {
+                        allowed = grade >= 7 && grade <= 10;
+                    }
+
+                    if (department === "SHS") {
+                        allowed = grade >= 11 && grade <= 12;
+                    }
+
+                    if (allowed) {
+
+                        const option =
+                            document.createElement("option");
+
+                        option.value = item.value;
+                        option.textContent = item.text;
+
+                        gradeDropdown.appendChild(option);
+                    }
+
+                });
+
+                // PRESERVE EXISTING GRADE WHEN EDITING
+                if (selectedGrade) {
+                    gradeDropdown.value = selectedGrade;
+                }
+            }
+
+
+            // AUTOMATICALLY CAPITALIZE FIRST LETTER
+            sectionInput.addEventListener("input", function() {
+
+                const start = this.selectionStart;
+                const end = this.selectionEnd;
+
+                if (this.value.length > 0) {
+
+                    this.value =
+                        this.value.charAt(0).toUpperCase() +
+                        this.value.slice(1);
+                }
+
+                this.setSelectionRange(start, end);
+            });
+
+
+            // INITIALIZE EXISTING VALUES
+            filterGradeLevels(true);
+
+
+            // 1. DEPARTMENT -> GRADE LEVEL
+            departmentDropdown.addEventListener("change", function() {
+
+                filterGradeLevels(false);
+
+                // Clear dependent fields when department changes.
+                gradeDropdown.value = "";
+                sectionInput.value = "";
+                adviserDropdown.value = "";
+
+                openDropdown(gradeDropdown);
+            });
+
+
+            // 2. GRADE LEVEL -> SECTION NAME
+            gradeDropdown.addEventListener("change", function() {
+
+                sectionInput.value = "";
+                adviserDropdown.value = "";
+
+                focusInput(sectionInput);
+            });
+
+
+            // 3. SECTION NAME -> ADVISER
+            sectionInput.addEventListener("blur", function() {
+
+                if (!sectionInput.value.trim()) return;
+
+                openDropdown(adviserDropdown);
+            });
+
+
+            // ENTER KEY -> ADVISER
+            sectionInput.addEventListener("keydown", function(event) {
+
+                if (event.key === "Enter") {
+
+                    event.preventDefault();
+
+                    sectionInput.blur();
+                }
+
+            });
+
+        });
+    </script>
 }
