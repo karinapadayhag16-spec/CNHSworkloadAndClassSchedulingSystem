@@ -1,5 +1,4 @@
-﻿
-@model IEnumerable<CNHSworkloadAndClassSchedulingSystem.Models.Domain.ClassSection>
+﻿@model IEnumerable<CNHSworkloadAndClassSchedulingSystem.Models.Domain.ClassSection>
 
 @{
     ViewData["Title"] = "Class";
@@ -7,57 +6,47 @@
 
 <div class="container mt-4">
 
-    
-<div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
 
-    <h2 class="fw-bold">
-        Class Management
-    </h2>
+        <h2 class="fw-bold">
+            Class Management
+        </h2>
 
-    <div class="d-flex gap-2">
+        <div class="d-flex gap-2">
 
-        <a asp-controller="Class"
-           asp-action="AssignClassTimeSchedule"
-           class="btn btn-outline-primary"
-           data-bs-toggle="tooltip"
-           data-bs-placement="top"
-           title="Assign a time schedule to multiple class sections">
+            <a asp-controller="Class"
+               asp-action="AssignClassTimeSchedule"
+               class="btn btn-outline-primary"
+               data-bs-toggle="tooltip"
+               data-bs-placement="top"
+               title="Assign a time schedule to multiple class sections">
 
-            <i class="bi bi-calendar-week"></i>
-            Assign Time Schedule
+                <i class="bi bi-calendar-week"></i>
+                Assign Time Schedule
+            </a>
 
-        </a>
-        <a asp-controller="Class"
-           asp-action="ArchivedClassSections"
-           class="btn btn-secondary">
-            <i class="bi bi-archive"></i>
-            Archived Classes
-        </a>
+            <a asp-controller="Class"
+               asp-action="ArchivedClassSections"
+               class="btn btn-secondary">
 
-        <a asp-controller="Class"
-           asp-action="AddClass"
-           class="btn btn-primary"
-           data-bs-toggle="tooltip"
-           data-bs-placement="top"
-           title="Add a new class section">
+                <i class="bi bi-archive"></i>
+                Archived Classes
+            </a>
 
-            <i class="bi bi-plus-circle"></i>
-            Add Class
+            <a asp-controller="Class"
+               asp-action="AddClass"
+               class="btn btn-primary"
+               data-bs-toggle="tooltip"
+               data-bs-placement="top"
+               title="Add a new class section">
 
-        </a>
-        <a asp-controller="SubjectOffering"
-           asp-action="Index"
-           class="btn btn-outline-success"
-           data-bs-toggle="tooltip"
-           title="Manage subject offerings for all class sections">
+                <i class="bi bi-plus-circle"></i>
+                Add Class
+            </a>
 
-            <i class="bi bi-journal-check"></i>
-            Subject Offerings
+        </div>
 
-        </a>
     </div>
-
-</div>
 
 
     @if (TempData["ErrorMessage"] != null)
@@ -66,7 +55,6 @@
              role="alert">
 
             <i class="bi bi-exclamation-triangle-fill me-2"></i>
-
             @TempData["ErrorMessage"]
 
             <button type="button"
@@ -78,13 +66,13 @@
         </div>
     }
 
+
     @if (TempData["SuccessMessage"] != null)
     {
         <div class="alert alert-success alert-dismissible fade show mb-3"
              role="alert">
 
             <i class="bi bi-check-circle-fill me-2"></i>
-
             @TempData["SuccessMessage"]
 
             <button type="button"
@@ -96,91 +84,107 @@
         </div>
     }
 
-    <table class="table table-bordered table-hover text-center">
 
-        <thead class="table-dark">
+    <div class="table-responsive">
 
-            <tr>
-                <th width="60">#</th>
-                <th>Department</th>
-                <th>Grade Level</th>
-                <th>Section</th>
-                <th>Adviser</th>
-                <th>Assigned Time Schedule</th>
-                <th width="150">Actions</th>
-            </tr>
+        <table class="table table-bordered table-hover text-center align-middle">
 
-        </thead>
+            <thead class="table-dark">
 
-        <tbody>
+                <tr>
+                    <th width="60">#</th>
+                    <th>Department</th>
+                    <th>Grade Level</th>
+                    <th>Section</th>
+                    <th>Adviser</th>
+                    <th>Assigned Time Schedule</th>
+                    <th width="200">Actions</th>
+                </tr>
 
-            @{
-                int count = 1;
-            }
+            </thead>
 
-            @if (Model != null && Model.Any())
-            {
-                @foreach (var classSection in Model)
+            <tbody>
+
+                @{
+                    int count = 1;
+                }
+
+                @if (Model != null && Model.Any())
                 {
-                    <tr class="@(classSection.Adviser == null ? "table-warning" : "")">
+                    @foreach (var classSection in Model)
+                    {
+                        <tr class="@(classSection.Adviser == null ? "table-warning" : "")">
 
-                        <td>
-                            @count
-                        </td>
+                            <td>
+                                @count
+                            </td>
 
-                        <td>
-                            @classSection.Department
-                        </td>
+                            <td>
+                                @classSection.Department
+                            </td>
 
-                        <td>
-                            @classSection.GradeLevel
-                        </td>
+                            <td>
+                                @classSection.GradeLevel
+                            </td>
 
-                        <td>
-                            @classSection.SectionName
-                        </td>
+                            <td>
+                                @classSection.SectionName
+                            </td>
 
-                        <td>
+                            <td>
 
-                            @if (classSection.Adviser != null)
-                            {
-                                <span>
-                                    @classSection.Adviser.FirstName
-                                    @classSection.Adviser.LastName
-                                </span>
-                            }
-                            else
-                            {
-                                <span class="fw-bold text-dark">
-                                    No Adviser Assigned
-                                </span>
-                            }
-
-                        </td>
-                                             
-                        <td class="text-start">
-
-                            @if (classSection.ScheduleAssignments != null &&
-                                 classSection.ScheduleAssignments.Any())
-                            {
-                                var schedules = classSection.ScheduleAssignments
-                                    .Where(a => a.TimeSchedule != null)
-                                    .Select(a => a.TimeSchedule)
-                                    .GroupBy(ts => ts.TimeScheduleId)
-                                    .Select(g => g.First())
-                                    .ToList();
-
-                                @if (schedules.Any())
+                                @if (classSection.Adviser != null)
                                 {
-                                    @foreach (var schedule in schedules)
+                                    <span>
+                                        @classSection.Adviser.FirstName
+                                        @classSection.Adviser.LastName
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="fw-bold text-dark">
+                                        No Adviser Assigned
+                                    </span>
+                                }
+
+                            </td>
+
+                            <td class="text-start">
+
+                                @if (classSection.ScheduleAssignments != null &&
+                                     classSection.ScheduleAssignments.Any())
+                                {
+                                    var schedules = classSection.ScheduleAssignments
+                                        .Where(a => a.TimeSchedule != null)
+                                        .Select(a => a.TimeSchedule)
+                                        .GroupBy(ts => ts.TimeScheduleId)
+                                        .Select(g => g.First())
+                                        .ToList();
+
+                                    @if (schedules.Any())
                                     {
-                                        <div class="mb-1">
-                                            <i class="bi bi-calendar-week me-1"></i>
-                                            <strong>@schedule.ScheduleName</strong>
-                                            <span class="text-muted">
-                                                (V@(schedule.VersionNumber))
-                                            </span>
-                                        </div>
+                                        @foreach (var schedule in schedules)
+                                        {
+                                            <div class="mb-1">
+
+                                                <i class="bi bi-calendar-week me-1"></i>
+
+                                                <strong>
+                                                    @schedule.ScheduleName
+                                                </strong>
+
+                                                <span class="text-muted">
+                                                    (V@(schedule.VersionNumber))
+                                                </span>
+
+                                            </div>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted fst-italic">
+                                            No assigned time schedule yet
+                                        </span>
                                     }
                                 }
                                 else
@@ -189,75 +193,79 @@
                                         No assigned time schedule yet
                                     </span>
                                 }
-                            }
-                            else
-                            {
-                                <span class="text-muted fst-italic">
-                                    No assigned time schedule yet
-                                </span>
-                            }
 
-                        </td>
+                            </td>
 
 
-                        <td>
+                            <!-- ACTIONS -->
+                            <td>
 
-                            <a asp-controller="Class"
-                               asp-action="EditClass"
-                               asp-route-id="@classSection.ClassSectionID"
-                               class="btn btn-warning btn-sm"
-                               data-bs-toggle="tooltip"
-                               data-bs-placement="top"
-                               title="Edit this class section">
+                                <div class="d-flex justify-content-center gap-1">
 
-                                <i class="bi bi-pencil-square"></i>
-                                Edit
+                                    <!-- EDIT BUTTON -->
+                                    <a asp-controller="Class"
+                                       asp-action="EditClass"
+                                       asp-route-id="@classSection.ClassSectionID"
+                                       class="btn btn-warning btn-sm flex-fill"
+                                       data-bs-toggle="tooltip"
+                                       data-bs-placement="top"
+                                       title="Edit this class section">
 
-                            </a>
-                            <form asp-controller="Class"
-                                  asp-action="ArchiveClass"
-                                  asp-route-id="@classSection.ClassSectionID"
-                                  method="post"
-                                  class="d-inline"
-                                  onsubmit="return confirm('Are you sure you want to archive this class section? It will no longer be available in active class operations.');">
+                                        <i class="bi bi-pencil-square"></i>
+                                        Edit
 
-                                <button type="submit"
-                                        class="btn btn-danger btn-sm"
-                                        data-bs-toggle="tooltip"
-                                        title="Archive this class section">
+                                    </a>
 
-                                    <i class="bi bi-archive"></i>
-                                    Archive
 
-                                </button>
+                                    <!-- ARCHIVE BUTTON -->
+                                    <form asp-controller="Class"
+                                          asp-action="ArchiveClass"
+                                          asp-route-id="@classSection.ClassSectionID"
+                                          method="post"
+                                          class="flex-fill"
+                                          onsubmit="return confirm('Are you sure you want to archive this class section? It will no longer be available in active class operations.');">
 
-                            </form>
-                        </td>
+                                        @Html.AntiForgeryToken()
 
-                    </tr>
+                                        <button type="submit"
+                                                class="btn btn-danger btn-sm w-100"
+                                                data-bs-toggle="tooltip"
+                                                data-bs-placement="top"
+                                                title="Archive this class section">
 
-                    count++;
+                                            <i class="bi bi-archive"></i>
+                                            Archive
+
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                        count++;
+                    }
                 }
-            }
-            else
-            {
-                <tr>
+                else
+                {
+                    <tr>
+                        <td colspan="7" class="text-muted py-4">
+                            No classes have been added yet.
+                        </td>
+                    </tr>
+                }
 
-                    <td colspan="7"
-                        class="text-muted py-4">
+            </tbody>
 
-                        No classes have been added yet.
+        </table>
 
-                    </td>
-
-                </tr>
-            }
-
-        </tbody>
-
-    </table>
+    </div>
 
 </div>
+
 
 @section Scripts {
 
@@ -281,4 +289,3 @@
     </script>
 
 }
-```

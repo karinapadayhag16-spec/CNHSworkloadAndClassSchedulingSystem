@@ -49,11 +49,9 @@
                             </label>
 
                             <div class="form-control bg-light">
-                                @(
-                                    Model.AvailableSchoolYears
-                                        .FirstOrDefault(x => x.Value == Model.SchoolYearID.ToString())?.Text
-                                        ?? "No active school year found"
-                                )
+                                @(Model.AvailableSchoolYears
+                                    .FirstOrDefault(x => x.Value == Model.SchoolYearID.ToString())?.Text
+                                    ?? "No active school year found")
                             </div>
 
                             <div class="form-text">
@@ -72,6 +70,7 @@
 
                             <select asp-for="Department"
                                     class="form-select"
+                                    id="Department"
                                     onchange="loadDepartment(this.value)">
 
                                 <option value="">-- Select Department --</option>
@@ -95,7 +94,8 @@
 
                             <select asp-for="TimeScheduleId"
                                     asp-items="Model.AvailableTimeSchedules"
-                                    class="form-select">
+                                    class="form-select"
+                                    id="TimeScheduleId">
 
                                 <option value="">-- Select Time Schedule --</option>
 
@@ -123,15 +123,27 @@
                                     <div class="d-flex gap-2">
 
                                         <button type="button"
-                                                class="btn btn-sm btn-outline-primary"
-                                                onclick="toggleAll(true)">
+                                                class="btn btn-sm btn-primary"
+                                                onclick="toggleAll(true)"
+                                                data-bs-toggle="tooltip"
+                                                data-bs-placement="top"
+                                                title="Select all class sections">
+
+                                            <i class="bi bi-check-all"></i>
                                             Select All
+
                                         </button>
 
                                         <button type="button"
-                                                class="btn btn-sm btn-outline-secondary"
-                                                onclick="toggleAll(false)">
+                                                class="btn btn-sm btn-secondary"
+                                                onclick="toggleAll(false)"
+                                                data-bs-toggle="tooltip"
+                                                data-bs-placement="top"
+                                                title="Clear all selected class sections">
+
+                                            <i class="bi bi-x-circle"></i>
                                             Clear
+
                                         </button>
 
                                     </div>
@@ -183,8 +195,7 @@
                                                                         @classSection.SectionName
                                                                     </strong>
 
-                                                                    @if (!string.IsNullOrWhiteSpace(
-                                                                        classSection.AssignedTimeScheduleName))
+                                                                    @if (!string.IsNullOrWhiteSpace(classSection.AssignedTimeScheduleName))
                                                                     {
                                                                         <div class="small text-success">
                                                                             <i class="bi bi-calendar-check"></i>
@@ -217,14 +228,17 @@
                                       class="text-danger"></span>
 
                                 <div class="alert alert-light border mb-0">
+
                                     <strong>
                                         <i class="bi bi-check2-square"></i>
                                         Selected Classes:
                                     </strong>
 
-                                    <span id="selectedCount" class="fw-bold text-primary">
+                                    <span id="selectedCount"
+                                          class="fw-bold text-primary">
                                         0
                                     </span>
+
                                 </div>
 
                             </div>
@@ -236,18 +250,26 @@
                         <div class="d-flex justify-content-end gap-2">
 
                             <a asp-action="Index"
-                               class="btn btn-secondary">
+                               class="btn btn-secondary"
+                               data-bs-toggle="tooltip"
+                               data-bs-placement="top"
+                               title="Return to Class Management">
 
                                 <i class="bi bi-arrow-left-circle"></i>
                                 Back
+
                             </a>
 
                             <button type="submit"
                                     class="btn btn-success"
+                                    data-bs-toggle="tooltip"
+                                    data-bs-placement="top"
+                                    title="Assign the selected time schedule to the chosen classes"
                                 @(Model.AvailableClassSections.Any() ? "" : "disabled")>
 
                                 <i class="bi bi-calendar-check"></i>
                                 Assign Time Schedule
+
                             </button>
 
                         </div>
@@ -267,44 +289,139 @@
 
     <script>
 
+        // DEPARTMENT -> RELOAD AVAILABLE CLASS SECTIONS
         function loadDepartment(department) {
+
             const url = '@Url.Action("AssignClassTimeSchedule", "Class")';
 
             window.location.href =
-                department ? `${url}?department=${department}` : url;
+                department
+                    ? `${url}?department=${encodeURIComponent(department)}`
+                    : url;
         }
 
+
+        // AUTOMATICALLY OPEN DROPDOWN
+        function openDropdown(dropdown) {
+
+            if (!dropdown || dropdown.disabled) return;
+
+            dropdown.focus();
+
+            if (typeof dropdown.showPicker === "function") {
+
+                try {
+                    dropdown.showPicker();
+                }
+                catch (error) {
+                    dropdown.focus();
+                }
+
+            }
+        }
+
+
+        // FOCUS FIRST CLASS CHECKBOX
+        function focusFirstClass() {
+
+            const firstCheckbox =
+                document.querySelector(".class-checkbox");
+
+            if (firstCheckbox) {
+
+                firstCheckbox.focus();
+
+                firstCheckbox.scrollIntoView({
+                    behavior: "smooth",
+                    block: "center"
+                });
+
+            }
+        }
+
+
+        // SELECT ALL / CLEAR
         function toggleAll(select) {
+
             document.querySelectorAll(".class-checkbox")
-                .forEach(checkbox => {
+                .forEach(function(checkbox) {
+
                     checkbox.checked = select;
+
                 });
 
             updateSelectedCount();
         }
 
+
+        // UPDATE SELECTED COUNT
         function updateSelectedCount() {
+
             const count = document.querySelectorAll(
                 ".class-checkbox:checked"
             ).length;
 
-            const display = document.getElementById("selectedCount");
+            const display =
+                document.getElementById("selectedCount");
 
             if (display) {
                 display.textContent = count;
             }
         }
 
+
         document.addEventListener("DOMContentLoaded", function() {
 
+            const departmentDropdown =
+                document.getElementById("Department");
+
+            const timeScheduleDropdown =
+                document.getElementById("TimeScheduleId");
+
+
+            // BOOTSTRAP TOOLTIP HINTS ON BUTTONS ONLY
+            document.querySelectorAll(
+                'button[data-bs-toggle="tooltip"], a[data-bs-toggle="tooltip"]'
+            ).forEach(function(element) {
+
+                new bootstrap.Tooltip(element);
+
+            });
+
+
+            // AFTER DEPARTMENT RELOAD -> TIME SCHEDULE
+            if (departmentDropdown && departmentDropdown.value) {
+
+                setTimeout(function() {
+                    openDropdown(timeScheduleDropdown);
+                }, 300);
+
+            }
+
+
+            // TIME SCHEDULE -> FIRST CLASS CHECKBOX
+            timeScheduleDropdown.addEventListener("change", function() {
+
+                if (this.value) {
+                    focusFirstClass();
+                }
+
+            });
+
+
+            // CHECKBOX CHANGE -> UPDATE COUNT
             document.querySelectorAll(".class-checkbox")
-                .forEach(checkbox => {
+                .forEach(function(checkbox) {
+
                     checkbox.addEventListener(
                         "change",
                         updateSelectedCount
                     );
+
                 });
 
+
+            // INITIAL COUNT
             updateSelectedCount();
 
         });

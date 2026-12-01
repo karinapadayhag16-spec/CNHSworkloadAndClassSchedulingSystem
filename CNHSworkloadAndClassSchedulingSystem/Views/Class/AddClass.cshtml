@@ -39,8 +39,10 @@
                                     asp-items="Model.SchoolYears"
                                     class="form-select"
                                     id="SchoolYearID">
+
                                 <option value="">Select School Year</option>
                             </select>
+
                             <span asp-validation-for="SchoolYearID"
                                   class="text-danger"></span>
                         </div>
@@ -130,6 +132,7 @@
                             </div>
 
                         </div>
+
                         <!-- OPTIONAL TIME SCHEDULE -->
                         <div class="mb-3">
                             <label asp-for="TimeScheduleId"
@@ -142,7 +145,9 @@
                                     class="form-select"
                                     id="TimeScheduleId">
 
-                                <option value="">No Time Schedule Assigned Yet</option>
+                                <option value="">
+                                    No Time Schedule Assigned Yet
+                                </option>
                             </select>
 
                             <span asp-validation-for="TimeScheduleId"
@@ -154,6 +159,7 @@
                                 You can also assign or update it later.
                             </div>
                         </div>
+
                         <hr class="my-4" />
 
                         <!-- BUTTONS -->
@@ -203,10 +209,49 @@
             const adviserDropdown =
                 document.getElementById("AdviserID");
 
+            const timeScheduleDropdown =
+                document.getElementById("TimeScheduleId");
+
             const previousAdviserMessage =
                 document.getElementById("previousAdviserMessage");
 
-            // Store all original grade options.
+
+            // AUTOMATICALLY OPEN DROPDOWN
+            function openDropdown(dropdown) {
+
+                if (!dropdown || dropdown.disabled) return;
+
+                setTimeout(function() {
+
+                    dropdown.focus();
+
+                    if (typeof dropdown.showPicker === "function") {
+
+                        try {
+                            dropdown.showPicker();
+                        }
+                        catch (error) {
+                            dropdown.focus();
+                        }
+
+                    }
+
+                }, 150);
+            }
+
+
+            // AUTOMATICALLY FOCUS INPUT
+            function focusInput(input) {
+
+                if (!input) return;
+
+                setTimeout(function() {
+                    input.focus();
+                }, 150);
+            }
+
+
+            // STORE ORIGINAL GRADE OPTIONS
             const allGrades = Array.from(gradeDropdown.options)
                 .filter(option => option.value !== "")
                 .map(option => ({
@@ -214,7 +259,8 @@
                     text: option.text
                 }));
 
-            // Get department name from its value or displayed text.
+
+            // IDENTIFY DEPARTMENT
             function getDepartmentName() {
 
                 const selectedOption =
@@ -226,8 +272,11 @@
                     return "";
                 }
 
-                const value = selectedOption.value.trim().toUpperCase();
-                const text = selectedOption.text.trim().toUpperCase();
+                const value =
+                    selectedOption.value.trim().toUpperCase();
+
+                const text =
+                    selectedOption.text.trim().toUpperCase();
 
                 if (value === "JHS" || text === "JHS") {
                     return "JHS";
@@ -239,52 +288,30 @@
 
                 // Supports numeric enum values:
                 // JHS = 0, SHS = 1
-                if (value === "0") {
-                    return "JHS";
-                }
 
-                if (value === "1") {
-                    return "SHS";
-                }
+                if (value === "0") return "JHS";
+                if (value === "1") return "SHS";
 
                 return "";
             }
 
-            // =====================================
-            // FILTER GRADE LEVELS
-            // =====================================
 
-            function filterGradeLevels(resetGrade) {
+            // FILTER GRADE LEVELS
+            function filterGradeLevels() {
 
                 const department = getDepartmentName();
 
-                const previousGrade = resetGrade
-                    ? ""
-                    : gradeDropdown.value;
+                gradeDropdown.innerHTML =
+                    '<option value="">Select Grade Level</option>';
 
-                // Clear existing options.
-                gradeDropdown.innerHTML = "";
-
-                // Add default option.
-                const defaultOption =
-                    document.createElement("option");
-
-                defaultOption.value = "";
-                defaultOption.textContent = "Select Grade Level";
-
-                gradeDropdown.appendChild(defaultOption);
-
-                // No department selected.
                 if (!department) {
 
                     gradeDropdown.disabled = true;
-
                     return;
                 }
 
                 gradeDropdown.disabled = false;
 
-                // Add only allowed grades.
                 allGrades.forEach(function(item) {
 
                     const grade = parseInt(item.value, 10);
@@ -311,44 +338,29 @@
                     }
 
                 });
-
-                // Restore previous grade if still available.
-                if (previousGrade) {
-
-                    const gradeExists =
-                        Array.from(gradeDropdown.options)
-                            .some(option =>
-                                option.value === previousGrade
-                            );
-
-                    if (gradeExists) {
-                        gradeDropdown.value = previousGrade;
-                    }
-                }
             }
 
-            // =====================================
-            // DEPARTMENT CHANGE
-            // =====================================
 
-            departmentDropdown.addEventListener("change", function() {
+            // AUTOMATICALLY CAPITALIZE FIRST LETTER
+            sectionInput.addEventListener("input", function() {
 
-                filterGradeLevels(true);
+                const start = this.selectionStart;
+                const end = this.selectionEnd;
 
-                adviserDropdown.value = "";
+                if (this.value.length > 0) {
 
-                previousAdviserMessage.style.display = "none";
-                previousAdviserMessage.textContent = "";
+                    this.value =
+                        this.value.charAt(0).toUpperCase() +
+                        this.value.slice(1);
+
+                }
+
+                this.setSelectionRange(start, end);
 
             });
 
-            // Apply filtering when page loads.
-            filterGradeLevels(false);
 
-            // =====================================
             // PREVIOUS ADVISER
-            // =====================================
-
             async function getPreviousAdviser() {
 
                 const department = departmentDropdown.value;
@@ -406,7 +418,8 @@
                         }
                     }
 
-                } catch (error) {
+                }
+                catch (error) {
 
                     console.error(
                         "Error retrieving previous adviser:",
@@ -416,33 +429,76 @@
                 }
             }
 
-            // =====================================
-            // GRADE LEVEL CHANGE
-            // =====================================
 
+            // INITIALIZE
+            filterGradeLevels();
+
+
+            // 1. DEPARTMENT -> GRADE LEVEL
+            departmentDropdown.addEventListener("change", function() {
+
+                filterGradeLevels();
+
+                sectionInput.value = "";
+                adviserDropdown.value = "";
+                timeScheduleDropdown.value = "";
+
+                previousAdviserMessage.style.display = "none";
+                previousAdviserMessage.textContent = "";
+
+                openDropdown(gradeDropdown);
+
+            });
+
+
+            // 2. GRADE LEVEL -> SECTION NAME
             gradeDropdown.addEventListener("change", function() {
 
-                getPreviousAdviser();
+                sectionInput.value = "";
+                adviserDropdown.value = "";
+                timeScheduleDropdown.value = "";
+
+                previousAdviserMessage.style.display = "none";
+                previousAdviserMessage.textContent = "";
+
+                focusInput(sectionInput);
 
             });
 
-            // =====================================
-            // SECTION NAME CHANGE
-            // =====================================
 
-            sectionInput.addEventListener("blur", function() {
+            // 3. SECTION NAME -> ADVISER
+            sectionInput.addEventListener("blur", async function() {
 
-                getPreviousAdviser();
+                if (!sectionInput.value.trim()) {
+                    return;
+                }
+
+                await getPreviousAdviser();
+
+                openDropdown(adviserDropdown);
 
             });
 
-            // =====================================
-            // ADVISER CHANGE
-            // =====================================
 
+            // PRESS ENTER -> ADVISER
+            sectionInput.addEventListener("keydown", function(event) {
+
+                if (event.key === "Enter") {
+
+                    event.preventDefault();
+
+                    sectionInput.blur();
+                }
+
+            });
+
+
+            // 4. ADVISER -> TIME SCHEDULE
             adviserDropdown.addEventListener("change", function() {
 
                 previousAdviserMessage.style.display = "none";
+
+                openDropdown(timeScheduleDropdown);
 
             });
 
