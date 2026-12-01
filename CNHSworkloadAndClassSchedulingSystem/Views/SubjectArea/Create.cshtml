@@ -1,49 +1,73 @@
-﻿
-@model CNHSworkloadAndClassSchedulingSystem.Models.ViewModels.SubjectAreaViewModel
+﻿@model CNHSworkloadAndClassSchedulingSystem.Models.ViewModels.SubjectAreaViewModel
 
 @{
     ViewData["Title"] = "Add Subject Area";
 }
 
-<div class="container-fluid">
-    <div class="mb-4">
-        <h2>Add Subject Area</h2>
-        <p class="text-muted mb-0">
-            Create a new category for organizing school subjects.
-        </p>
-    </div>
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-11">
 
-    <div class="card shadow-sm">
-        <div class="card-body">
-            <form asp-action="Create" method="post">
-                @Html.AntiForgeryToken()
+            <div class="card shadow-lg border-0">
 
-                <div asp-validation-summary="ModelOnly"
-                     class="text-danger mb-3"></div>
-
-                <div class="mb-3">
-                    <label asp-for="SubjectAreaName"
-                           class="form-label">Subject Area Name</label>
-
-                    <input asp-for="SubjectAreaName"
-                           class="form-control"
-                           placeholder="e.g. Mathematics, Science, ICT" />
-
-                    <span asp-validation-for="SubjectAreaName"
-                          class="text-danger"></span>
+                <!-- HEADER -->
+                <div class="card-header bg-primary">
+                    <h3 class="mb-0 fw-bold text-white">
+                        <i class="bi bi-plus-circle"></i>
+                        Add Subject Area
+                    </h3>
                 </div>
 
-                <div class="d-flex justify-content-end gap-2">
-                    <a asp-action="Index"
-                       class="btn btn-outline-secondary">
-                        Cancel
-                    </a>
+                <div class="card-body p-4">
 
-                    <button type="submit" class="btn btn-primary">
-                        <i class="bi bi-save me-1"></i> Save Subject Area
-                    </button>
+                    <p class="text-muted mb-4">
+                        Create a new category for organizing school subjects.
+                    </p>
+
+                    <form asp-action="Create" method="post">
+
+                        @Html.AntiForgeryToken()
+
+                        <div asp-validation-summary="ModelOnly"
+                             class="text-danger mb-3">
+                        </div>
+
+                        <!-- SUBJECT AREA NAME -->
+                        <div class="mb-4">
+                            <label asp-for="SubjectAreaName"
+                                   class="form-label fw-bold">
+                                Subject Area Name
+                            </label>
+
+                            <input asp-for="SubjectAreaName"
+                                   class="form-control"
+                                   placeholder="e.g. Mathematics, Science, ICT" />
+
+                            <span asp-validation-for="SubjectAreaName"
+                                  class="text-danger">
+                            </span>
+                        </div>
+
+                        <hr class="my-4" />
+
+                        <!-- BUTTONS -->
+                        <div class="d-flex justify-content-end gap-2">
+                            <a asp-action="Index" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left-circle"></i>
+                                Back
+                            </a>
+
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-save"></i>
+                                Save Subject Area
+                            </button>
+                        </div>
+
+                    </form>
+
                 </div>
-            </form>
+            </div>
+
         </div>
     </div>
 </div>

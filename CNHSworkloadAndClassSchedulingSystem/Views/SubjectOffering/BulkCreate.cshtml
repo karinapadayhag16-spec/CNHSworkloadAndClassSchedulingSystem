@@ -5,147 +5,242 @@
     ViewData["Title"] = "Bulk Subject Assignment";
 }
 
-<div class="container-fluid">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h2>Bulk Subject Assignment</h2>
-            <p class="text-muted mb-0">
-                Assign multiple subjects with individual weekly instructional minutes to multiple class sections.
-            </p>
-        </div>
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-11">
 
-        <a asp-action="Index" class="btn btn-outline-secondary">
-            <i class="bi bi-arrow-left me-1"></i> Back to Subject Offerings
-        </a>
-    </div>
+            <div class="card shadow-lg border-0">
 
-    <div class="card shadow-sm">
-        <div class="card-body">
-            <form asp-action="BulkCreate" method="post">
-                @Html.AntiForgeryToken()
-
-                <div asp-validation-summary="ModelOnly"
-                     class="alert alert-danger"></div>
-
-                <h5 class="mb-3">Assignment Details</h5>
-
-                <div class="row">
-                    <div class="col-md-6 mb-3">
-                        <label asp-for="Department" class="form-label">Department</label>
-                        <select asp-for="Department"
-                                asp-items="Model.Departments"
-                                class="form-select"
-                                id="Department">
-                            <option value="">-- Select Department --</option>
-                        </select>
-                        <span asp-validation-for="Department" class="text-danger"></span>
-                    </div>
-
-                    <div class="col-md-6 mb-3">
-                        <label asp-for="GradeLevel" class="form-label">Grade Level</label>
-                        <select asp-for="GradeLevel"
-                                asp-items="Model.GradeLevels"
-                                class="form-select"
-                                id="GradeLevel">
-                            <option value="">-- Select Grade Level --</option>
-                        </select>
-                        <span asp-validation-for="GradeLevel" class="text-danger"></span>
-                    </div>
+                <!-- HEADER -->
+                <div class="card-header bg-primary">
+                    <h3 class="mb-0 fw-bold text-white">
+                        <i class="bi bi-journal-plus"></i>
+                        Bulk Subject Assignment
+                    </h3>
                 </div>
 
-                <div class="mb-4">
-                    <label asp-for="TermID" class="form-label">Term</label>
-                    <select asp-for="TermID"
-                            asp-items="Model.Terms"
-                            class="form-select">
-                        <option value="">-- Select Term --</option>
-                    </select>
-                    <span asp-validation-for="TermID" class="text-danger"></span>
-                </div>
+                <div class="card-body p-4">
 
-                <hr />
-
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <div>
-                        <h5 class="mb-1">Select Subjects</h5>
-                        <p class="text-muted small mb-0">
-                            Add each subject and specify its required instructional minutes per week.
-                        </p>
-                    </div>
-
-                    <button type="button" id="addSubject"
-                            class="btn btn-sm btn-outline-primary">
-                        <i class="bi bi-plus-circle me-1"></i> Add Subject
-                    </button>
-                </div>
-
-                <div id="subjectContainer">
-                    <p class="text-muted" id="subjectMessage">
-                        Select a grade level to load available subjects.
-                    </p>
-                </div>
-
-                <span asp-validation-for="Subjects" class="text-danger"></span>
-
-                <hr />
-
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <div>
-                        <h5 class="mb-1">Select Class Sections</h5>
-                        <p class="text-muted small mb-0">
-                            Only sections matching the selected department and grade level will be displayed.
-                        </p>
-                    </div>
-
-                    <div class="d-flex gap-2">
-                        <button type="button" id="selectAll"
-                                class="btn btn-sm btn-outline-primary">
-                            Select All
-                        </button>
-
-                        <button type="button" id="clearSelection"
-                                class="btn btn-sm btn-outline-secondary">
-                            Clear
-                        </button>
-                    </div>
-                </div>
-
-                <div class="mb-2">
-                    <span class="badge bg-primary">
-                        Selected: <span id="selectedCount">0</span>
-                    </span>
-                </div>
-
-                <div id="sectionContainer"
-                     class="border rounded p-3"
-                     style="min-height: 100px;">
-
-                    <p class="text-muted mb-0" id="sectionMessage">
-                        Select a department and grade level to load available class sections.
+                    <p class="text-muted mb-4">
+                        Assign multiple subjects with individual weekly instructional minutes to multiple class sections.
                     </p>
 
-                    <div id="sectionList" class="row"></div>
+                    <form asp-action="BulkCreate" method="post">
+
+                        @Html.AntiForgeryToken()
+
+                        <div asp-validation-summary="ModelOnly"
+                             class="alert alert-danger"></div>
+
+                        <!-- ASSIGNMENT DETAILS -->
+                        <h5 class="fw-bold mb-3">
+                            <i class="bi bi-info-circle"></i>
+                            Assignment Details
+                        </h5>
+
+                        <div class="row">
+
+                            <div class="col-md-6 mb-3">
+
+                                <label asp-for="Department"
+                                       class="form-label fw-bold">
+                                    Department
+                                </label>
+
+                                <select asp-for="Department"
+                                        asp-items="Model.Departments"
+                                        class="form-select"
+                                        id="Department">
+
+                                    <option value="">-- Select Department --</option>
+
+                                </select>
+
+                                <span asp-validation-for="Department"
+                                      class="text-danger"></span>
+
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+
+                                <label asp-for="GradeLevel"
+                                       class="form-label fw-bold">
+                                    Grade Level
+                                </label>
+
+                                <select asp-for="GradeLevel"
+                                        asp-items="Model.GradeLevels"
+                                        class="form-select"
+                                        id="GradeLevel">
+
+                                    <option value="">-- Select Grade Level --</option>
+
+                                </select>
+
+                                <span asp-validation-for="GradeLevel"
+                                      class="text-danger"></span>
+
+                            </div>
+
+                        </div>
+
+                        <!-- TERM -->
+                        <div class="mb-4">
+
+                            <label asp-for="TermID"
+                                   class="form-label fw-bold">
+                                Term
+                            </label>
+
+                            <select asp-for="TermID"
+                                    asp-items="Model.Terms"
+                                    class="form-select">
+
+                                <option value="">-- Select Term --</option>
+
+                            </select>
+
+                            <span asp-validation-for="TermID"
+                                  class="text-danger"></span>
+
+                        </div>
+
+                        <hr class="my-4" />
+
+                        <!-- SELECT SUBJECTS -->
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+
+                            <div>
+                                <h5 class="fw-bold mb-1">
+                                    <i class="bi bi-book"></i>
+                                    Select Subjects
+                                </h5>
+
+                                <p class="text-muted small mb-0">
+                                    Add each subject and specify its required instructional minutes per week.
+                                </p>
+                            </div>
+
+                            <button type="button"
+                                    id="addSubject"
+                                    class="btn btn-outline-primary">
+
+                                <i class="bi bi-plus-circle"></i>
+                                Add Subject
+
+                            </button>
+
+                        </div>
+
+                        <div id="subjectContainer">
+
+                            <p class="text-muted" id="subjectMessage">
+                                Select a grade level to load available subjects.
+                            </p>
+
+                        </div>
+
+                        <span asp-validation-for="Subjects"
+                              class="text-danger"></span>
+
+                        <hr class="my-4" />
+
+                        <!-- SELECT CLASS SECTIONS -->
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+
+                            <div>
+                                <h5 class="fw-bold mb-1">
+                                    <i class="bi bi-people"></i>
+                                    Select Class Sections
+                                </h5>
+
+                                <p class="text-muted small mb-0">
+                                    Only sections matching the selected department and grade level will be displayed.
+                                </p>
+                            </div>
+
+                            <div class="d-flex gap-2">
+
+                                <button type="button"
+                                        id="selectAll"
+                                        class="btn btn-sm btn-outline-primary">
+
+                                    Select All
+
+                                </button>
+
+                                <button type="button"
+                                        id="clearSelection"
+                                        class="btn btn-sm btn-outline-secondary">
+
+                                    Clear
+
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                        <!-- SELECTED COUNT -->
+                        <div class="mb-3">
+
+                            <span class="badge bg-primary">
+                                <i class="bi bi-check2-square"></i>
+                                Selected: <span id="selectedCount">0</span>
+                            </span>
+
+                        </div>
+
+                        <!-- SECTION CONTAINER -->
+                        <div id="sectionContainer"
+                             class="border rounded p-3"
+                             style="min-height: 100px;">
+
+                            <p class="text-muted mb-0" id="sectionMessage">
+                                Select a department and grade level to load available class sections.
+                            </p>
+
+                            <div id="sectionList" class="row"></div>
+
+                        </div>
+
+                        <span asp-validation-for="SelectedClassSectionIDs"
+                              class="text-danger"></span>
+
+                        <hr class="my-4" />
+
+                        <!-- BUTTONS -->
+                        <div class="d-flex justify-content-end gap-2">
+
+                            <a asp-action="Index"
+                               class="btn btn-secondary">
+
+                                <i class="bi bi-arrow-left-circle"></i>
+                                Back
+
+                            </a>
+
+                            <button type="submit"
+                                    class="btn btn-success">
+
+                                <i class="bi bi-save"></i>
+                                Assign to Selected Sections
+
+                            </button>
+
+                        </div>
+
+                    </form>
+
                 </div>
+            </div>
 
-                <span asp-validation-for="SelectedClassSectionIDs"
-                      class="text-danger"></span>
-
-                <div class="d-flex justify-content-end gap-2 mt-4">
-                    <a asp-action="Index" class="btn btn-outline-secondary">
-                        Cancel
-                    </a>
-
-                    <button type="submit" class="btn btn-primary">
-                        <i class="bi bi-save me-1"></i>
-                        Assign to Selected Sections
-                    </button>
-                </div>
-            </form>
         </div>
     </div>
 </div>
 
 @section Scripts {
+
     @{
         await Html.RenderPartialAsync("_ValidationScriptsPartial");
     }
@@ -249,7 +344,7 @@
                 subjectColumn.className = "col-md-6";
 
                 const subjectLabel = document.createElement("label");
-                subjectLabel.className = "form-label";
+                subjectLabel.className = "form-label fw-bold";
                 subjectLabel.textContent = "Subject";
 
                 const subjectSelect = document.createElement("select");
@@ -276,7 +371,7 @@
                 minutesColumn.className = "col-md-4";
 
                 const minutesLabel = document.createElement("label");
-                minutesLabel.className = "form-label";
+                minutesLabel.className = "form-label fw-bold";
                 minutesLabel.textContent = "Required Minutes Per Week";
 
                 const minutesInput = document.createElement("input");
@@ -314,7 +409,6 @@
                 subjectContainer.appendChild(row);
             }
 
-            
             async function loadSubjects() {
 
                 const gradeLevel = gradeLevelSelect.value;
@@ -343,16 +437,13 @@
                         return;
                     }
 
-                    // Clear the loading message without resetting availableSubjects.
                     subjectContainer.innerHTML = "";
 
-                    // Preserve the subjects returned by the server.
                     availableSubjects = subjects;
                     subjectRowIndex = 0;
 
                     addSubjectButton.disabled = false;
 
-                    // Automatically add the first subject row.
                     addSubjectRow();
 
                 } catch (error) {
@@ -360,7 +451,6 @@
                     clearSubjects("Error loading subjects. Please try again.");
                 }
             }
-
 
             async function loadClassSections() {
 

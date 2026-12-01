@@ -5,46 +5,381 @@
 
 <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
 
-<div class="container mt-5">
+<div class="container mt-4 mb-5">
 
     <a asp-controller="Account"
        asp-action="Login"
        class="btn btn-secondary mb-4">
 
-        <i class="bi bi-arrow-left"></i>
-        Back
+        ← Back to Login
 
     </a>
 
-    <div class="card shadow">
+    <div class="card shadow-lg border-0">
 
         <div class="card-header bg-danger text-white">
 
-            <h3 class="mb-0">
-                Documentation
-            </h3>
+            <h2 class="mb-0">
+                System Documentation
+            </h2>
 
         </div>
 
         <div class="card-body">
 
-            <div class="row">
+            <div class="alert alert-info">
+                Follow the steps below to properly use the system.
+            </div>
 
-                <div class="col-md-5">
+            <!-- DASHBOARD -->
+            <div class="card mb-5 shadow-sm">
 
-                    <img src="~/images/documentation.png"
-                         class="img-fluid rounded"
-                         alt="Documentation Image" />
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">1. Dashboard</h4>
+                </div>
+
+                <div class="card-body">
+
+                    <h5>Step 1: Open Dashboard</h5>
+                    <p>
+                        After logging in, the Dashboard page will automatically appear.
+                    </p>
+
+                    <img src="~/images/docs/dashboard-step1.png"
+                         class="img-fluid border rounded mb-4" />
+
+                    <h5>Step 2: Review Statistics</h5>
+                    <p>
+                        Review the summary cards showing Subjects, Classes,
+                        Teachers, and Users.
+                    </p>
+
+                    <img src="~/images/docs/dashboard-step2.png"
+                         class="img-fluid border rounded" />
 
                 </div>
 
-                <div class="col-md-7">
+            </div>
 
-                    <h4>System Documentation</h4>
+            <!-- SCHOOL YEARS -->
+            <div class="card mb-5 shadow-sm">
 
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">2. School Years</h4>
+                </div>
+
+                <div class="card-body">
+
+                    <h5>Step 1: Open School Years</h5>
                     <p>
-                        Complete guide for using the Automated Faculty Workload Scheduling System.
+                        Click School Years from the sidebar.
                     </p>
+
+                    <img src="~/images/docs/schoolyear-step1.png"
+                         class="img-fluid border rounded mb-4" />
+
+                    <h5>Step 2: Click Add School Year Button</h5>
+                    <p>
+                        Click Add School Year button to go to the add school year page.
+                    </p>
+
+                    <img src="~/images/docs/schoolyear-step2.png"
+                         class="img-fluid border rounded mb-4" />
+
+                    <h5>Step 3: Add School Year</h5>
+                    <p>
+                        Once you are inside to the school year page you can add your school year you want.
+                    </p>
+
+                    <img src="~/images/docs/schoolyear-step2.png"
+                         class="img-fluid border rounded mb-4" />
+
+                    <h5>Step 4: Activate School Year</h5>
+                    <p>
+                        Set the newly created school year as active.
+                    </p>
+
+                    <img src="~/images/docs/schoolyear-step3.png"
+                         class="img-fluid border rounded" />
+
+                    <h5>Step 5: Save School Year</h5>
+                    <p>
+                        You can save now you added school year.
+                    </p>
+
+                    <img src="~/images/docs/schoolyear-step3.png"
+                         class="img-fluid border rounded" />
+
+                    <h4> How to Edit School Year</h4>
+                   <hr />
+
+                    <h5>Step 1: Click The Edit Button</h5>
+                    <p>
+                       Click the edit button to direct you to the edit page.
+                    </p>
+                    <img src="~/images/docs/schoolyear-step3.png"
+                         class="img-fluid border rounded" />
+                  
+
+                    <h5>Step 2: Edit The School Year</h5>
+                    <p>
+                        Once you are inside the edit page you can now edit the start year and end year.
+                    </p>
+
+                    <img src="~/images/docs/schoolyear-step3.png"
+                         class="img-fluid border rounded" />
+
+                     <h5>Step 3: Save Edited School Year</h5>
+                         <p>
+                            Then once you are done editing you can now press the save button to save it.
+                         </p>
+
+                            <img src="~/images/docs/schoolyear-step3.png"
+                             class="img-fluid border rounded" />
+                </div>
+
+            </div>
+
+            <!-- TERMS -->
+            <div class="card mb-5 shadow-sm">
+
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">3. Terms</h4>
+                </div>
+
+                <div class="card-body">
+
+                    <h5>Step 1: Open Terms</h5>
+                        <p>
+                            Click Terms from the sidebar.
+                        </p>
+
+                    <img src="~/images/docs/terms-step1.png"
+                         class="img-fluid border rounded mb-4" />
+
+                    <h5>Step 2: Click Add Term Button</h5>
+                    <p>
+                        Click Add Term button to go to the Add term page.
+                    </p>
+
+                    <img src="~/images/docs/terms-step2.png"
+                         class="img-fluid border rounded mb-4" />
+
+                    <h5>Step 3: Add Terms </h5>
+                    <p>
+                          Once you are inside the add term page you can now fill up your current school year, term number, instructional days.
+                    </p>
+
+                    <img src="~/images/docs/terms-step3.png"
+                         class="img-fluid border rounded" />
+
+                    <h5>Step 4: Save Add Terms </h5>
+                    <p>
+                        Then once you're done fill upping you can now save it.
+                    </p>
+
+                    <img src="~/images/docs/terms-step3.png"
+                         class="img-fluid border rounded" />
+
+                    <h4> How to Edit School Year</h4>
+                    <hr />
+
+                    <h5>Step 1: Click The Edit Button</h5>
+                    <p>
+                        Click the edit button to direct you to the edit page.
+                    </p>
+                    <img src="~/images/docs/schoolyear-step3.png"
+                         class="img-fluid border rounded" />
+
+                  
+                    <h5>Step 2: Edit The Terms</h5>
+                    <p>
+                        Once you are inside the edit page you can now edit the current school year, term number, and instructional days.
+                    </p>
+
+                    <img src="~/images/docs/schoolyear-step3.png"
+                         class="img-fluid border rounded" />
+
+                    <h5>Step 3: Save Edited Terms</h5>
+                    <p>
+                        Then once you are done editing you can now press the save button to save it.
+                    </p>
+
+                    <img src="~/images/docs/schoolyear-step3.png"
+                         class="img-fluid border rounded" />
+
+                </div>
+
+            </div>
+
+            <!-- TIME SCHEDULE -->
+            <div class="card mb-5 shadow-sm">
+
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">4. Time Schedule</h4>
+                </div>
+
+                <div class="card-body">
+
+                    <h5>Step 1: Open Time Schedule</h5>
+                    <p>
+                        Click Time Schedule from the sidebar.
+                    </p>
+
+                    <img src="~/images/docs/timeschedule-step1.png"
+                         class="img-fluid border rounded mb-4" />
+
+                    <h5>Step 2: Create Time Schedule</h5>
+                    <p>
+                        
+                    </p>
+
+                    <img src="~/images/docs/timeschedule-step2.png"
+                         class="img-fluid border rounded mb-4" />
+
+                    <h5>Step 3: Add Periods</h5>
+
+                    <img src="~/images/docs/timeschedule-step3.png"
+                         class="img-fluid border rounded" />
+
+                </div>
+
+            </div>
+
+            <!-- MANAGE CLASSES -->
+            <div class="card mb-5 shadow-sm">
+
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">5. Manage Classes</h4>
+                </div>
+
+                <div class="card-body">
+
+                    <h5>Step 1: Open Manage Classes</h5>
+
+                    <img src="~/images/docs/manageclasses-step1.png"
+                         class="img-fluid border rounded mb-4" />
+
+                    <h5>Step 2: Click Add Class</h5>
+
+                    <img src="~/images/docs/manageclasses-step2.png"
+                         class="img-fluid border rounded mb-4" />
+
+                    <h5>Step 3: Enter Class Information</h5>
+
+                    <img src="~/images/docs/manageclasses-step3.png"
+                         class="img-fluid border rounded" />
+
+                </div>
+
+            </div>
+
+            <!-- SUBJECT OFFERINGS -->
+            <div class="card mb-5 shadow-sm">
+
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">6. Subject Offerings</h4>
+                </div>
+
+                <div class="card-body">
+
+                    <h5>Step 1: Open Subject Offerings</h5>
+
+                    <img src="~/images/docs/subjectofferings-step1.png"
+                         class="img-fluid border rounded mb-4" />
+
+                    <h5>Step 2: Select Class and Term</h5>
+
+                    <img src="~/images/docs/subjectofferings-step2.png"
+                         class="img-fluid border rounded mb-4" />
+
+                    <h5>Step 3: Add Subjects</h5>
+
+                    <img src="~/images/docs/subjectofferings-step3.png"
+                         class="img-fluid border rounded" />
+
+                </div>
+
+            </div>
+
+            <!-- MANAGE TEACHERS -->
+            <div class="card mb-5 shadow-sm">
+
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">7. Manage Teachers</h4>
+                </div>
+
+                <div class="card-body">
+
+                    <h5>Step 1: Open Manage Teachers</h5>
+                    <img src="~/images/docs/teachers-step1.png"
+                         class="img-fluid border rounded mb-4" />
+
+                    <h5>Step 2: Click Add Teacher</h5>
+                    <img src="~/images/docs/teachers-step2.png"
+                         class="img-fluid border rounded mb-4" />
+
+                    <h5>Step 3: Fill Teacher Information</h5>
+                    <img src="~/images/docs/teachers-step3.png"
+                         class="img-fluid border rounded mb-4" />
+
+                    <h5>Step 4: Save Teacher</h5>
+                    <img src="~/images/docs/teachers-step4.png"
+                         class="img-fluid border rounded" />
+
+                </div>
+
+            </div>
+
+            <!-- ANCILLARY DUTIES -->
+            <div class="card mb-5 shadow-sm">
+
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">8. Ancillary Duties</h4>
+                </div>
+
+                <div class="card-body">
+
+                    <h5>Step 1: Open Ancillary Duties</h5>
+                    <img src="~/images/docs/ancillary-step1.png"
+                         class="img-fluid border rounded mb-4" />
+
+                    <h5>Step 2: Select Teacher</h5>
+                    <img src="~/images/docs/ancillary-step2.png"
+                         class="img-fluid border rounded mb-4" />
+
+                    <h5>Step 3: Assign Duty</h5>
+                    <img src="~/images/docs/ancillary-step3.png"
+                         class="img-fluid border rounded" />
+
+                </div>
+
+            </div>
+
+            <!-- MANAGE SUBJECTS -->
+            <div class="card mb-5 shadow-sm">
+
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">9. Manage Subjects</h4>
+                </div>
+
+                <div class="card-body">
+
+                    <h5>Step 1: Open Manage Subjects</h5>
+                    <img src="~/images/docs/subjects-step1.png"
+                         class="img-fluid border rounded mb-4" />
+
+                    <h5>Step 2: Click Add Subject</h5>
+                    <img src="~/images/docs/subjects-step2.png"
+                         class="img-fluid border rounded mb-4" />
+
+                    <h5>Step 3: Fill Subject Information</h5>
+                    <img src="~/images/docs/subjects-step3.png"
+                         class="img-fluid border rounded mb-4" />
+
+                    <h5>Step 4: Save Subject</h5>
+                    <img src="~/images/docs/subjects-step4.png"
+                         class="img-fluid border rounded" />
 
                 </div>
 
