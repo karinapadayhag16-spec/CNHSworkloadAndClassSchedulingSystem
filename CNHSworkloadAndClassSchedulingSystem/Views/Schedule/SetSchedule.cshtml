@@ -1,227 +1,935 @@
-﻿```cshtml
+﻿
+@model CNHSworkloadAndClassSchedulingSystem.Models.ViewModels.SetScheduleViewModel
+
 @{
-    ViewData["Title"] = "Set Schedule";
+    ViewData["Title"] = "Set Class Schedule";
+    var days = new[]
+    {
+        DayOfWeek.Monday,
+        DayOfWeek.Tuesday,
+        DayOfWeek.Wednesday,
+        DayOfWeek.Thursday,
+        DayOfWeek.Friday
+    };
 }
 
 <div class="container mt-4">
-    <div class="row justify-content-center">
-        <div class="col-lg-11">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h2>Set Class Schedule</h2>
+            <p class="text-muted mb-0">
+                Assign subjects, teachers, days, and time periods.
+            </p>
+        </div>
 
-            <div class="card shadow-lg border-0">
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            Back to Schedule Management
+        </a>
+    </div>
 
-                <div class="card-header bg-primary">
-                    <h3 class="mb-0 fw-bold text-white">
-                        <i class="bi bi-calendar-check me-2"></i>
-                        Set Schedule
-                    </h3>
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Class Information</h5>
+        </div>
+
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3 mb-3">
+                    <label class="form-label text-muted">Department</label>
+                    <div class="fw-bold">@Model.Department</div>
                 </div>
 
-                <div class="card-body p-4">
+                <div class="col-md-3 mb-3">
+                    <label class="form-label text-muted">Grade Level</label>
+                    <div class="fw-bold">Grade @Model.GradeLevel</div>
+                </div>
 
-                    <form method="post">
+                <div class="col-md-3 mb-3">
+                    <label class="form-label text-muted">Section</label>
+                    <div class="fw-bold">@Model.ClassSectionName</div>
+                </div>
 
-                        <!-- School Year and Department -->
-                        <div class="row">
-
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label fw-bold">School Year</label>
-                                <select name="SchoolYearID" class="form-select" required>
-                                    <option value="">Select School Year</option>
-                                    @* Populate school years from the controller *@
-                                </select>
-                            </div>
-
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label fw-bold">Department</label>
-                                <select name="Department" id="department"
-                                        class="form-select" required>
-                                    <option value="">Select Department</option>
-                                    <option value="JHS">Junior High School</option>
-                                    <option value="SHS">Senior High School</option>
-                                </select>
-                            </div>
-
-                        </div>
-
-                        <!-- Grade Level and Section -->
-                        <div class="row">
-
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label fw-bold">Grade Level</label>
-                                <select name="GradeLevel" id="gradeLevel"
-                                        class="form-select" required>
-                                    <option value="">Select Grade Level</option>
-                                </select>
-                            </div>
-
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label fw-bold">Section</label>
-                                <select name="ClassSectionID" class="form-select" required>
-                                    <option value="">Select Section</option>
-                                    @* Populate sections from the controller *@
-                                </select>
-                            </div>
-
-                        </div>
-
-                        <!-- Subject and Teacher -->
-                        <div class="row">
-
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label fw-bold">Subject</label>
-                                <select name="SubjectID" class="form-select" required>
-                                    <option value="">Select Subject</option>
-                                    @* Populate subjects from the controller *@
-                                </select>
-                            </div>
-
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label fw-bold">Teacher</label>
-                                <select name="TeacherID" class="form-select" required>
-                                    <option value="">Select Teacher</option>
-                                    @* Populate teachers from the controller *@
-                                </select>
-                            </div>
-
-                        </div>
-
-                        <hr />
-
-                        <!-- Days -->
-                        <div class="mb-3">
-                            <label class="form-label fw-bold">Schedule Days</label>
-
-                            <div class="row">
-
-                                <div class="col-md-2 col-4 mb-2">
-                                    <div class="form-check">
-                                        <input class="form-check-input"
-                                               type="checkbox" name="Days"
-                                               value="Monday" id="monday">
-                                        <label class="form-check-label" for="monday">
-                                            Monday
-                                        </label>
-                                    </div>
-                                </div>
-
-                                <div class="col-md-2 col-4 mb-2">
-                                    <div class="form-check">
-                                        <input class="form-check-input"
-                                               type="checkbox" name="Days"
-                                               value="Tuesday" id="tuesday">
-                                        <label class="form-check-label" for="tuesday">
-                                            Tuesday
-                                        </label>
-                                    </div>
-                                </div>
-
-                                <div class="col-md-2 col-4 mb-2">
-                                    <div class="form-check">
-                                        <input class="form-check-input"
-                                               type="checkbox" name="Days"
-                                               value="Wednesday" id="wednesday">
-                                        <label class="form-check-label" for="wednesday">
-                                            Wednesday
-                                        </label>
-                                    </div>
-                                </div>
-
-                                <div class="col-md-2 col-4 mb-2">
-                                    <div class="form-check">
-                                        <input class="form-check-input"
-                                               type="checkbox" name="Days"
-                                               value="Thursday" id="thursday">
-                                        <label class="form-check-label" for="thursday">
-                                            Thursday
-                                        </label>
-                                    </div>
-                                </div>
-
-                                <div class="col-md-2 col-4 mb-2">
-                                    <div class="form-check">
-                                        <input class="form-check-input"
-                                               type="checkbox" name="Days"
-                                               value="Friday" id="friday">
-                                        <label class="form-check-label" for="friday">
-                                            Friday
-                                        </label>
-                                    </div>
-                                </div>
-
-                            </div>
-                        </div>
-
-                        <hr />
-
-                        <!-- Time -->
-                        <div class="row">
-
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label fw-bold">Start Time</label>
-                                <input type="time" name="StartTime"
-                                       class="form-control" required />
-                            </div>
-
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label fw-bold">End Time</label>
-                                <input type="time" name="EndTime"
-                                       class="form-control" required />
-                            </div>
-
-                        </div>
-
-                        <!-- Buttons -->
-                        <div class="text-end mt-4">
-
-                            <button type="submit" class="btn btn-success">
-                                <i class="bi bi-save me-1"></i>
-                                Save Schedule
-                            </button>
-
-                            <a asp-controller="Schedule"
-                               asp-action="Index"
-                               class="btn btn-secondary">
-                                <i class="bi bi-arrow-left me-1"></i>
-                                Back
-                            </a>
-
-                        </div>
-
-                    </form>
-
+                <div class="col-md-3 mb-3">
+                    <label class="form-label text-muted">Term</label>
+                    <div class="fw-bold">@Model.TermName</div>
                 </div>
             </div>
+        </div>
+    </div>
 
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Assigned Time Schedule</h5>
+        </div>
+
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <label class="form-label text-muted">Schedule Name</label>
+                    <div class="fw-bold">@Model.TimeScheduleName</div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label text-muted">Version</label>
+                    <div class="fw-bold">
+                        Version @Model.TimeScheduleVersion
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">Add Schedule Entry</h5>
+        </div>
+
+        <div class="card-body">
+            <form asp-action="SetSchedule" method="post" id="setScheduleForm">
+
+                <input type="hidden" asp-for="ClassSectionID" />
+                <input type="hidden" asp-for="TermID" />
+                <div id="selectedSlotsContainer"></div>
+                <div id="scheduleError"
+                     class="alert alert-danger alert-dismissible fade show"
+                     role="alert"
+                     style="display:none;">
+
+                    <strong>Schedule Conflict!</strong>
+                    <span id="scheduleErrorMessage"></span>
+
+                    <button type="button"
+                            class="btn-close"
+                            aria-label="Close"
+                            onclick="document.getElementById('scheduleError').style.display='none';">
+                    </button>
+                </div>
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3"></div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="SubjectOfferingID"
+                               class="form-label">Subject</label>
+
+                        <select asp-for="SubjectOfferingID"
+                                asp-items="Model.SubjectOfferings"
+                                class="form-select"
+                                id="SubjectOfferingID">
+                            <option value="">-- Select Subject --</option>
+                        </select>
+                        <div class="mt-3 p-3 border rounded" id="minuteSummary">
+                            <h6>Weekly Subject Minutes</h6>
+
+                            <div>
+                                Required Minutes:
+                                <strong id="requiredMinutes">0</strong>
+                            </div>
+
+                            <div>
+                                Selected Minutes:
+                                <strong id="selectedMinutes">0</strong>
+                            </div>
+
+                            <div>
+                                Remaining Minutes:
+                                <strong id="remainingMinutes">0</strong>
+                            </div>
+                            <div class="mt-2">
+                                Scheduling Status:
+                                <strong id="schedulingStatus" class="text-secondary">
+                                    Select a subject
+                                </strong>
+                            </div>
+                            <div id="minuteWarning"
+                                 class="text-danger mt-2"
+                                 style="display: none;">
+                                Selected minutes exceed the required weekly minutes.
+                            </div>
+                        </div>
+                        <span asp-validation-for="SubjectOfferingID"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="TeacherID"
+                               class="form-label">Teacher</label>
+
+                        <select asp-for="TeacherID"
+                                class="form-select"
+                                id="TeacherID"
+                                disabled>
+                            <option value="">-- Select a subject first --</option>
+                        </select>
+
+                        <span asp-validation-for="TeacherID"
+                              class="text-danger"></span>
+
+                        <div id="teacherLoading"
+                             class="form-text text-primary"
+                             style="display:none;">
+                            Loading recommended teachers...
+                        </div>
+
+                        <div id="teacherError"
+                             class="form-text text-danger"
+                             style="display:none;">
+                        </div>
+
+                        <div id="teacherDetails"
+                             class="form-text mt-2"
+                             style="display:none;">
+                        </div>
+                    </div>
+                </div>
+
+                <hr />
+
+                <div class="mb-3">
+                    <h5>Weekly Time Slot Selection</h5>
+                    <p class="text-muted">
+                        Select the days and periods when this subject
+                        will be conducted. Each cell represents one
+                        available instructional period.
+                    </p>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-bordered text-center align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th style="min-width:110px;">Day</th>
+
+                                @foreach (var period in Model.TimePeriods)
+                                {
+                                    <th>
+                                        @period.Text
+                                    </th>
+                                }
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @for (int dayIndex = 0;
+                                  dayIndex < days.Length;
+                                  dayIndex++)
+                            {
+                                <tr>
+                                    <th class="table-light">
+                                        @days[dayIndex]
+                                    </th>
+
+                                    @foreach (var period in Model.TimePeriods)
+                                    {
+                                        <td>
+                                            <input type="checkbox"
+                                               class="form-check-input schedule-slot"
+                                               data-day="@((int)days[dayIndex])"
+                                               data-period="@period.Value"
+                                               disabled />
+
+                                        <div class="small text-muted mt-1 schedule-cell-info">
+                                            Available
+                                        </div>
+                                        </td>
+                                    }
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="alert alert-info mt-3">
+                    <strong>Selected time slots:</strong>
+                    <span id="selectedSlotCount">0</span>
+                    <br />
+                    <small>
+                        Teacher and class-section availability will be checked
+                        before saving your selected time slots.
+                    </small>
+                </div>
+
+                <div class="d-flex justify-content-end mt-3">
+                    <a asp-action="Index"
+                       class="btn btn-outline-secondary me-2">
+                        Cancel
+                    </a>
+
+                    <button type="submit"
+                            class="btn btn-primary"
+                            id="submitSchedule"
+                            disabled>
+                        Add Schedule Entries
+                    </button>
+                </div>
+
+            </form>
         </div>
     </div>
 </div>
 
 @section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
     <script>
-        // Filter grade levels according to department
-        document.getElementById("department").addEventListener("change", function() {
+        document.addEventListener("DOMContentLoaded", function () {
+            const scheduleForm =
+                document.getElementById("setScheduleForm");
 
-            const department = this.value;
-            const gradeLevel = document.getElementById("gradeLevel");
+            const scheduleError =
+                document.getElementById("scheduleError");
 
-            gradeLevel.innerHTML = '<option value="">Select Grade Level</option>';
+            const scheduleErrorMessage =
+                document.getElementById("scheduleErrorMessage");
+            const subjectDropdown =
+                document.getElementById("SubjectOfferingID");
 
-            let grades = [];
+            const teacherDropdown =
+                document.getElementById("TeacherID");
 
-            if (department === "JHS") {
-                grades = [7, 8, 9, 10];
-            }
-            else if (department === "SHS") {
-                grades = [11, 12];
-            }
+            const classSectionID = @Model.ClassSectionID;
+            const termID = @Model.TermID;
+            const requiredMinutesBySubject =
+                @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+                    Model.SubjectRequiredMinutes
+                ));
 
-            grades.forEach(function(grade) {
-                const option = document.createElement("option");
-                option.value = grade;
-                option.textContent = "Grade " + grade;
-                gradeLevel.appendChild(option);
+            const durationByPeriod =
+                @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+                    Model.TimePeriodDurations
+                ));
+            const loadingMessage =
+                document.getElementById("teacherLoading");
+
+            const errorMessage =
+                document.getElementById("teacherError");
+
+            const teacherDetails =
+                document.getElementById("teacherDetails");
+
+            const slotCheckboxes =
+                document.querySelectorAll(".schedule-slot");
+
+            const selectedSlotCount =
+                document.getElementById("selectedSlotCount");
+
+            const submitButton =
+                document.getElementById("submitSchedule");
+            const selectedSlotsContainer =
+                document.getElementById("selectedSlotsContainer");
+            const occupiedSlotKeys = new Set();
+            const teacherBookedSlotKeys = new Set();
+
+            let teacherAvailabilityLoading = false;
+            subjectDropdown.addEventListener("change", function () {
+                // Clear previously selected time slots
+                slotCheckboxes.forEach(slot => {
+                    slot.checked = false;
+                });
+
+                // Reset selected slots and minute calculations
+                updateSelection();
+
+                // Load teacher recommendations for the new subject
+                loadTeachers();
+
             });
+            function updateSelectedSlots() {
+
+                selectedSlotsContainer.innerHTML = "";
+
+                const selectedSlots =
+                    document.querySelectorAll(".schedule-slot:checked");
+
+                selectedSlots.forEach((slot, index) => {
+
+                    const dayInput = document.createElement("input");
+
+                    dayInput.type = "hidden";
+                    dayInput.name =
+                        `SelectedSlots[${index}].DayOfWeek`;
+
+                    dayInput.value = slot.dataset.day;
+
+                    const periodInput = document.createElement("input");
+
+                    periodInput.type = "hidden";
+                    periodInput.name =
+                        `SelectedSlots[${index}].TimePeriodID`;
+
+                    periodInput.value = slot.dataset.period;
+
+                    selectedSlotsContainer.appendChild(dayInput);
+                    selectedSlotsContainer.appendChild(periodInput);
+
+                });
+            }
+            function updateMinuteSummary() {
+
+                const subjectOfferingID = subjectDropdown.value;
+
+                const requiredMinutes =
+                    requiredMinutesBySubject[subjectOfferingID] || 0;
+
+                const selectedSlots =
+                    document.querySelectorAll(".schedule-slot:checked");
+
+                let selectedMinutes = 0;
+
+                selectedSlots.forEach(slot => {
+
+                    const periodID = slot.dataset.period;
+
+                    selectedMinutes +=
+                        durationByPeriod[periodID] || 0;
+
+                });
+
+                const remainingMinutes =
+                    requiredMinutes - selectedMinutes;
+
+                document.getElementById("requiredMinutes").textContent =
+                    requiredMinutes;
+
+                document.getElementById("selectedMinutes").textContent =
+                    selectedMinutes;
+
+                document.getElementById("remainingMinutes").textContent =
+                    Math.max(0, remainingMinutes);
+
+                const warning =
+                    document.getElementById("minuteWarning");
+
+                warning.style.display =
+                    selectedMinutes > requiredMinutes ? "block" : "none";
+                    const status =
+                    document.getElementById("schedulingStatus");
+
+                if (!subjectOfferingID) {
+
+                    status.textContent = "Select a subject";
+                    status.className = "text-secondary";
+
+                }
+                else if (selectedMinutes === 0) {
+
+                    status.textContent = "Not yet scheduled";
+                    status.className = "text-secondary";
+
+                }
+                else if (selectedMinutes < requiredMinutes) {
+
+                    status.textContent = "Incomplete";
+                    status.className = "text-warning";
+
+                }
+                else if (selectedMinutes === requiredMinutes) {
+
+                    status.textContent = "Complete";
+                    status.className = "text-success";
+
+                }
+                else {
+
+                    status.textContent = "Exceeds requirement";
+                    status.className = "text-danger";
+
+                }
+            }
+            function updateSelection() {
+                updateSelectedSlots();
+                updateMinuteSummary();
+                const selectedSlots =
+                    document.querySelectorAll(
+                        ".schedule-slot:checked"
+                    );
+
+                selectedSlotCount.textContent =
+                    selectedSlots.length;
+
+                submitButton.disabled =
+                    !subjectDropdown.value ||
+                    !teacherDropdown.value ||
+                    selectedSlots.length === 0;
+            }
+
+            function updateSlotAvailability() {
+
+                const hasSubject = subjectDropdown.value !== "";
+                const hasTeacher = teacherDropdown.value !== "";
+
+                slotCheckboxes.forEach(slot => {
+
+                    const key =
+                        `${slot.dataset.day}-${slot.dataset.period}`;
+
+                    const sectionOccupied =
+                        occupiedSlotKeys.has(key);
+
+                    const teacherOccupied =
+                        teacherBookedSlotKeys.has(key);
+
+                    // Disable if:
+                    // 1. No subject is selected.
+                    // 2. No teacher is selected.
+                    // 3. Teacher availability is still loading.
+                    // 4. Current section already has a schedule.
+                    // 5. Selected teacher is already booked.
+
+                    slot.disabled =
+                        !hasSubject ||
+                        !hasTeacher ||
+                        teacherAvailabilityLoading ||
+                        sectionOccupied ||
+                        teacherOccupied;
+
+                    const cellInfo =
+                        slot.parentElement.querySelector(".schedule-cell-info");
+
+                    if (!cellInfo) return;
+
+                    // Preserve existing subject and teacher information.
+                    if (sectionOccupied) {
+                        return;
+                    }
+
+                    if (teacherOccupied) {
+
+                        cellInfo.textContent = "Teacher Already Booked";
+
+                        cellInfo.classList.remove("text-muted", "text-primary");
+                        cellInfo.classList.add("text-danger", "fw-semibold");
+
+                    }
+                    else {
+
+                        cellInfo.textContent = "Available";
+
+                        cellInfo.classList.remove("text-danger", "text-primary", "fw-semibold");
+                        cellInfo.classList.add("text-muted");
+
+                    }
+
+                });
+
+                updateSelection();
+            }
+            async function loadSubjectOfferings() {
+
+                const url =
+                    '@Url.Action("GetSubjectOfferings", "Schedule")'
+                    + '?classSectionID=' + classSectionID
+                    + '&termID=' + termID;
+
+                try {
+
+                    const response = await fetch(url);
+
+                    if (!response.ok) {
+                        throw new Error("Unable to load subject offerings.");
+                    }
+
+                    const offerings = await response.json();
+
+                    // Preserve the default option.
+                    subjectDropdown.innerHTML =
+                        '<option value="">-- Select Subject --</option>';
+
+                    offerings.forEach(subject => {
+
+                        const option = document.createElement("option");
+
+                        option.value = subject.subjectOfferingID;
+
+                        const isFullyScheduled =
+                            subject.scheduledMinutes >= subject.requiredMinutesPerWeek;
+
+                        if (isFullyScheduled) {
+
+                            option.textContent =
+                                subject.subjectName + " (Fully Scheduled)";
+
+                            option.disabled = true;
+
+                        }
+                        else {
+
+                            option.textContent =
+                                subject.subjectName +
+                                " (" + subject.scheduledMinutes +
+                                "/" + subject.requiredMinutesPerWeek +
+                                " minutes scheduled)";
+
+                        }
+
+                        subjectDropdown.appendChild(option);
+
+                    });
+
+                }
+                catch (error) {
+
+                    console.error(error);
+
+                    errorMessage.textContent =
+                        "Unable to load subject offerings.";
+
+                    errorMessage.style.display = "block";
+
+                }
+            }
+            async function loadExistingSchedules() {
+
+                const url =
+                    '@Url.Action("GetScheduleEntries", "Schedule")'
+                    + '?classSectionID=' + classSectionID
+                    + '&termID=' + termID;
+
+                try {
+
+                    const response = await fetch(url);
+
+                    if (!response.ok) {
+                        throw new Error("Unable to load existing schedules.");
+                    }
+
+                    const entries = await response.json();
+
+                    // Map DayOfWeek names to their numeric values.
+                    const dayNumbers = {
+                        "Monday": 1,
+                        "Tuesday": 2,
+                        "Wednesday": 3,
+                        "Thursday": 4,
+                        "Friday": 5
+                    };
+
+                    entries.forEach(entry => {
+
+                        const dayNumber = dayNumbers[entry.dayOfWeek];
+
+                        if (!dayNumber) return;
+
+                        const slot = document.querySelector(
+                            `.schedule-slot[data-day="${dayNumber}"]` +
+                            `[data-period="${entry.timePeriodID}"]`
+                        );
+
+                        if (!slot) return;
+
+                        const key =
+                            `${dayNumber}-${entry.timePeriodID}`;
+
+                        occupiedSlotKeys.add(key);
+
+                        // Prevent the cell from being selected.
+                        slot.checked = false;
+                        slot.disabled = true;
+
+                        // Display the saved subject and teacher.
+                        const cellInfo =
+                            slot.parentElement.querySelector(".schedule-cell-info");
+
+                        if (cellInfo) {
+
+                            cellInfo.textContent =
+                                entry.subjectName + " — " + entry.teacherName;
+
+                            cellInfo.classList.remove("text-muted");
+                            cellInfo.classList.add("text-primary", "fw-semibold");
+
+                        }
+
+                    });
+
+                    updateSlotAvailability();
+
+                }
+                catch (error) {
+
+                    console.error(error);
+
+                    errorMessage.textContent =
+                        "Unable to load the existing timetable entries.";
+
+                    errorMessage.style.display = "block";
+
+                }
+            }
+            async function loadTeacherBookedSlots() {
+
+                const teacherID = teacherDropdown.value;
+
+                // Clear previous teacher availability.
+                teacherBookedSlotKeys.clear();
+
+                if (!teacherID) {
+                    updateSlotAvailability();
+                    return;
+                }
+
+                teacherAvailabilityLoading = true;
+
+                updateSlotAvailability();
+
+                try {
+
+                    const url =
+                        '@Url.Action("GetTeacherBookedSlots", "Schedule")'
+                        + '?teacherID=' + teacherID;
+
+                    const response = await fetch(url);
+
+                    if (!response.ok) {
+                        throw new Error("Unable to retrieve teacher availability.");
+                    }
+
+                    const bookedSlots = await response.json();
+
+                    bookedSlots.forEach(slot => {
+
+                        const key =
+                            `${slot.day}-${slot.timePeriodID}`;
+
+                        teacherBookedSlotKeys.add(key);
+
+                    });
+
+                }
+                catch (error) {
+
+                    console.error(error);
+
+                    errorMessage.textContent = error.message;
+                    errorMessage.style.display = "block";
+
+                }
+                finally {
+
+                    teacherAvailabilityLoading = false;
+
+                    updateSlotAvailability();
+
+                }
+            }
+            async function loadTeachers() {
+
+                const subjectOfferingID = subjectDropdown.value;
+
+                teacherDropdown.innerHTML =
+                    '<option value="">-- Select Teacher --</option>';
+
+                teacherDropdown.disabled = true;
+
+                teacherDetails.style.display = "none";
+                errorMessage.style.display = "none";
+
+                updateSlotAvailability();
+
+                if (!subjectOfferingID) {
+                    teacherDropdown.innerHTML =
+                        '<option value="">-- Select a subject first --</option>';
+
+                    return;
+                }
+
+                loadingMessage.style.display = "block";
+
+                try {
+
+                    const url =
+                        '@Url.Action("GetTeachersForSubject", "Schedule")'
+                        + '?classSectionID=' + classSectionID
+                        + '&termID=' + termID
+                        + '&subjectOfferingID=' + subjectOfferingID;
+
+                    const response = await fetch(url);
+
+                    if (!response.ok) {
+                        throw new Error(
+                            "Unable to retrieve recommended teachers."
+                        );
+                    }
+
+                    const teachers = await response.json();
+
+                    if (teachers.length === 0) {
+                        teacherDropdown.innerHTML =
+                            '<option value="">No eligible teachers found</option>';
+
+                        return;
+                    }
+
+                    teachers.forEach(teacher => {
+
+                        const option = document.createElement("option");
+
+                        option.value = teacher.teacherID;
+
+                        let teacherName = teacher.teacherName;
+
+                        if (teacher.isPreferred) {
+                            teacherName += " [Preferred]";
+                        }
+
+                        if (teacher.isSubjectExpert) {
+                            teacherName += " [Subject Expert]";
+                        }
+
+                        if (teacher.isSameDepartment) {
+                            teacherName += " [Same Department]";
+                        }
+
+                        teacherName +=
+                            " — " +
+                            teacher.availableTeachingMinutes +
+                            " min available";
+
+                        option.textContent = teacherName;
+
+                        teacherDropdown.appendChild(option);
+                    });
+
+                    teacherDropdown.disabled = false;
+
+                }
+                catch (error) {
+
+                    errorMessage.textContent = error.message;
+                    errorMessage.style.display = "block";
+
+                    teacherDropdown.innerHTML =
+                        '<option value="">Unable to load teachers</option>';
+
+                }
+                finally {
+
+                    loadingMessage.style.display = "none";
+
+                }
+            }
+
+            teacherDropdown.addEventListener("change", async function () {
+
+                const selectedTeacher =
+                    teacherDropdown.options[
+                        teacherDropdown.selectedIndex
+                    ];
+
+                if (!teacherDropdown.value) {
+                    teacherDetails.style.display = "none";
+                }
+                else {
+                    teacherDetails.textContent =
+                        "Selected teacher: " +
+                        selectedTeacher.textContent;
+                    teacherDetails.style.display = "block";
+                }
+
+                // Clear previously selected time slots.
+                slotCheckboxes.forEach(slot => {
+                    slot.checked = false;
+                });
+
+                updateSelection();
+
+                // Retrieve the newly selected teacher's availability.
+                await loadTeacherBookedSlots();
+
+            });
+
+            slotCheckboxes.forEach(slot => {
+
+                slot.addEventListener("change", function () {
+
+                    const subjectOfferingID = subjectDropdown.value;
+
+                    const requiredMinutes =
+                        requiredMinutesBySubject[subjectOfferingID] || 0;
+
+                    let selectedMinutes = 0;
+
+                    document.querySelectorAll(".schedule-slot:checked")
+                        .forEach(selectedSlot => {
+
+                            const periodID = selectedSlot.dataset.period;
+
+                            selectedMinutes +=
+                                durationByPeriod[periodID] || 0;
+                        });
+
+                    if (selectedMinutes > requiredMinutes) {
+
+                        slot.checked = false;
+
+                        alert(
+                            "This selection exceeds the required weekly minutes for this subject."
+                        );
+                    }
+
+                    updateSelection();
+                });
+
+            });
+            scheduleForm.addEventListener("submit", async function (event) {
+
+                event.preventDefault();
+
+                // Hide previous error message.
+                scheduleError.style.display = "none";
+
+                // Prevent repeated submissions.
+                submitButton.disabled = true;
+                submitButton.textContent = "Checking Schedule...";
+
+                try {
+
+                    const formData = new FormData(scheduleForm);
+
+                    const response = await fetch(scheduleForm.action, {
+                        method: "POST",
+                        body: formData
+                    });
+
+                    if (!response.ok) {
+
+                        const message = await response.text();
+
+                        scheduleErrorMessage.textContent = message;
+                        scheduleError.style.display = "block";
+
+                        scheduleError.scrollIntoView({
+                            behavior: "smooth",
+                            block: "center"
+                        });
+
+                        return;
+                    }
+
+                    // Successful save: follow the controller's redirect.
+                    window.location.href = response.url;
+
+                }
+                catch (error) {
+
+                    scheduleErrorMessage.textContent =
+                        "An unexpected error occurred while saving the schedule. Please try again.";
+
+                    scheduleError.style.display = "block";
+
+                }
+                finally {
+
+                    submitButton.textContent = "Add Schedule Entries";
+
+                    updateSelection();
+                }
+
+            });
+            loadSubjectOfferings();
+            loadExistingSchedules();
         });
     </script>
 }
-```

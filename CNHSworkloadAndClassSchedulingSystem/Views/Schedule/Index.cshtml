@@ -1,205 +1,208 @@
-﻿@{
+﻿@model CNHSworkloadAndClassSchedulingSystem.Models.ViewModels.ScheduleManagementViewModel
+
+@{
     ViewData["Title"] = "Schedule";
 }
 
 <div class="container mt-4">
 
     <div class="d-flex justify-content-between align-items-center mb-4">
-
         <h2 class="fw-bold">
             Schedule Management
         </h2>
-
-
     </div>
 
     <div class="card shadow-sm border-0">
-
         <div class="card-body">
 
-            <div class="row mb-4">
+            <form id="scheduleFilterForm">
 
-                <div class="col-md-3">
+                <div class="row mb-4">
 
-                    <label class="form-label fw-bold">
-                        Department
-                    </label>
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold">
+                            Department
+                        </label>
 
-                    <select class="form-select"
-                            data-bs-toggle="tooltip"
-                            title="Select department">
+                        <select asp-for="Department"
+                                asp-items="Model.Departments"
+                                class="form-select"
+                                id="department"
+                                data-bs-toggle="tooltip"
+                                title="Select department">
 
-                        <option>Select Department</option>
-                        <option>JHS</option>
-                        <option>SHS</option>
+                            <option value="">Select Department</option>
+                        </select>
+                    </div>
 
-                    </select>
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold">
+                            Grade Level
+                        </label>
+
+                        <select asp-for="GradeLevel"
+                                asp-items="Model.GradeLevels"
+                                class="form-select"
+                                id="gradeLevel"
+                                data-bs-toggle="tooltip"
+                                title="Select grade level">
+
+                            <option value="">Select Grade Level</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold">
+                            Section
+                        </label>
+
+                        <select asp-for="ClassSectionID"
+                                asp-items="Model.ClassSections"
+                                class="form-select"
+                                id="classSection"
+                                data-bs-toggle="tooltip"
+                                title="Select section"
+                                disabled>
+
+                            <option value="">Select Section</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold">
+                            Term
+                        </label>
+
+                        <select asp-for="TermID"
+                                asp-items="Model.Terms"
+                                class="form-select"
+                                id="term"
+                                data-bs-toggle="tooltip"
+                                title="Select term">
+
+                            <option value="">Select Term</option>
+                        </select>
+                    </div>
 
                 </div>
 
-                <div class="col-md-3">
+                <div class="row mb-4">
+                    <div class="col-md-3 ms-auto">
+                        <button type="button"
+                                id="setScheduleButton"
+                                class="btn btn-primary w-100"
+                                disabled
+                                data-bs-toggle="tooltip"
+                                title="Assign a schedule">
 
-                    <label class="form-label fw-bold">
-                        Grade Level
-                    </label>
+                            <i class="bi bi-calendar-plus"></i>
+                            Set Schedule
+                        </button>
+                    </div>
+                </div>
 
-                    <select class="form-select"
-                            data-bs-toggle="tooltip"
-                            title="Select grade level">
+            </form>
+            
+            <!-- Subject Offerings -->
+            <div class="mt-4 mb-4" id="subjectOfferingsContainer"
+                 style="display: none;">
 
-                        <option>Select Grade Level</option>
-                        <option>Grade 7</option>
-                        <option>Grade 8</option>
-                        <option>Grade 9</option>
-                        <option>Grade 10</option>
-                        <option>Grade 11</option>
-                        <option>Grade 12</option>
+                <h5 class="fw-bold mb-3">
+                    <i class="bi bi-book"></i>
+                    Subject Offerings
+                </h5>
 
-                    </select>
+                <div class="table-responsive">
+
+                    <table class="table table-bordered table-hover align-middle">
+
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Subject</th>
+                                <th class="text-center">Required Minutes / Week</th>
+                                <th class="text-center">Scheduled Minutes</th>
+                                <th class="text-center">Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="subjectOfferingsBody">
+                            <tr>
+                                <td colspan="4" class="text-center text-muted">
+                                    Select a section and term.
+                                </td>
+                            </tr>
+                        </tbody>
+
+                    </table>
 
                 </div>
 
-                <div class="col-md-3">
-
-                    <label class="form-label fw-bold">
-                        Section
-                    </label>
-
-                    <select class="form-select"
-                            data-bs-toggle="tooltip"
-                            title="Select section">
-
-                        <option>Select Section</option>
-
-                    </select>
-
-                </div>
-
-                <div class="col-md-3 d-flex align-items-end">
-
-                    <a asp-controller="Schedule"
-                       asp-action="SetSchedule"
-                       class="btn btn-primary w-100"
-                       data-bs-toggle="tooltip"
-                       title="Assign a schedule">
-
-                        <i class="bi bi-calendar-plus"></i>
-                        Set Schedule
-
-                    </a>
-
+                <div id="subjectOfferingsMessage"
+                     class="text-muted small">
                 </div>
 
             </div>
 
-            <table class="table table-bordered text-center align-middle">
+            
+<!-- Class Timetable -->
+<div id="timetableContainer" class="mt-4">
 
-                <thead class="table-dark">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h5 class="fw-bold mb-1">
+                <i class="bi bi-calendar-week"></i>
+                Class Timetable
+            </h5>
 
-                    <tr>
+            <div id="timeScheduleInfo" class="text-muted small">
+                Select a section and term to view the timetable.
+            </div>
+        </div>
+    </div>
 
-                        <th width="130">
-                            Time
-                        </th>
+    <div class="table-responsive">
 
-                        <th>Monday</th>
+        <table class="table table-bordered text-center align-middle">
 
-                        <th>Tuesday</th>
+            <thead class="table-dark">
+                <tr>
+                    <th style="min-width:130px;">Time</th>
+                    <th>Monday</th>
+                    <th>Tuesday</th>
+                    <th>Wednesday</th>
+                    <th>Thursday</th>
+                    <th>Friday</th>
+                </tr>
+            </thead>
 
-                        <th>Wednesday</th>
+            <tbody id="timetableBody">
+                <tr>
+                    <td colspan="6" class="text-muted py-4">
+                        Select a department, grade level, section,
+                        and term to view the class schedule.
+                    </td>
+                </tr>
+            </tbody>
 
-                        <th>Thursday</th>
+        </table>
 
-                        <th>Friday</th>
+    </div>
 
-                    </tr>
-
-                </thead>
-
-                <tbody>
-
-                    <tr>
-                        <td>8:00 - 9:00 AM</td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                    </tr>
-
-                    <tr>
-                        <td>9:00 - 10:00 AM</td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                    </tr>
-
-                    <tr>
-                        <td>10:00 - 11:00 AM</td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                    </tr>
-
-                    <tr>
-                        <td>11:00 - 12:00 PM</td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                    </tr>
-
-                    <tr>
-                        <td>1:00 - 2:00 PM</td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                    </tr>
-
-                    <tr>
-                        <td>2:00 - 3:00 PM</td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                    </tr>
-
-                    <tr>
-                        <td>3:00 - 4:00 PM</td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                    </tr>
-
-                </tbody>
-
-            </table>
+</div>
 
             <div class="text-end mt-3">
-
-                <button class="btn btn-secondary"
+                <button type="button"
+                        class="btn btn-secondary"
+                        onclick="window.print()"
                         data-bs-toggle="tooltip"
                         title="Print schedule">
 
                     <i class="bi bi-printer"></i>
                     Print
-
                 </button>
-
             </div>
 
         </div>
-
     </div>
 
 </div>
@@ -208,16 +211,489 @@
 
     <script>
 
-        document.addEventListener("DOMContentLoaded", function() {
+        document.addEventListener("DOMContentLoaded", function () {
+            const subjectOfferingsContainer =
+                document.getElementById("subjectOfferingsContainer");
 
-            var tooltipTriggerList =
-                [].slice.call(
-                    document.querySelectorAll('[data-bs-toggle="tooltip"]')
-                );
+            const subjectOfferingsBody =
+                document.getElementById("subjectOfferingsBody");
 
-            tooltipTriggerList.forEach(function(tooltipTriggerEl) {
+            const subjectOfferingsMessage =
+                document.getElementById("subjectOfferingsMessage");
+            const timetableBody = document.getElementById("timetableBody");
 
-                new bootstrap.Tooltip(tooltipTriggerEl);
+            const timeScheduleInfo =
+                document.getElementById("timeScheduleInfo");
+
+            // Initialize Bootstrap tooltips
+            document.querySelectorAll('[data-bs-toggle="tooltip"]')
+                .forEach(function (element) {
+                    new bootstrap.Tooltip(element);
+                });
+
+            const department = document.getElementById("department");
+            const gradeLevel = document.getElementById("gradeLevel");
+            const classSection = document.getElementById("classSection");
+            const term = document.getElementById("term");
+            const setScheduleButton =
+                document.getElementById("setScheduleButton");
+
+            function resetSections() {
+                classSection.innerHTML =
+                    '<option value="">Select Section</option>';
+
+                classSection.disabled = true;
+                setScheduleButton.disabled = true;
+            }
+            resetSubjectOfferings();
+            async function loadSections() {
+                resetSections();
+                resetSubjectOfferings();
+                resetTimetable();
+                if (!department.value || !gradeLevel.value) {
+                    return;
+                }
+
+                try {
+
+                    const url =
+                        '@Url.Action("GetClassSections", "Schedule")' +
+                        '?department=' + encodeURIComponent(department.value) +
+                        '&gradeLevel=' + encodeURIComponent(gradeLevel.value);
+
+                    const response = await fetch(url);
+
+                    if (!response.ok) {
+                        throw new Error("Unable to load class sections.");
+                    }
+
+                    const sections = await response.json();
+
+                    sections.forEach(function (section) {
+
+                        const option = document.createElement("option");
+
+                        option.value = section.id;
+                        option.textContent = section.name;
+
+                        classSection.appendChild(option);
+
+                    });
+
+                    classSection.disabled = sections.length === 0;
+
+                }
+                catch (error) {
+                    console.error(error);
+                    alert("Unable to load class sections. Please try again.");
+                }
+            }
+
+            function updateSetScheduleButton() {
+                setScheduleButton.disabled =
+                    !department.value ||
+                    !gradeLevel.value ||
+                    !classSection.value ||
+                    !term.value;
+            }
+            
+            function resetSubjectOfferings() {
+
+                subjectOfferingsContainer.style.display = "none";
+
+                subjectOfferingsBody.innerHTML = `
+                    <tr>
+                        <td colspan="4" class="text-center text-muted">
+                            Select a section and term.
+                        </td>
+                    </tr>
+                `;
+
+                subjectOfferingsMessage.textContent = "";
+            }
+
+            async function loadSubjectOfferings() {
+
+                resetSubjectOfferings();
+
+                if (!classSection.value || !term.value) {
+                    updateSetScheduleButton();
+                    return;
+                }
+
+                subjectOfferingsContainer.style.display = "block";
+
+                subjectOfferingsBody.innerHTML = `
+                    <tr>
+                        <td colspan="4" class="text-center">
+                            <div class="spinner-border spinner-border-sm text-primary"
+                                 role="status"></div>
+                            Loading subject offerings...
+                        </td>
+                    </tr>
+                `;
+
+                try {
+
+                    const url =
+                        '@Url.Action("GetSubjectOfferings", "Schedule")' +
+                        '?classSectionID=' + encodeURIComponent(classSection.value) +
+                        '&termID=' + encodeURIComponent(term.value);
+
+                    const response = await fetch(url);
+
+                    if (!response.ok) {
+                        throw new Error("Unable to load subject offerings.");
+                    }
+
+                    const offerings = await response.json();
+
+                    subjectOfferingsBody.innerHTML = "";
+
+                    if (offerings.length === 0) {
+
+                        subjectOfferingsBody.innerHTML = `
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-3">
+                                    No subject offerings found for this section and term.
+                                </td>
+                            </tr>
+                        `;
+
+                        return;
+                    }
+
+                    offerings.forEach(function (item) {
+
+                        const row = document.createElement("tr");
+
+                        row.innerHTML = `
+                            <td>${escapeHtml(item.subjectName)}</td>
+                            <td class="text-center">
+                                ${item.requiredMinutesPerWeek}
+                            </td>
+                            <td class="text-center">
+                                ${item.scheduledMinutes}
+                            </td>
+                            <td class="text-center">
+                                <span class="badge bg-secondary">
+                                    ${escapeHtml(item.schedulingStatus)}
+                                </span>
+                            </td>
+                        `;
+
+                        subjectOfferingsBody.appendChild(row);
+
+                    });
+
+                    subjectOfferingsMessage.textContent =
+                        offerings.length + " subject offering(s) found.";
+
+                }
+                catch (error) {
+
+                    console.error(error);
+
+                    subjectOfferingsBody.innerHTML = `
+                        <tr>
+                            <td colspan="4" class="text-center text-danger">
+                                Unable to load subject offerings.
+                            </td>
+                        </tr>
+                    `;
+
+                }
+
+            }
+            
+            function resetTimetable() {
+
+                timeScheduleInfo.textContent =
+                    "Select a section and term to view the timetable.";
+
+                timetableBody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="text-muted py-4">
+                            No timetable selected.
+                        </td>
+                    </tr>
+                `;
+            }
+
+            function formatTime(time) {
+
+                const parts = time.split(":");
+
+                let hours = parseInt(parts[0]);
+                const minutes = parts[1];
+
+                const period = hours >= 12 ? "PM" : "AM";
+
+                hours = hours % 12 || 12;
+
+                return `${hours}:${minutes} ${period}`;
+            }
+
+            async function loadTimetable() {
+
+                resetTimetable();
+
+                if (!classSection.value || !term.value) {
+                    return;
+                }
+
+                timeScheduleInfo.textContent = "Loading time schedule...";
+
+                timetableBody.innerHTML = `
+                    <tr>
+                        <td colspan="6">
+                            <div class="spinner-border spinner-border-sm text-primary"
+                                 role="status"></div>
+                            Loading timetable...
+                        </td>
+                    </tr>
+                `;
+
+                try {
+
+                    const url =
+                        '@Url.Action("GetClassSectionTimeSchedule", "Schedule")' +
+                        '?classSectionID=' + encodeURIComponent(classSection.value) +
+                        '&termID=' + encodeURIComponent(term.value);
+
+                    const response = await fetch(url);
+
+                    if (!response.ok) {
+
+                        if (response.status === 404) {
+                            throw new Error(
+                                "No time schedule has been assigned to this section and term."
+                            );
+                        }
+
+                        throw new Error("Unable to retrieve the time schedule.");
+                    }
+
+                    const schedule = await response.json();
+
+                    timeScheduleInfo.textContent =
+                        `${schedule.scheduleName} (Version ${schedule.versionNumber})`;
+
+                    timetableBody.innerHTML = "";
+
+                    if (!schedule.timePeriods || schedule.timePeriods.length === 0) {
+
+                        timetableBody.innerHTML = `
+                            <tr>
+                                <td colspan="6" class="text-muted py-4">
+                                    No time periods found in this schedule.
+                                </td>
+                            </tr>
+                        `;
+
+                        return;
+                    }
+
+                    schedule.timePeriods.forEach(function (item) {
+
+                        const row = document.createElement("tr");
+
+                        // Assign the ID to EVERY time-period row
+                        row.dataset.timePeriodId = item.timePeriodId;
+
+                        const startTime = formatTime(item.startTime);
+                        const endTime = formatTime(item.endTime);
+
+                        if (item.isBreak) {
+
+                            row.innerHTML = `
+                                <td class="fw-bold">
+                                    ${startTime} - ${endTime}
+                                    <div class="small text-muted">
+                                        Period ${item.periodNumber}
+                                    </div>
+                                </td>
+
+                                <td colspan="5" class="bg-light text-muted fw-bold">
+                                    BREAK
+                                </td>
+                            `;
+
+                        } else {
+
+                            row.innerHTML = `
+                                <td class="fw-bold">
+                                    ${startTime} - ${endTime}
+                                    <div class="small text-muted">
+                                        Period ${item.periodNumber}
+                                    </div>
+                                </td>
+
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            `;
+
+                        }
+
+                        timetableBody.appendChild(row);
+
+                    });
+
+                }
+                catch (error) {
+
+                    console.error(error);
+
+                    timeScheduleInfo.textContent = "Time schedule unavailable.";
+
+                    timetableBody.innerHTML = `
+                        <tr>
+                            <td colspan="6" class="text-center text-danger py-4">
+                                ${escapeHtml(error.message)}
+                            </td>
+                        </tr>
+                    `;
+
+                }
+
+            }
+            
+            async function loadScheduleEntries() {
+
+                if (!classSection.value || !term.value) {
+                    return;
+                }
+
+                try {
+
+                    const url =
+                        '@Url.Action("GetScheduleEntries", "Schedule")' +
+                        '?classSectionID=' + encodeURIComponent(classSection.value) +
+                        '&termID=' + encodeURIComponent(term.value);
+
+                    const response = await fetch(url);
+
+                    if (!response.ok) {
+                        throw new Error("Unable to load schedule entries.");
+                    }
+
+                    const entries = await response.json();
+
+                    // Find the timetable rows and populate their weekday cells
+                    const rows = timetableBody.querySelectorAll("tr");
+
+                    rows.forEach(function (row) {
+
+                        const cells = row.querySelectorAll("td");
+
+                        // Skip break rows
+                        if (cells.length !== 6) {
+                            return;
+                        }
+
+                        const timePeriodID = row.dataset.timePeriodId;
+
+                        if (!timePeriodID) {
+                            return;
+                        }
+
+                        // Clear weekday cells before displaying entries
+                        for (let i = 1; i < cells.length; i++) {
+                            cells[i].innerHTML = "";
+                        }
+
+                    });
+
+                    const dayColumns = {
+                        "Monday": 1,
+                        "Tuesday": 2,
+                        "Wednesday": 3,
+                        "Thursday": 4,
+                        "Friday": 5
+                    };
+
+                    entries.forEach(function (entry) {
+
+                        const columnIndex = dayColumns[entry.dayOfWeek];
+
+                        if (!columnIndex) {
+                            return;
+                        }
+
+                        const targetRow = Array.from(rows).find(function (row) {
+                            return row.dataset.timePeriodId ==
+                                entry.timePeriodID;
+                        });
+
+                        if (!targetRow) {
+                            return;
+                        }
+
+                        const targetCell =
+                            targetRow.querySelectorAll("td")[columnIndex];
+
+                        const card = document.createElement("div");
+
+                        card.className =
+                            "bg-primary bg-opacity-10 border border-primary rounded p-2 mb-1 text-start";
+
+                        card.innerHTML = `
+                            <div class="fw-bold small">
+                                ${escapeHtml(entry.subjectName)}
+                            </div>
+
+                            <div class="text-muted small">
+                                <i class="bi bi-person"></i>
+                                ${escapeHtml(entry.teacherName)}
+                            </div>
+                        `;
+
+                        targetCell.appendChild(card);
+
+                    });
+
+                }
+                catch (error) {
+                    console.error(error);
+                }
+
+            }
+
+
+            function escapeHtml(value) {
+
+                const element = document.createElement("div");
+                element.textContent = value ?? "";
+
+                return element.innerHTML;
+            }
+
+            department.addEventListener("change", loadSections);
+            gradeLevel.addEventListener("change", loadSections);
+            classSection.addEventListener("change", function () {
+                updateSetScheduleButton();
+                loadSubjectOfferings();
+                loadTimetable().then(loadScheduleEntries);
+            });
+            term.addEventListener("change", function () {
+                updateSetScheduleButton();
+                loadSubjectOfferings();
+                loadTimetable().then(loadScheduleEntries);
+            });
+
+            setScheduleButton.addEventListener("click", function () {
+
+                const params = new URLSearchParams({
+                    classSectionID: classSection.value,
+                    termID: term.value
+                });
+
+                window.location.href =
+                    '@Url.Action("SetSchedule", "Schedule")' +
+                    '?' + params.toString();
 
             });
 
