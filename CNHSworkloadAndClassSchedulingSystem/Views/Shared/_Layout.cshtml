@@ -57,7 +57,7 @@
 
         <!-- SIDEBAR -->
         <nav class="sidebar bg-light border-end thin-border d-flex flex-column"
-             style="width:220px;
+             style="width:250px;
             height:calc(100vh - 60px);
             position:fixed;
             top:60px;
@@ -176,8 +176,8 @@
 
                     <a class="nav-link fw-semibold d-flex justify-content-between align-items-center
                         @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Class" ||
-                         ViewContext.RouteData.Values["Controller"]?.ToString() == "SubjectOffering"
-                         ? "active" : "")"
+                        ViewContext.RouteData.Values["Controller"]?.ToString() == "SubjectOffering"
+                        ? "active" : "")"
                        data-bs-toggle="collapse"
                        href="#classMenu"
                        role="button"
@@ -243,8 +243,8 @@
 
                     <a class="nav-link fw-semibold d-flex justify-content-between align-items-center
                         @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Teacher" ||
-                         ViewContext.RouteData.Values["Controller"]?.ToString() == "AncillaryDuty"
-                         ? "active" : "")"
+                        ViewContext.RouteData.Values["Controller"]?.ToString() == "AncillaryDuty"
+                        ? "active" : "")"
                        data-bs-toggle="collapse"
                        href="#teacherMenu"
                        role="button"
@@ -314,9 +314,9 @@
 
                     <a class="nav-link fw-semibold d-flex justify-content-between align-items-center
                         @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Subject" ||
-                         ViewContext.RouteData.Values["Controller"]?.ToString() == "SubjectArea" ||
-                         ViewContext.RouteData.Values["Controller"]?.ToString() == "PreferredSubjectTeacher"
-                         ? "active" : "")"
+                        ViewContext.RouteData.Values["Controller"]?.ToString() == "SubjectArea" ||
+                        ViewContext.RouteData.Values["Controller"]?.ToString() == "PreferredSubjectTeacher"
+                        ? "active" : "")"
                        data-bs-toggle="collapse"
                        href="#subjectMenu"
                        role="button"
@@ -463,7 +463,7 @@
 
         <!-- MAIN CONTENT -->
         <div class="flex-grow-1 p-4"
-             style="margin-left:220px;">
+             style="margin-left:250px;">
 
             <main role="main" class="pb-3">
                 @RenderBody()
@@ -476,7 +476,7 @@
 
     <!-- FOOTER -->
     <footer class="border-top footer text-muted p-3 text-center"
-            style="margin-left:220px; margin-top:60px;">
+            style="margin-left:250px; margin-top:60px;">
 
         <div>
             &copy; 2026 - CNHSworkloadAndClassSchedulingSystem
