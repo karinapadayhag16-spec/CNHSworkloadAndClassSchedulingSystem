@@ -11,7 +11,6 @@
 
             <div class="card shadow-lg border-0">
 
-                <!-- HEADER -->
                 <div class="card-header bg-primary">
                     <h3 class="mb-0 fw-bold text-white">
                         <i class="bi bi-journal-plus"></i>
@@ -50,7 +49,10 @@
                                 <select asp-for="Department"
                                         asp-items="Model.Departments"
                                         class="form-select"
-                                        id="Department">
+                                        id="Department"
+                                        data-bs-toggle="tooltip"
+                                        data-bs-placement="right"
+                                        title="Select JHS or SHS to load the available grade levels.">
 
                                     <option value="">-- Select Department --</option>
 
@@ -71,7 +73,11 @@
                                 <select asp-for="GradeLevel"
                                         asp-items="Model.GradeLevels"
                                         class="form-select"
-                                        id="GradeLevel">
+                                        id="GradeLevel"
+                                        disabled
+                                        data-bs-toggle="tooltip"
+                                        data-bs-placement="right"
+                                        title="Select a grade level to load its subjects and class sections.">
 
                                     <option value="">-- Select Grade Level --</option>
 
@@ -94,7 +100,12 @@
 
                             <select asp-for="TermID"
                                     asp-items="Model.Terms"
-                                    class="form-select">
+                                    class="form-select"
+                                    id="TermID"
+                                    disabled
+                                    data-bs-toggle="tooltip"
+                                    data-bs-placement="right"
+                                    title="Select the term for this bulk subject assignment.">
 
                                 <option value="">-- Select Term --</option>
 
@@ -107,7 +118,7 @@
 
                         <hr class="my-4" />
 
-                        <!-- SELECT SUBJECTS -->
+                        <!-- SUBJECTS -->
                         <div class="d-flex justify-content-between align-items-center mb-3">
 
                             <div>
@@ -123,7 +134,11 @@
 
                             <button type="button"
                                     id="addSubject"
-                                    class="btn btn-outline-primary">
+                                    class="btn btn-primary"
+                                    disabled
+                                    data-bs-toggle="tooltip"
+                                    data-bs-placement="top"
+                                    title="Add another subject with its required weekly instructional minutes.">
 
                                 <i class="bi bi-plus-circle"></i>
                                 Add Subject
@@ -132,9 +147,10 @@
 
                         </div>
 
-                        <div id="subjectContainer">
+                        <div id="subjectContainer"
+                             class="border rounded p-3 bg-light">
 
-                            <p class="text-muted" id="subjectMessage">
+                            <p class="text-muted mb-0" id="subjectMessage">
                                 Select a grade level to load available subjects.
                             </p>
 
@@ -145,7 +161,7 @@
 
                         <hr class="my-4" />
 
-                        <!-- SELECT CLASS SECTIONS -->
+                        <!-- CLASS SECTIONS -->
                         <div class="d-flex justify-content-between align-items-center mb-3">
 
                             <div>
@@ -163,16 +179,24 @@
 
                                 <button type="button"
                                         id="selectAll"
-                                        class="btn btn-sm btn-outline-primary">
+                                        class="btn btn-primary btn-sm"
+                                        data-bs-toggle="tooltip"
+                                        data-bs-placement="top"
+                                        title="Select all available class sections.">
 
+                                    <i class="bi bi-check-all"></i>
                                     Select All
 
                                 </button>
 
                                 <button type="button"
                                         id="clearSelection"
-                                        class="btn btn-sm btn-outline-secondary">
+                                        class="btn btn-secondary btn-sm"
+                                        data-bs-toggle="tooltip"
+                                        data-bs-placement="top"
+                                        title="Clear all selected class sections.">
 
+                                    <i class="bi bi-x-circle"></i>
                                     Clear
 
                                 </button>
@@ -181,19 +205,22 @@
 
                         </div>
 
-                        <!-- SELECTED COUNT -->
                         <div class="mb-3">
 
-                            <span class="badge bg-primary">
+                            <span class="badge bg-primary"
+                                  data-bs-toggle="tooltip"
+                                  data-bs-placement="top"
+                                  title="Shows the number of class sections currently selected.">
+
                                 <i class="bi bi-check2-square"></i>
                                 Selected: <span id="selectedCount">0</span>
+
                             </span>
 
                         </div>
 
-                        <!-- SECTION CONTAINER -->
                         <div id="sectionContainer"
-                             class="border rounded p-3"
+                             class="border rounded p-3 bg-light"
                              style="min-height: 100px;">
 
                             <p class="text-muted mb-0" id="sectionMessage">
@@ -213,7 +240,10 @@
                         <div class="d-flex justify-content-end gap-2">
 
                             <a asp-action="Index"
-                               class="btn btn-secondary">
+                               class="btn btn-secondary"
+                               data-bs-toggle="tooltip"
+                               data-bs-placement="top"
+                               title="Return to the Subject Offering page.">
 
                                 <i class="bi bi-arrow-left-circle"></i>
                                 Back
@@ -221,7 +251,10 @@
                             </a>
 
                             <button type="submit"
-                                    class="btn btn-success">
+                                    class="btn btn-success"
+                                    data-bs-toggle="tooltip"
+                                    data-bs-placement="top"
+                                    title="Assign the selected subjects to the chosen class sections.">
 
                                 <i class="bi bi-save"></i>
                                 Assign to Selected Sections
@@ -246,15 +279,15 @@
     }
 
     <script>
+
         document.addEventListener("DOMContentLoaded", function () {
 
             const departmentSelect = document.getElementById("Department");
             const gradeLevelSelect = document.getElementById("GradeLevel");
+            const termSelect = document.getElementById("TermID");
 
             const subjectContainer = document.getElementById("subjectContainer");
-            const subjectMessage = document.getElementById("subjectMessage");
             const addSubjectButton = document.getElementById("addSubject");
-            addSubjectButton.disabled = true;
 
             const sectionList = document.getElementById("sectionList");
             const sectionMessage = document.getElementById("sectionMessage");
@@ -274,7 +307,95 @@
             let availableSubjects = [];
             let subjectRowIndex = 0;
 
+            // --------------------------------
+            // BOOTSTRAP TOOLTIPS
+            // SAME BEHAVIOR AS EDIT TERM
+            // --------------------------------
+
+            function initializeTooltip(element) {
+
+                if (!element || element.dataset.tooltipInitialized === "true") {
+                    return;
+                }
+
+                const tooltip = bootstrap.Tooltip.getOrCreateInstance(element, {
+                    trigger: "manual",
+                    placement: element.getAttribute("data-bs-placement") || "top"
+                });
+
+                element.addEventListener("focus", function () {
+                    tooltip.show();
+                });
+
+                element.addEventListener("blur", function () {
+                    tooltip.hide();
+                });
+
+                element.addEventListener("mouseenter", function () {
+                    tooltip.show();
+                });
+
+                element.addEventListener("mouseleave", function () {
+                    tooltip.hide();
+                });
+
+                element.dataset.tooltipInitialized = "true";
+            }
+
+
+            function initializeAllTooltips(container) {
+
+                container.querySelectorAll('[data-bs-toggle="tooltip"]')
+                    .forEach(function (element) {
+
+                        initializeTooltip(element);
+
+                    });
+
+            }
+
+
+            function setTooltip(element, message, placement = "top") {
+
+                element.setAttribute("data-bs-toggle", "tooltip");
+                element.setAttribute("data-bs-placement", placement);
+                element.setAttribute("title", message);
+
+                initializeTooltip(element);
+            }
+
+
+            // --------------------------------
+            // AUTOMATIC DROPDOWN FOCUS
+            // --------------------------------
+
+            function openDropdown(element) {
+
+                if (!element.disabled) {
+
+                    element.focus();
+
+                    if (typeof element.showPicker === "function") {
+
+                        try {
+                            element.showPicker();
+                        }
+                        catch (error) {
+                            element.focus();
+                        }
+
+                    }
+
+                }
+            }
+
+
+            // --------------------------------
+            // SELECTED COUNT
+            // --------------------------------
+
             function updateSelectedCount() {
+
                 const checked = sectionList.querySelectorAll(
                     'input[name="SelectedClassSectionIDs"]:checked'
                 );
@@ -282,21 +403,41 @@
                 selectedCount.textContent = checked.length;
             }
 
+
+            // --------------------------------
+            // CLEAR SECTIONS
+            // --------------------------------
+
             function clearSections(message) {
+
                 sectionList.innerHTML = "";
+
                 sectionMessage.textContent = message;
                 sectionMessage.classList.remove("d-none");
+
+                document.getElementById("sectionContainer")
+                    .classList.add("bg-light");
+
                 updateSelectedCount();
             }
 
+
+            // --------------------------------
+            // CLEAR SUBJECTS
+            // --------------------------------
+
             function clearSubjects(message) {
+
                 subjectContainer.innerHTML = "";
 
                 const paragraph = document.createElement("p");
-                paragraph.className = "text-muted";
+
+                paragraph.className = "text-secondary mb-0";
                 paragraph.textContent = message;
 
                 subjectContainer.appendChild(paragraph);
+
+                subjectContainer.classList.add("bg-light");
 
                 availableSubjects = [];
                 subjectRowIndex = 0;
@@ -304,7 +445,13 @@
                 addSubjectButton.disabled = true;
             }
 
+
+            // --------------------------------
+            // FILTER GRADE LEVEL
+            // --------------------------------
+
             function filterGradeLevels() {
+
                 const department = departmentSelect.value;
 
                 gradeLevelSelect.innerHTML =
@@ -313,11 +460,20 @@
                 const grades = gradeOptions[department] || [];
 
                 grades.forEach(function (grade) {
+
                     const option = document.createElement("option");
+
                     option.value = grade;
                     option.textContent = "Grade " + grade;
+
                     gradeLevelSelect.appendChild(option);
+
                 });
+
+                gradeLevelSelect.disabled = grades.length === 0;
+
+                termSelect.value = "";
+                termSelect.disabled = true;
 
                 clearSections(
                     "Select a grade level to load available class sections."
@@ -326,81 +482,134 @@
                 clearSubjects(
                     "Select a grade level to load available subjects."
                 );
+
+                // Automatically proceed to Grade Level.
+                if (grades.length > 0) {
+
+                    setTimeout(function () {
+                        openDropdown(gradeLevelSelect);
+                    }, 100);
+
+                }
+
             }
+
+
+            // --------------------------------
+            // ADD SUBJECT ROW
+            // --------------------------------
 
             function addSubjectRow() {
 
                 if (availableSubjects.length === 0) {
-                    alert("No available subjects. Please select a grade level first.");
                     return;
                 }
 
                 const rowIndex = subjectRowIndex++;
 
                 const row = document.createElement("div");
+
                 row.className = "row align-items-end mb-3 subject-row";
 
+                // SUBJECT COLUMN
                 const subjectColumn = document.createElement("div");
+
                 subjectColumn.className = "col-md-6";
 
                 const subjectLabel = document.createElement("label");
+
                 subjectLabel.className = "form-label fw-bold";
                 subjectLabel.textContent = "Subject";
 
                 const subjectSelect = document.createElement("select");
+
                 subjectSelect.className = "form-select";
                 subjectSelect.name = `Subjects[${rowIndex}].SubjectID`;
                 subjectSelect.required = true;
 
+                setTooltip(
+                    subjectSelect,
+                    "Select the subject you want to assign."
+                );
+
                 const defaultOption = document.createElement("option");
+
                 defaultOption.value = "";
                 defaultOption.textContent = "-- Select Subject --";
+
                 subjectSelect.appendChild(defaultOption);
 
                 availableSubjects.forEach(function (subject) {
+
                     const option = document.createElement("option");
+
                     option.value = subject.id;
                     option.textContent = subject.text;
+
                     subjectSelect.appendChild(option);
+
                 });
 
                 subjectColumn.appendChild(subjectLabel);
                 subjectColumn.appendChild(subjectSelect);
 
+
+                // MINUTES COLUMN
                 const minutesColumn = document.createElement("div");
+
                 minutesColumn.className = "col-md-4";
 
                 const minutesLabel = document.createElement("label");
+
                 minutesLabel.className = "form-label fw-bold";
                 minutesLabel.textContent = "Required Minutes Per Week";
 
                 const minutesInput = document.createElement("input");
+
                 minutesInput.type = "number";
                 minutesInput.name =
                     `Subjects[${rowIndex}].RequiredMinutesPerWeek`;
+
                 minutesInput.className = "form-control";
                 minutesInput.min = "1";
                 minutesInput.max = "1800";
                 minutesInput.required = true;
                 minutesInput.placeholder = "e.g. 300";
 
+                setTooltip(
+                    minutesInput,
+                    "Enter the required instructional minutes for this subject per week."
+                );
+
                 minutesColumn.appendChild(minutesLabel);
                 minutesColumn.appendChild(minutesInput);
 
+
+                // REMOVE BUTTON COLUMN
                 const buttonColumn = document.createElement("div");
+
                 buttonColumn.className = "col-md-2 mb-1";
 
                 const removeButton = document.createElement("button");
+
                 removeButton.type = "button";
-                removeButton.className = "btn btn-outline-danger w-100";
+                removeButton.className = "btn btn-danger w-100";
                 removeButton.innerHTML =
                     '<i class="bi bi-trash"></i> Remove';
 
+                setTooltip(
+                    removeButton,
+                    "Remove this subject from the assignment."
+                );
+
                 removeButton.addEventListener("click", function () {
+
                     row.remove();
+
                 });
 
                 buttonColumn.appendChild(removeButton);
+
 
                 row.appendChild(subjectColumn);
                 row.appendChild(minutesColumn);
@@ -409,6 +618,11 @@
                 subjectContainer.appendChild(row);
             }
 
+
+            // --------------------------------
+            // LOAD SUBJECTS
+            // --------------------------------
+
             async function loadSubjects() {
 
                 const gradeLevel = gradeLevelSelect.value;
@@ -416,12 +630,18 @@
                 clearSubjects("Loading subjects...");
 
                 if (!gradeLevel) {
-                    clearSubjects("Select a grade level to load available subjects.");
+
+                    clearSubjects(
+                        "Select a grade level to load available subjects."
+                    );
+
                     return;
                 }
 
                 try {
+
                     const url = new URL(subjectsUrl, window.location.origin);
+
                     url.searchParams.append("gradeLevel", gradeLevel);
 
                     const response = await fetch(url);
@@ -433,11 +653,17 @@
                     const subjects = await response.json();
 
                     if (subjects.length === 0) {
-                        clearSubjects("No available subjects for this grade level.");
+
+                        clearSubjects(
+                            "No available subjects for this grade level."
+                        );
+
                         return;
                     }
 
                     subjectContainer.innerHTML = "";
+
+                    subjectContainer.classList.remove("bg-light");
 
                     availableSubjects = subjects;
                     subjectRowIndex = 0;
@@ -447,10 +673,20 @@
                     addSubjectRow();
 
                 } catch (error) {
+
                     console.error(error);
-                    clearSubjects("Error loading subjects. Please try again.");
+
+                    clearSubjects(
+                        "Error loading subjects. Please try again."
+                    );
+
                 }
             }
+
+
+            // --------------------------------
+            // LOAD CLASS SECTIONS
+            // --------------------------------
 
             async function loadClassSections() {
 
@@ -460,13 +696,16 @@
                 clearSections("Loading class sections...");
 
                 if (!department || !gradeLevel) {
+
                     clearSections(
                         "Select a department and grade level to load available class sections."
                     );
+
                     return;
                 }
 
                 try {
+
                     const url = new URL(sectionsUrl, window.location.origin);
 
                     url.searchParams.append("department", department);
@@ -483,83 +722,181 @@
                     sectionList.innerHTML = "";
 
                     if (sections.length === 0) {
-                        clearSections("No available class sections for this selection.");
+
+                        clearSections(
+                            "No available class sections for this selection."
+                        );
+
                         return;
                     }
 
                     sectionMessage.classList.add("d-none");
 
+                    document.getElementById("sectionContainer")
+                        .classList.remove("bg-light");
+
                     sections.forEach(function (section) {
 
                         const column = document.createElement("div");
+
                         column.className = "col-md-6 col-lg-4 mb-2";
 
                         const wrapper = document.createElement("div");
-                        wrapper.className = "form-check border rounded p-3 ps-5";
+
+                        wrapper.className =
+                            "form-check border rounded p-3 ps-5 bg-white";
 
                         const checkbox = document.createElement("input");
+
                         checkbox.type = "checkbox";
                         checkbox.className = "form-check-input";
                         checkbox.name = "SelectedClassSectionIDs";
                         checkbox.value = section.id;
                         checkbox.id = "section_" + section.id;
 
+                        setTooltip(
+                            checkbox,
+                            "Select this class section for subject assignment."
+                        );
+
                         const label = document.createElement("label");
-                        label.className = "form-check-label";
+
+                        label.className = "form-check-label fw-semibold";
                         label.htmlFor = checkbox.id;
                         label.textContent = section.text;
 
-                        checkbox.addEventListener("change", updateSelectedCount);
+                        checkbox.addEventListener(
+                            "change",
+                            updateSelectedCount
+                        );
 
                         wrapper.appendChild(checkbox);
                         wrapper.appendChild(label);
 
                         column.appendChild(wrapper);
+
                         sectionList.appendChild(column);
+
                     });
 
                     updateSelectedCount();
 
                 } catch (error) {
+
                     console.error(error);
-                    clearSections("Error loading class sections. Please try again.");
+
+                    clearSections(
+                        "Error loading class sections. Please try again."
+                    );
+
                 }
             }
 
+
+            // --------------------------------
+            // DEPARTMENT CHANGE
+            // --------------------------------
+
+            departmentSelect.addEventListener("change", function () {
+
+                filterGradeLevels();
+
+            });
+
+
+            // --------------------------------
+            // GRADE LEVEL CHANGE
+            // --------------------------------
+
+            gradeLevelSelect.addEventListener("change", async function () {
+
+                termSelect.disabled = false;
+
+                await Promise.all([
+                    loadClassSections(),
+                    loadSubjects()
+                ]);
+
+                // Automatically proceed to Term.
+                openDropdown(termSelect);
+
+            });
+
+
+            // --------------------------------
+            // TERM CHANGE
+            // --------------------------------
+
+            termSelect.addEventListener("change", function () {
+
+                addSubjectButton.focus();
+
+            });
+
+
+            // --------------------------------
+            // ADD SUBJECT
+            // --------------------------------
+
             addSubjectButton.addEventListener("click", addSubjectRow);
 
-            departmentSelect.addEventListener("change", filterGradeLevels);
 
-            gradeLevelSelect.addEventListener("change", function () {
-                loadClassSections();
-                loadSubjects();
-            });
+            // --------------------------------
+            // SELECT ALL
+            // --------------------------------
 
             selectAllButton.addEventListener("click", function () {
+
                 const checkboxes = sectionList.querySelectorAll(
                     'input[name="SelectedClassSectionIDs"]'
                 );
 
                 checkboxes.forEach(function (checkbox) {
+
                     checkbox.checked = true;
+
                 });
 
                 updateSelectedCount();
+
             });
+
+
+            // --------------------------------
+            // CLEAR SELECTION
+            // --------------------------------
 
             clearSelectionButton.addEventListener("click", function () {
+
                 const checkboxes = sectionList.querySelectorAll(
                     'input[name="SelectedClassSectionIDs"]'
                 );
 
                 checkboxes.forEach(function (checkbox) {
+
                     checkbox.checked = false;
+
                 });
 
                 updateSelectedCount();
+
             });
 
+
+            // --------------------------------
+            // INITIALIZE TOOLTIP EVENTS
+            // --------------------------------
+
+            initializeAllTooltips(document);
+
+
+            // --------------------------------
+            // INITIALIZE
+            // --------------------------------
+
             filterGradeLevels();
+
         });
+
     </script>
 }

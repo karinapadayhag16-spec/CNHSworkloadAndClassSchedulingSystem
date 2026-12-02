@@ -1,19 +1,107 @@
-﻿@model IEnumerable<CNHSworkloadAndClassSchedulingSystem.Models.Domain.ClassSection>
+﻿
+@model IEnumerable<CNHSworkloadAndClassSchedulingSystem.Models.Domain.ClassSection>
 
 @{
     ViewData["Title"] = "Class";
+
+    var classes = Model?
+        .ToList() ?? new List<CNHSworkloadAndClassSchedulingSystem.Models.Domain.ClassSection>();
+
+    var jhsClasses = classes
+        .Where(c => c.Department.ToString() == "JHS")
+        .OrderBy(c => c.GradeLevel)
+        .ThenBy(c => c.SectionName)
+        .ToList();
+
+    var shsClasses = classes
+        .Where(c => c.Department.ToString() == "SHS")
+        .OrderBy(c => c.GradeLevel)
+        .ThenBy(c => c.SectionName)
+        .ToList();
+
+    var selectedDepartment = TempData["SelectedDepartment"]?.ToString() ?? "";
 }
+
+<style>
+    /* JHS / SHS TABS */
+    .department-tabs {
+        display: flex;
+        align-items: stretch;
+        gap: 30px;
+        width: 100%;
+        border-bottom: 4px solid #f5b5b5;
+        margin-bottom: 0;
+    }
+
+    /* TAB BUTTON */
+    .department-tab {
+        background: transparent;
+        border: none;
+        border-bottom: 4px solid transparent;
+        padding: 10px 5px;
+        margin-bottom: -4px;
+        color: #999;
+        font-size: 18px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    /* HOVER */
+    .department-tab:hover {
+        color: #555;
+    }
+
+    /* SELECTED TAB */
+    .department-tab.active {
+        color: #000;
+        border-bottom: 4px solid #b0003a;
+    }
+
+    /* UNSELECTED TAB */
+    .department-tab:not(.active) {
+        color: #999;
+        border-bottom: 4px solid transparent;
+    }
+
+    /* FOCUS */
+    .department-tab:focus {
+        outline: none;
+        box-shadow: none;
+    }
+
+    /* TABLE WRAPPER */
+    .class-table-wrapper {
+        border: 1px solid #dee2e6;
+        border-top: 0;
+        border-radius: 0 0 6px 6px;
+        overflow: hidden;
+    }
+
+    .class-table-wrapper .table {
+        margin-bottom: 0;
+    }
+</style>
 
 <div class="container mt-4">
 
-    <div class="d-flex justify-content-between align-items-center mb-3">
+    <!-- PAGE HEADER -->
+    <div class="d-flex justify-content-between align-items-start mb-4 flex-wrap gap-3">
 
-        <h2 class="fw-bold">
-            Class Management
-        </h2>
+        <!-- TITLE -->
+        <div class="d-flex flex-column">
 
-        <div class="d-flex gap-2">
+            <h2 class="fw-bold mb-0">
+                <i class="bi bi-people-fill me-2"></i>
+                Class Management
+            </h2>
 
+        </div>
+
+        <!-- PAGE ACTIONS -->
+        <div class="d-flex gap-2 flex-wrap">
+
+            <!-- ASSIGN TIME SCHEDULE -->
             <a asp-controller="Class"
                asp-action="AssignClassTimeSchedule"
                class="btn btn-outline-primary"
@@ -23,32 +111,40 @@
 
                 <i class="bi bi-calendar-week"></i>
                 Assign Time Schedule
+
             </a>
 
+            <!-- ARCHIVED CLASSES -->
             <a asp-controller="Class"
                asp-action="ArchivedClassSections"
-               class="btn btn-secondary">
+               class="btn btn-secondary"
+               data-bs-toggle="tooltip"
+               data-bs-placement="top"
+               title="View previously archived class sections">
 
                 <i class="bi bi-archive"></i>
                 Archived Classes
+
             </a>
 
+            <!-- ADD CLASS -->
             <a asp-controller="Class"
                asp-action="AddClass"
                class="btn btn-primary"
                data-bs-toggle="tooltip"
                data-bs-placement="top"
-               title="Add a new class section">
+               title="Create a new class section">
 
                 <i class="bi bi-plus-circle"></i>
                 Add Class
+
             </a>
 
         </div>
 
     </div>
 
-
+    <!-- ERROR MESSAGE -->
     @if (TempData["ErrorMessage"] != null)
     {
         <div class="alert alert-danger alert-dismissible fade show mb-3"
@@ -66,7 +162,7 @@
         </div>
     }
 
-
+    <!-- SUCCESS MESSAGE -->
     @if (TempData["SuccessMessage"] != null)
     {
         <div class="alert alert-success alert-dismissible fade show mb-3"
@@ -84,44 +180,70 @@
         </div>
     }
 
+    <!-- JHS / SHS TABS -->
+    <div class="department-tabs">
 
-    <div class="table-responsive">
+        <!-- JHS TAB -->
+        <button class="department-tab active"
+                id="jhsTab"
+                type="button"
+                data-department="JHS"
+                data-bs-toggle="tooltip"
+                data-bs-placement="top"
+                title="View Junior High School classes">
 
-        <table class="table table-bordered table-hover text-center align-middle">
+            JHS
 
-            <thead class="table-dark">
+        </button>
 
-                <tr>
-                    <th width="60">#</th>
-                    <th>Department</th>
-                    <th>Grade Level</th>
-                    <th>Section</th>
-                    <th>Adviser</th>
-                    <th>Assigned Time Schedule</th>
-                    <th width="200">Actions</th>
-                </tr>
+        <!-- SHS TAB -->
+        <button class="department-tab"
+                id="shsTab"
+                type="button"
+                data-department="SHS"
+                data-bs-toggle="tooltip"
+                data-bs-placement="top"
+                title="View Senior High School classes">
 
-            </thead>
+            SHS
 
-            <tbody>
+        </button>
 
-                @{
-                    int count = 1;
-                }
+    </div>
 
-                @if (Model != null && Model.Any())
-                {
-                    @foreach (var classSection in Model)
+    <!-- CLASS TABLE -->
+    <div class="class-table-wrapper">
+
+        <div class="table-responsive">
+
+            <table class="table table-bordered table-hover text-center align-middle">
+
+                <thead class="table-dark">
+
+                    <tr>
+                        <th width="60">#</th>
+                        <th>Grade Level</th>
+                        <th>Section</th>
+                        <th>Adviser</th>
+                        <th>Assigned Time Schedule</th>
+                        <th width="200">Actions</th>
+                    </tr>
+
+                </thead>
+
+                <tbody id="classTableBody">
+
+                    <!-- JHS CLASSES -->
+                    @{
+                        int jhsCount = 1;
+                    }
+
+                    @foreach (var classSection in jhsClasses)
                     {
-                        <tr class="@(classSection.Adviser == null ? "table-warning" : "")">
+                        <tr class="class-row @(classSection.Adviser == null ? "table-warning" : "")"
+                            data-department="JHS">
 
-                            <td>
-                                @count
-                            </td>
-
-                            <td>
-                                @classSection.Department
-                            </td>
+                            <td>@jhsCount</td>
 
                             <td>
                                 @classSection.GradeLevel
@@ -131,6 +253,7 @@
                                 @classSection.SectionName
                             </td>
 
+                            <!-- ADVISER -->
                             <td>
 
                                 @if (classSection.Adviser != null)
@@ -149,6 +272,7 @@
 
                             </td>
 
+                            <!-- ASSIGNED TIME SCHEDULE -->
                             <td class="text-start">
 
                                 @if (classSection.ScheduleAssignments != null &&
@@ -196,49 +320,39 @@
 
                             </td>
 
-
                             <!-- ACTIONS -->
                             <td>
 
                                 <div class="d-flex justify-content-center gap-1">
 
-                                    <!-- EDIT BUTTON -->
+                                    <!-- EDIT -->
                                     <a asp-controller="Class"
                                        asp-action="EditClass"
                                        asp-route-id="@classSection.ClassSectionID"
                                        class="btn btn-warning btn-sm flex-fill"
                                        data-bs-toggle="tooltip"
                                        data-bs-placement="top"
-                                       title="Edit this class section">
+                                       title="Edit class information">
 
                                         <i class="bi bi-pencil-square"></i>
                                         Edit
 
                                     </a>
 
+                                    <!-- ARCHIVE -->
+                                    <button type="button"
+                                            class="btn btn-danger btn-sm flex-fill archive-button"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#archiveModal"
+                                            data-class-id="@classSection.ClassSectionID"
+                                            data-class-name="@classSection.SectionName"
+                                            data-department="JHS"
+                                            title="Archive this class section">
 
-                                    <!-- ARCHIVE BUTTON -->
-                                    <form asp-controller="Class"
-                                          asp-action="ArchiveClass"
-                                          asp-route-id="@classSection.ClassSectionID"
-                                          method="post"
-                                          class="flex-fill"
-                                          onsubmit="return confirm('Are you sure you want to archive this class section? It will no longer be available in active class operations.');">
+                                        <i class="bi bi-archive"></i>
+                                        Archive
 
-                                        @Html.AntiForgeryToken()
-
-                                        <button type="submit"
-                                                class="btn btn-danger btn-sm w-100"
-                                                data-bs-toggle="tooltip"
-                                                data-bs-placement="top"
-                                                title="Archive this class section">
-
-                                            <i class="bi bi-archive"></i>
-                                            Archive
-
-                                        </button>
-
-                                    </form>
+                                    </button>
 
                                 </div>
 
@@ -246,41 +360,435 @@
 
                         </tr>
 
-                        count++;
+                        jhsCount++;
                     }
-                }
-                else
-                {
-                    <tr>
-                        <td colspan="7" class="text-muted py-4">
-                            No classes have been added yet.
+
+                    <!-- SHS CLASSES -->
+                    @{
+                        int shsCount = 1;
+                    }
+
+                    @foreach (var classSection in shsClasses)
+                    {
+                        <tr class="class-row @(classSection.Adviser == null ? "table-warning" : "")"
+                            data-department="SHS"
+                            style="display:none;">
+
+                            <td>@shsCount</td>
+
+                            <td>
+                                @classSection.GradeLevel
+                            </td>
+
+                            <td>
+                                @classSection.SectionName
+                            </td>
+
+                            <!-- ADVISER -->
+                            <td>
+
+                                @if (classSection.Adviser != null)
+                                {
+                                    <span>
+                                        @classSection.Adviser.FirstName
+                                        @classSection.Adviser.LastName
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="fw-bold text-dark">
+                                        No Adviser Assigned
+                                    </span>
+                                }
+
+                            </td>
+
+                            <!-- ASSIGNED TIME SCHEDULE -->
+                            <td class="text-start">
+
+                                @if (classSection.ScheduleAssignments != null &&
+                                     classSection.ScheduleAssignments.Any())
+                                {
+                                    var schedules = classSection.ScheduleAssignments
+                                        .Where(a => a.TimeSchedule != null)
+                                        .Select(a => a.TimeSchedule)
+                                        .GroupBy(ts => ts.TimeScheduleId)
+                                        .Select(g => g.First())
+                                        .ToList();
+
+                                    @if (schedules.Any())
+                                    {
+                                        @foreach (var schedule in schedules)
+                                        {
+                                            <div class="mb-1">
+
+                                                <i class="bi bi-calendar-week me-1"></i>
+
+                                                <strong>
+                                                    @schedule.ScheduleName
+                                                </strong>
+
+                                                <span class="text-muted">
+                                                    (V@(schedule.VersionNumber))
+                                                </span>
+
+                                            </div>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted fst-italic">
+                                            No assigned time schedule yet
+                                        </span>
+                                    }
+                                }
+                                else
+                                {
+                                    <span class="text-muted fst-italic">
+                                        No assigned time schedule yet
+                                    </span>
+                                }
+
+                            </td>
+
+                            <!-- ACTIONS -->
+                            <td>
+
+                                <div class="d-flex justify-content-center gap-1">
+
+                                    <!-- EDIT -->
+                                    <a asp-controller="Class"
+                                       asp-action="EditClass"
+                                       asp-route-id="@classSection.ClassSectionID"
+                                       class="btn btn-warning btn-sm flex-fill"
+                                       data-bs-toggle="tooltip"
+                                       data-bs-placement="top"
+                                       title="Edit class information">
+
+                                        <i class="bi bi-pencil-square"></i>
+                                        Edit
+
+                                    </a>
+
+                                    <!-- ARCHIVE -->
+                                    <button type="button"
+                                            class="btn btn-danger btn-sm flex-fill archive-button"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#archiveModal"
+                                            data-class-id="@classSection.ClassSectionID"
+                                            data-class-name="@classSection.SectionName"
+                                            data-department="SHS"
+                                            title="Archive this class section">
+
+                                        <i class="bi bi-archive"></i>
+                                        Archive
+
+                                    </button>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                        shsCount++;
+                    }
+
+                    <!-- EMPTY JHS MESSAGE -->
+                    <tr id="emptyJhsRow"
+                        style="@(jhsClasses.Any() ? "display:none;" : "")">
+
+                        <td colspan="6" class="text-muted py-4">
+
+                            <i class="bi bi-inbox fs-3 d-block mb-2"></i>
+
+                            No JHS classes have been added yet.
+
                         </td>
+
                     </tr>
-                }
 
-            </tbody>
+                    <!-- EMPTY SHS MESSAGE -->
+                    <tr id="emptyShsRow"
+                        style="display:none;">
 
-        </table>
+                        <td colspan="6" class="text-muted py-4">
+
+                            <i class="bi bi-inbox fs-3 d-block mb-2"></i>
+
+                            No SHS classes have been added yet.
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <!-- ARCHIVE WARNING MODAL -->
+    <div class="modal fade"
+         id="archiveModal"
+         tabindex="-1"
+         aria-labelledby="archiveModalLabel"
+         aria-hidden="true">
+
+        <div class="modal-dialog modal-dialog-centered">
+
+            <div class="modal-content border-0 shadow-lg">
+
+                <!-- MODAL HEADER -->
+                <div class="modal-header bg-danger text-white">
+
+                    <h5 class="modal-title fw-bold"
+                        id="archiveModalLabel">
+
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                        Archive Class Section
+
+                    </h5>
+
+                    <button type="button"
+                            class="btn-close btn-close-white"
+                            data-bs-dismiss="modal"
+                            aria-label="Close">
+                    </button>
+
+                </div>
+
+                <!-- MODAL BODY -->
+                <div class="modal-body text-center p-4">
+
+                    <div class="mb-3">
+
+                        <i class="bi bi-archive-fill text-danger"
+                           style="font-size:55px;">
+                        </i>
+
+                    </div>
+
+                    <h5 class="fw-bold">
+                        Are you sure?
+                    </h5>
+
+                    <p class="text-muted mb-2">
+                        You are about to archive this class section:
+                    </p>
+
+                    <h5 class="fw-bold text-danger"
+                        id="archiveClassName">
+                    </h5>
+
+                    <div class="alert alert-warning text-start mt-3 mb-0">
+
+                        <i class="bi bi-info-circle-fill me-2"></i>
+
+                        This class section will no longer be available
+                        in active class operations. You can still access
+                        it through Archived Classes.
+
+                    </div>
+
+                </div>
+
+                <!-- MODAL FOOTER -->
+                <div class="modal-footer justify-content-center">
+
+                    <button type="button"
+                            class="btn btn-secondary px-4"
+                            data-bs-dismiss="modal">
+
+                        <i class="bi bi-x-circle me-1"></i>
+                        Cancel
+
+                    </button>
+
+                    <!-- CONFIRM ARCHIVE -->
+                    <form asp-controller="Class"
+                          asp-action="ArchiveClass"
+                          method="post"
+                          id="archiveForm">
+
+                        @Html.AntiForgeryToken()
+
+                        <input type="hidden"
+                               name="id"
+                               id="archiveClassId" />
+
+                        <input type="hidden"
+                               name="selectedDepartment"
+                               id="archiveDepartment" />
+
+                        <button type="submit"
+                                class="btn btn-danger px-4">
+
+                            <i class="bi bi-archive me-1"></i>
+                            Yes, Archive
+
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
 
     </div>
 
 </div>
 
-
 @section Scripts {
 
     <script>
 
-        document.addEventListener("DOMContentLoaded", function() {
+        document.addEventListener("DOMContentLoaded", function () {
 
-            var tooltipTriggerList =
-                [].slice.call(
-                    document.querySelectorAll('[data-bs-toggle="tooltip"]')
-                );
+            // ======================================
+            // JHS / SHS TAB SWITCHING
+            // ======================================
 
-            tooltipTriggerList.forEach(function(tooltipTriggerEl) {
+            const jhsTab = document.getElementById("jhsTab");
+            const shsTab = document.getElementById("shsTab");
 
-                new bootstrap.Tooltip(tooltipTriggerEl);
+            const classRows = document.querySelectorAll(".class-row");
+
+            const emptyJhsRow = document.getElementById("emptyJhsRow");
+            const emptyShsRow = document.getElementById("emptyShsRow");
+
+            function showDepartment(department) {
+
+                // Update selected tab appearance
+                jhsTab.classList.toggle("active", department === "JHS");
+                shsTab.classList.toggle("active", department === "SHS");
+
+                // Show only the selected department
+                classRows.forEach(function (row) {
+
+                    row.style.display =
+                        row.getAttribute("data-department") === department
+                            ? ""
+                            : "none";
+
+                });
+
+                // Show the appropriate empty message
+                emptyJhsRow.style.display =
+                    department === "JHS" && @jhsClasses.Count == 0
+                        ? ""
+                        : "none";
+
+                emptyShsRow.style.display =
+                    department === "SHS" && @shsClasses.Count == 0
+                        ? ""
+                        : "none";
+
+                // SAVE SELECTED TAB
+                sessionStorage.setItem("selectedClassDepartment", department);
+
+            }
+
+            // ======================================
+            // RESTORE PREVIOUSLY SELECTED TAB
+            // ======================================
+
+            const serverSelectedDepartment = '@selectedDepartment';
+
+            const savedDepartment =
+                serverSelectedDepartment ||
+                sessionStorage.getItem("selectedClassDepartment");
+
+            if (savedDepartment === "SHS") {
+                showDepartment("SHS");
+            } else {
+                showDepartment("JHS");
+            }
+
+            // JHS CLICK
+            jhsTab.addEventListener("click", function () {
+                showDepartment("JHS");
+            });
+
+            // SHS CLICK
+            shsTab.addEventListener("click", function () {
+                showDepartment("SHS");
+            });
+
+            // ======================================
+            // BOOTSTRAP TOOLTIPS
+            // ======================================
+
+            function initializeTooltips(container) {
+
+                container.querySelectorAll('[data-bs-toggle="tooltip"]')
+                    .forEach(function (element) {
+
+                        bootstrap.Tooltip.getOrCreateInstance(element, {
+                            trigger: "hover",
+                            placement: element.getAttribute("data-bs-placement") || "top"
+                        });
+
+                    });
+
+            }
+
+            initializeTooltips(document);
+
+            // ======================================
+            // ARCHIVE WARNING MODAL
+            // ======================================
+
+            const archiveModal = document.getElementById("archiveModal");
+
+            archiveModal.addEventListener("show.bs.modal", function (event) {
+
+                const button = event.relatedTarget;
+
+                const classId = button.getAttribute("data-class-id");
+                const className = button.getAttribute("data-class-name");
+                const department = button.getAttribute("data-department");
+
+                document.getElementById("archiveClassId").value = classId;
+
+                document.getElementById("archiveClassName").textContent =
+                    className;
+
+                document.getElementById("archiveDepartment").value =
+                    department;
+
+            });
+
+            // ======================================
+            // MODAL TOOLTIP INITIALIZATION
+            // ======================================
+
+            archiveModal.addEventListener("shown.bs.modal", function () {
+
+                initializeTooltips(archiveModal);
+
+            });
+
+            // ======================================
+            // CLEAN UP MODAL TOOLTIPS
+            // ======================================
+
+            archiveModal.addEventListener("hidden.bs.modal", function () {
+
+                archiveModal.querySelectorAll('[data-bs-toggle="tooltip"]')
+                    .forEach(function (element) {
+
+                        const tooltip = bootstrap.Tooltip.getInstance(element);
+
+                        if (tooltip) {
+                            tooltip.dispose();
+                        }
+
+                    });
 
             });
 

@@ -3,99 +3,647 @@
 
 @{
     ViewData["Title"] = "Archived Class Sections";
+
+    var archivedClasses = Model?
+        .ToList() ?? new List<CNHSworkloadAndClassSchedulingSystem.Models.Domain.ClassSection>();
+
+    var jhsClasses = archivedClasses
+        .Where(c => c.Department.ToString() == "JHS")
+        .OrderBy(c => c.GradeLevel)
+        .ThenBy(c => c.SectionName)
+        .ToList();
+
+    var shsClasses = archivedClasses
+        .Where(c => c.Department.ToString() == "SHS")
+        .OrderBy(c => c.GradeLevel)
+        .ThenBy(c => c.SectionName)
+        .ToList();
 }
 
+<style>
+    /* JHS / SHS TABS */
+    .department-tabs {
+        display: flex;
+        align-items: stretch;
+        gap: 30px;
+        width: 100%;
+        border-bottom: 4px solid #f5b5b5;
+        margin-bottom: 0;
+    }
+
+    /* TAB BUTTON */
+    .department-tab {
+        background: transparent;
+        border: none;
+        border-bottom: 4px solid transparent;
+        padding: 10px 5px;
+        margin-bottom: -4px;
+        color: #999;
+        font-size: 18px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    /* HOVER */
+    .department-tab:hover {
+        color: #555;
+    }
+
+    /* SELECTED TAB */
+    .department-tab.active {
+        color: #000;
+        border-bottom: 4px solid #b0003a;
+    }
+
+    /* UNSELECTED TAB */
+    .department-tab:not(.active) {
+        color: #999;
+        border-bottom: 4px solid transparent;
+    }
+
+    /* FOCUS */
+    .department-tab:focus {
+        outline: none;
+        box-shadow: none;
+    }
+
+    /* TABLE WRAPPER */
+    .archived-table-wrapper {
+        border: 1px solid #dee2e6;
+        border-top: 0;
+        border-radius: 0 0 6px 6px;
+        overflow: hidden;
+    }
+
+    .archived-table-wrapper .table {
+        margin-bottom: 0;
+    }
+</style>
+
 <div class="container mt-4">
+
+    <!-- MAIN CARD -->
     <div class="card shadow-sm border-0">
-        <div class="card-header bg-secondary text-white d-flex justify-content-between align-items-center">
-            <h4 class="mb-0">
-                <i class="bi bi-archive"></i>
+
+        <!-- CARD HEADER -->
+        <div class="card-header bg-secondary text-white d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+            <h4 class="mb-0 fw-bold">
+                <i class="bi bi-archive me-2"></i>
                 Archived Class Sections
             </h4>
 
-            <a asp-action="Index" class="btn btn-light btn-sm">
+            <!-- BACK BUTTON -->
+            <a asp-controller="Class"
+               asp-action="Index"
+               class="btn btn-light btn-sm"
+               data-bs-toggle="tooltip"
+               data-bs-placement="top"
+               title="Return to active Class Management">
+
                 <i class="bi bi-arrow-left"></i>
                 Back to Class Management
+
             </a>
+
         </div>
 
+        <!-- CARD BODY -->
         <div class="card-body p-4">
 
-            <p class="text-muted">
+            <p class="text-muted mb-4">
                 These class sections are archived and are excluded
                 from active class operations.
             </p>
 
-            @if (!Model.Any())
+            <!-- EMPTY MESSAGE -->
+            @if (!archivedClasses.Any())
             {
-                <div class="alert alert-info">
+                <div class="alert alert-info mb-0">
+
+                    <i class="bi bi-info-circle-fill me-2"></i>
                     There are no archived class sections.
+
                 </div>
             }
             else
             {
-                <div class="table-responsive">
-                    <table class="table table-bordered table-hover align-middle">
-                        <thead class="table-light">
-                            <tr>
-                                <th>School Year</th>
-                                <th>Department</th>
-                                <th>Grade Level</th>
-                                <th>Section Name</th>
-                                <th>Adviser</th>
-                                <th class="text-center">Status</th>
-                                <th class="text-center">Actions</th>
-                            </tr>
-                        </thead>
+                <!-- JHS / SHS TABS -->
+                <div class="department-tabs">
 
-                        <tbody>
-                            @foreach (var item in Model)
-                            {
+                    <!-- JHS TAB -->
+                    <button class="department-tab active"
+                            id="jhsTab"
+                            type="button"
+                            data-department="JHS"
+                            data-bs-toggle="tooltip"
+                            data-bs-placement="top"
+                            title="View archived Junior High School classes">
+
+                        JHS
+
+                    </button>
+
+                    <!-- SHS TAB -->
+                    <button class="department-tab"
+                            id="shsTab"
+                            type="button"
+                            data-department="SHS"
+                            data-bs-toggle="tooltip"
+                            data-bs-placement="top"
+                            title="View archived Senior High School classes">
+
+                        SHS
+
+                    </button>
+
+                </div>
+
+                <!-- ARCHIVED CLASS TABLE -->
+                <div class="archived-table-wrapper">
+
+                    <div class="table-responsive">
+
+                        <table class="table table-bordered table-hover align-middle text-center">
+
+                            <!-- TABLE HEADER -->
+                            <thead class="table-dark">
+
                                 <tr>
-                                    <td>@item.SchoolYear?.YearLabel</td>
-                                    <td>@item.Department</td>
-                                    <td>Grade @item.GradeLevel</td>
-                                    <td>@item.SectionName</td>
+                                    <th width="60">#</th>
+                                    <th>School Year</th>
+                                    <th>Grade Level</th>
+                                    <th>Section Name</th>
+                                    <th>Adviser</th>
+                                    <th class="text-center">Status</th>
+                                    <th class="text-center" width="150">Actions</th>
+                                </tr>
 
-                                    <td>
-                                        @if (item.Adviser != null)
-                                        {
-                                            @($"{item.Adviser.FirstName} {item.Adviser.LastName}")
-                                        }
-                                        else
-                                        {
-                                            <span class="text-muted">No adviser</span>
-                                        }
-                                    </td>
+                            </thead>
 
-                                    <td class="text-center">
-                                        <span class="badge bg-secondary">
-                                            Archived
-                                        </span>
-                                    </td>
+                            <tbody id="archivedClassTableBody">
 
-                                    <td class="text-center">
-                                        <form asp-controller="Class"
-                                              asp-action="RestoreClass"
-                                              asp-route-id="@item.ClassSectionID"
-                                              method="post"
-                                              class="d-inline"
-                                              onsubmit="return confirm('Are you sure you want to restore this class section?');">
+                                <!-- JHS ARCHIVED CLASSES -->
+                                @{
+                                    int jhsCount = 1;
+                                }
 
-                                            <button type="submit" class="btn btn-success btn-sm">
+                                @foreach (var item in jhsClasses)
+                                {
+                                    <tr class="archived-class-row"
+                                        data-department="JHS">
+
+                                        <!-- NUMBER -->
+                                        <td>@jhsCount</td>
+
+                                        <!-- SCHOOL YEAR -->
+                                        <td>
+                                            @item.SchoolYear?.YearLabel
+                                        </td>
+
+                                        <!-- GRADE LEVEL -->
+                                        <td>
+                                            Grade @item.GradeLevel
+                                        </td>
+
+                                        <!-- SECTION NAME -->
+                                        <td class="fw-semibold">
+                                            @item.SectionName
+                                        </td>
+
+                                        <!-- ADVISER -->
+                                        <td>
+                                            @if (item.Adviser != null)
+                                            {
+                                                @($"{item.Adviser.FirstName} {item.Adviser.LastName}")
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">
+                                                    No adviser
+                                                </span>
+                                            }
+                                        </td>
+
+                                        <!-- STATUS -->
+                                        <td class="text-center">
+
+                                            <span class="badge bg-secondary">
+                                                <i class="bi bi-archive-fill me-1"></i>
+                                                Archived
+                                            </span>
+
+                                        </td>
+
+                                        <!-- ACTIONS -->
+                                        <td class="text-center">
+
+                                            <button type="button"
+                                                    class="btn btn-success btn-sm"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#restoreModal"
+                                                    data-class-id="@item.ClassSectionID"
+                                                    data-class-name="@item.SectionName"
+                                                    title="Restore this class section to active Class Management">
+
                                                 <i class="bi bi-arrow-counterclockwise"></i>
                                                 Restore
+
                                             </button>
 
-                                        </form>
+                                        </td>
+
+                                    </tr>
+
+                                    jhsCount++;
+                                }
+
+                                <!-- SHS ARCHIVED CLASSES -->
+                                @{
+                                    int shsCount = 1;
+                                }
+
+                                @foreach (var item in shsClasses)
+                                {
+                                    <tr class="archived-class-row"
+                                        data-department="SHS"
+                                        style="display:none;">
+
+                                        <!-- NUMBER -->
+                                        <td>@shsCount</td>
+
+                                        <!-- SCHOOL YEAR -->
+                                        <td>
+                                            @item.SchoolYear?.YearLabel
+                                        </td>
+
+                                        <!-- GRADE LEVEL -->
+                                        <td>
+                                            Grade @item.GradeLevel
+                                        </td>
+
+                                        <!-- SECTION NAME -->
+                                        <td class="fw-semibold">
+                                            @item.SectionName
+                                        </td>
+
+                                        <!-- ADVISER -->
+                                        <td>
+                                            @if (item.Adviser != null)
+                                            {
+                                                @($"{item.Adviser.FirstName} {item.Adviser.LastName}")
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">
+                                                    No adviser
+                                                </span>
+                                            }
+                                        </td>
+
+                                        <!-- STATUS -->
+                                        <td class="text-center">
+
+                                            <span class="badge bg-secondary">
+                                                <i class="bi bi-archive-fill me-1"></i>
+                                                Archived
+                                            </span>
+
+                                        </td>
+
+                                        <!-- ACTIONS -->
+                                        <td class="text-center">
+
+                                            <button type="button"
+                                                    class="btn btn-success btn-sm"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#restoreModal"
+                                                    data-class-id="@item.ClassSectionID"
+                                                    data-class-name="@item.SectionName"
+                                                    title="Restore this class section to active Class Management">
+
+                                                <i class="bi bi-arrow-counterclockwise"></i>
+                                                Restore
+
+                                            </button>
+
+                                        </td>
+
+                                    </tr>
+
+                                    shsCount++;
+                                }
+
+                                <!-- EMPTY JHS MESSAGE -->
+                                <tr id="emptyJhsRow"
+                                    style="@(jhsClasses.Any() ? "display:none;" : "")">
+
+                                    <td colspan="7" class="text-muted py-4">
+
+                                        <i class="bi bi-inbox fs-3 d-block mb-2"></i>
+
+                                        No archived JHS classes found.
+
                                     </td>
+
                                 </tr>
-                            }
-                        </tbody>
-                    </table>
+
+                                <!-- EMPTY SHS MESSAGE -->
+                                <tr id="emptyShsRow"
+                                    style="display:none;">
+
+                                    <td colspan="7" class="text-muted py-4">
+
+                                        <i class="bi bi-inbox fs-3 d-block mb-2"></i>
+
+                                        No archived SHS classes found.
+
+                                    </td>
+
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
                 </div>
             }
 
         </div>
+
     </div>
+
+    <!-- RESTORE CONFIRMATION MODAL -->
+    <div class="modal fade"
+         id="restoreModal"
+         tabindex="-1"
+         aria-labelledby="restoreModalLabel"
+         aria-hidden="true">
+
+        <div class="modal-dialog modal-dialog-centered">
+
+            <div class="modal-content border-0 shadow-lg">
+
+                <!-- MODAL HEADER -->
+                <div class="modal-header bg-success text-white">
+
+                    <h5 class="modal-title fw-bold"
+                        id="restoreModalLabel">
+
+                        <i class="bi bi-arrow-counterclockwise me-2"></i>
+                        Restore Class Section
+
+                    </h5>
+
+                    <button type="button"
+                            class="btn-close btn-close-white"
+                            data-bs-dismiss="modal"
+                            aria-label="Close"
+                            data-bs-toggle="tooltip"
+                            data-bs-placement="top"
+                            title="Close restore confirmation">
+                    </button>
+
+                </div>
+
+                <!-- MODAL BODY -->
+                <div class="modal-body text-center p-4">
+
+                    <div class="mb-3">
+
+                        <i class="bi bi-arrow-counterclockwise text-success"
+                           style="font-size: 55px;">
+                        </i>
+
+                    </div>
+
+                    <h5 class="fw-bold">
+                        Are you sure?
+                    </h5>
+
+                    <p class="text-muted mb-2">
+                        You are about to restore this archived class section:
+                    </p>
+
+                    <!-- SELECTED CLASS NAME -->
+                    <h5 class="fw-bold text-success"
+                        id="restoreClassName">
+                    </h5>
+
+                    <!-- WARNING MESSAGE -->
+                    <div class="alert alert-info text-start mt-3 mb-0">
+
+                        <i class="bi bi-info-circle-fill me-2"></i>
+
+                        This class section will be returned to active
+                        Class Management and will become available
+                        in active class operations.
+
+                    </div>
+
+                </div>
+
+                <!-- MODAL FOOTER -->
+                <div class="modal-footer justify-content-center">
+
+                    <!-- CANCEL BUTTON -->
+                    <button type="button"
+                            class="btn btn-secondary px-4"
+                            data-bs-dismiss="modal"
+                            data-bs-toggle="tooltip"
+                            data-bs-placement="top"
+                            title="Cancel restoring and keep this class archived">
+
+                        <i class="bi bi-x-circle me-1"></i>
+                        Cancel
+
+                    </button>
+
+                    <!-- CONFIRM RESTORE FORM -->
+                    <form asp-controller="Class"
+                          asp-action="RestoreClass"
+                          method="post"
+                          id="restoreForm">
+
+                        @Html.AntiForgeryToken()
+
+                        <!-- SELECTED CLASS ID -->
+                        <input type="hidden"
+                               name="id"
+                               id="restoreClassId" />
+
+                        <!-- CONFIRM RESTORE BUTTON -->
+                        <button type="submit"
+                                class="btn btn-success px-4"
+                                data-bs-toggle="tooltip"
+                                data-bs-placement="top"
+                                title="Confirm and restore this class section">
+
+                            <i class="bi bi-arrow-counterclockwise me-1"></i>
+                            Yes, Restore
+
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
 </div>
+
+@section Scripts {
+
+    <script>
+
+        document.addEventListener("DOMContentLoaded", function () {
+
+            // ======================================
+            // JHS / SHS TAB SWITCHING
+            // ======================================
+
+            const jhsTab = document.getElementById("jhsTab");
+            const shsTab = document.getElementById("shsTab");
+
+            const classRows = document.querySelectorAll(".archived-class-row");
+
+            const emptyJhsRow = document.getElementById("emptyJhsRow");
+            const emptyShsRow = document.getElementById("emptyShsRow");
+
+            function showDepartment(department) {
+
+                // Update selected tab appearance
+                jhsTab.classList.toggle("active", department === "JHS");
+                shsTab.classList.toggle("active", department === "SHS");
+
+                // Show only the selected department
+                classRows.forEach(function (row) {
+
+                    row.style.display =
+                        row.getAttribute("data-department") === department
+                            ? ""
+                            : "none";
+
+                });
+
+                // Show the appropriate empty message
+                emptyJhsRow.style.display =
+                    department === "JHS" && @jhsClasses.Count == 0
+                        ? ""
+                        : "none";
+
+                emptyShsRow.style.display =
+                    department === "SHS" && @shsClasses.Count == 0
+                        ? ""
+                        : "none";
+
+                // Save selected department
+                sessionStorage.setItem("selectedArchivedClassDepartment", department);
+
+            }
+
+            // ======================================
+            // RESTORE PREVIOUSLY SELECTED TAB
+            // ======================================
+
+            const savedDepartment =
+                sessionStorage.getItem("selectedArchivedClassDepartment");
+
+            if (savedDepartment === "SHS") {
+                showDepartment("SHS");
+            } else {
+                showDepartment("JHS");
+            }
+
+            // JHS CLICK
+            jhsTab.addEventListener("click", function () {
+                showDepartment("JHS");
+            });
+
+            // SHS CLICK
+            shsTab.addEventListener("click", function () {
+                showDepartment("SHS");
+            });
+
+            // ======================================
+            // BOOTSTRAP TOOLTIPS
+            // ======================================
+
+            function initializeTooltips(container) {
+
+                container.querySelectorAll('[data-bs-toggle="tooltip"]')
+                    .forEach(function (element) {
+
+                        bootstrap.Tooltip.getOrCreateInstance(element, {
+                            trigger: "hover",
+                            placement: element.getAttribute("data-bs-placement") || "top"
+                        });
+
+                    });
+
+            }
+
+            initializeTooltips(document);
+
+            // ======================================
+            // RESTORE CONFIRMATION MODAL
+            // ======================================
+
+            const restoreModal = document.getElementById("restoreModal");
+
+            restoreModal.addEventListener("show.bs.modal", function (event) {
+
+                const button = event.relatedTarget;
+
+                const classId = button.getAttribute("data-class-id");
+                const className = button.getAttribute("data-class-name");
+
+                // Set selected class ID
+                document.getElementById("restoreClassId").value = classId;
+
+                // Display selected class name
+                document.getElementById("restoreClassName").textContent = className;
+
+            });
+
+            // ======================================
+            // MODAL TOOLTIP INITIALIZATION
+            // ======================================
+
+            restoreModal.addEventListener("shown.bs.modal", function () {
+
+                initializeTooltips(restoreModal);
+
+            });
+
+            // ======================================
+            // CLEAN UP MODAL TOOLTIPS
+            // ======================================
+
+            restoreModal.addEventListener("hidden.bs.modal", function () {
+
+                restoreModal.querySelectorAll('[data-bs-toggle="tooltip"]')
+                    .forEach(function (element) {
+
+                        const tooltip = bootstrap.Tooltip.getInstance(element);
+
+                        if (tooltip) {
+                            tooltip.dispose();
+                        }
+
+                    });
+
+            });
+
+        });
+
+    </script>
+
+}

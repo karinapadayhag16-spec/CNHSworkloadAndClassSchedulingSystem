@@ -1,4 +1,5 @@
-﻿@model CNHSworkloadAndClassSchedulingSystem.Models.ViewModels.TimeScheduleViewModel
+﻿
+@model CNHSworkloadAndClassSchedulingSystem.Models.ViewModels.TimeScheduleViewModel
 
 @{
     ViewData["Title"] = "Add Schedule";
@@ -340,8 +341,60 @@
             ].join(", ");
 
 
-            // INITIALIZE TOOLTIPS
-            initializeTooltips();
+            // AUTOMATIC SCROLL TO ELEMENT
+            function scrollToElement(element) {
+
+                if (!element) {
+                    return;
+                }
+
+                element.scrollIntoView({
+                    behavior: "smooth",
+                    block: "center",
+                    inline: "nearest"
+                });
+
+            }
+
+
+            // INITIALIZE TOOLTIPs
+            function initializeTooltips() {
+
+                document.querySelectorAll('[data-bs-toggle="tooltip"]')
+                    .forEach(function(element) {
+
+                        if (bootstrap.Tooltip.getInstance(element)) {
+                            return;
+                        }
+
+                        const tooltip = new bootstrap.Tooltip(element, {
+                            trigger: "manual",
+                            placement: "top"
+                        });
+
+                        element.addEventListener("mouseenter", function() {
+                            tooltip.show();
+                        });
+
+                        element.addEventListener("mouseleave", function() {
+                            tooltip.hide();
+                        });
+
+                        element.addEventListener("focus", function() {
+                            tooltip.show();
+                        });
+
+                        element.addEventListener("blur", function() {
+                            tooltip.hide();
+                        });
+
+                        element.addEventListener("change", function() {
+                            tooltip.hide();
+                        });
+
+                    });
+
+            }
 
 
             // INITIALIZE TIME VALUES
@@ -375,7 +428,7 @@
 
                 setTimeout(function() {
 
-                    dropdown.focus();
+                    dropdown.focus({ preventScroll: true });
 
                     if (typeof dropdown.showPicker === "function") {
 
@@ -383,7 +436,7 @@
                             dropdown.showPicker();
                         }
                         catch (error) {
-                            dropdown.focus();
+                            dropdown.focus({ preventScroll: true });
                         }
 
                     }
@@ -401,7 +454,7 @@
                 }
 
                 setTimeout(function() {
-                    input.focus();
+                    input.focus({ preventScroll: true });
                 }, 150);
 
             }
@@ -472,7 +525,7 @@
             }
 
 
-            // MOVE TO NEXT FIELD
+            // MOVE TO NEXT FIELD WITH AUTOMATIC SCROLL
             function moveToNextField(currentElement) {
 
                 const nextElement = getNextInput(currentElement);
@@ -481,19 +534,33 @@
                     return;
                 }
 
+                // SCROLL TO NEXT FIELD
+                scrollToElement(nextElement);
+
                 // OPEN NEXT TIME DROPDOWN
                 if (nextElement.matches(timeSelectors)) {
-                    openDropdown(nextElement);
+
+                    setTimeout(function() {
+                        openDropdown(nextElement);
+                    }, 350);
+
                     return;
                 }
 
                 // FOCUS ADD PERIOD
                 if (nextElement === addRowButton) {
-                    addRowButton.focus();
+
+                    setTimeout(function() {
+                        addRowButton.focus({ preventScroll: true });
+                    }, 350);
+
                     return;
                 }
 
-                focusInput(nextElement);
+                // FOCUS NEXT INPUT
+                setTimeout(function() {
+                    nextElement.focus({ preventScroll: true });
+                }, 350);
 
             }
 
@@ -596,46 +663,6 @@
                 }
 
             });
-
-
-            // INITIALIZE BOOTSTRAP BUBBLE TOOLTIPS
-            function initializeTooltips() {
-
-                document.querySelectorAll('[data-bs-toggle="tooltip"]')
-                    .forEach(function(element) {
-
-                        if (bootstrap.Tooltip.getInstance(element)) {
-                            return;
-                        }
-
-                        const tooltip = new bootstrap.Tooltip(element, {
-                            trigger: "manual",
-                            placement: "top"
-                        });
-
-                        element.addEventListener("mouseenter", function() {
-                            tooltip.show();
-                        });
-
-                        element.addEventListener("mouseleave", function() {
-                            tooltip.hide();
-                        });
-
-                        element.addEventListener("focus", function() {
-                            tooltip.show();
-                        });
-
-                        element.addEventListener("blur", function() {
-                            tooltip.hide();
-                        });
-
-                        element.addEventListener("change", function() {
-                            tooltip.hide();
-                        });
-
-                    });
-
-            }
 
 
             // RENUMBER PERIODS
@@ -756,208 +783,6 @@
             }
 
 
-            // ADD NEW PERIOD
-            addRowButton.addEventListener("click", function(event) {
-
-                event.preventDefault();
-
-                bootstrap.Tooltip.getInstance(this)?.hide();
-
-                const rows =
-                    scheduleRows.querySelectorAll(".schedule-row");
-
-                const lastRow = rows[rows.length - 1];
-
-                const index = rows.length;
-
-                const lastEnd = getMinutes(
-                    lastRow.querySelector(".end-hour").value,
-                    lastRow.querySelector(".end-minute").value,
-                    lastRow.querySelector(".end-period").value
-                );
-
-                // NEXT PERIOD STARTS AT PREVIOUS END TIME
-                const nextStart = lastEnd;
-
-                // DEFAULT END TIME IS ONE HOUR LATER
-                const nextEnd = lastEnd + 60;
-
-                const newRow = document.createElement("div");
-
-                newRow.className =
-                    "schedule-row border rounded p-3 mb-3";
-
-                newRow.dataset.index = index;
-
-                newRow.innerHTML = `
-
-                            <input type="hidden"
-                                   name="TimePeriods[${index}].PeriodNumber"
-                                   class="period-number"
-                                   value="${index + 1}" />
-
-                            <input type="hidden"
-                                   name="TimePeriods[${index}].StartTime"
-                                   class="start-time-value" />
-
-                            <input type="hidden"
-                                   name="TimePeriods[${index}].EndTime"
-                                   class="end-time-value" />
-
-                            <div class="row align-items-end">
-
-                                <div class="col-md-1 text-center">
-                                    <label class="form-label d-block">
-                                        Period
-                                    </label>
-
-                                    <span class="fw-bold fs-5 period-label">
-                                        ${index + 1}
-                                    </span>
-                                </div>
-
-                                <div class="col-md-5">
-                                    <label class="form-label fw-semibold">
-                                        Start Time
-                                    </label>
-
-                                    <div class="d-flex gap-2">
-
-                                        <select class="form-select start-hour"
-                                                data-bs-toggle="tooltip"
-                                                data-bs-placement="top"
-                                                title="Select the starting hour.">
-
-                                            ${generateHours()}
-
-                                        </select>
-
-                                        <select class="form-select start-minute"
-                                                data-bs-toggle="tooltip"
-                                                data-bs-placement="top"
-                                                title="Select the starting minute.">
-
-                                            ${generateMinutes()}
-
-                                        </select>
-
-                                        <select class="form-select start-period"
-                                                data-bs-toggle="tooltip"
-                                                data-bs-placement="top"
-                                                title="Select AM or PM.">
-
-                                            <option>AM</option>
-                                            <option>PM</option>
-
-                                        </select>
-
-                                    </div>
-                                </div>
-
-                                <div class="col-md-6">
-                                    <label class="form-label fw-semibold">
-                                        End Time
-                                    </label>
-
-                                    <div class="d-flex gap-2 align-items-center">
-
-                                        <select class="form-select end-hour"
-                                                data-bs-toggle="tooltip"
-                                                data-bs-placement="top"
-                                                title="Select the ending hour.">
-
-                                            ${generateHours()}
-
-                                        </select>
-
-                                        <select class="form-select end-minute"
-                                                data-bs-toggle="tooltip"
-                                                data-bs-placement="top"
-                                                title="Select the ending minute.">
-
-                                            ${generateMinutes()}
-
-                                        </select>
-
-                                        <select class="form-select end-period"
-                                                data-bs-toggle="tooltip"
-                                                data-bs-placement="top"
-                                                title="Select AM or PM.">
-
-                                            <option>AM</option>
-                                            <option>PM</option>
-
-                                        </select>
-
-                                        <button type="button"
-                                                class="btn btn-danger btn-sm remove-row flex-shrink-0"
-                                                data-bs-toggle="tooltip"
-                                                data-bs-placement="top"
-                                                title="Remove this period">
-
-                                            <i class="bi bi-x-lg"></i>
-
-                                        </button>
-
-                                    </div>
-                                </div>
-
-                            </div>
-
-                            <div class="mt-3">
-                                <div class="form-check">
-
-                                    <input type="checkbox"
-                                           name="TimePeriods[${index}].IsBreak"
-                                           value="true"
-                                           class="form-check-input is-break" />
-
-                                    <input type="hidden"
-                                           name="TimePeriods[${index}].IsBreak"
-                                           value="false" />
-
-                                    <label class="form-check-label fw-semibold">
-                                        Break Period (e.g. Recess or Lunch)
-                                    </label>
-
-                                </div>
-                            </div>
-
-                        `;
-
-                scheduleRows.appendChild(newRow);
-
-
-                // AUTOMATICALLY SET START AND END TIMES
-                const startSelectors = {
-                    hour: newRow.querySelector(".start-hour"),
-                    minute: newRow.querySelector(".start-minute"),
-                    period: newRow.querySelector(".start-period")
-                };
-
-                const endSelectors = {
-                    hour: newRow.querySelector(".end-hour"),
-                    minute: newRow.querySelector(".end-minute"),
-                    period: newRow.querySelector(".end-period")
-                };
-
-                setTime(startSelectors, nextStart);
-
-                setTime(endSelectors, nextEnd);
-
-                updateRowTimes(newRow);
-
-                renumberRows();
-
-                initializeTooltips();
-
-
-                // KEEP ADD PERIOD FOCUSED AFTER CREATING A NEW PERIOD
-                addRowButton.focus();
-
-            });
-
-
             // GENERATE HOURS
             function generateHours() {
 
@@ -994,6 +819,216 @@
                 return html;
 
             }
+
+
+            // ADD NEW PERIOD
+            addRowButton.addEventListener("click", function(event) {
+
+                event.preventDefault();
+
+                bootstrap.Tooltip.getInstance(this)?.hide();
+
+                const rows =
+                    scheduleRows.querySelectorAll(".schedule-row");
+
+                const lastRow = rows[rows.length - 1];
+
+                const index = rows.length;
+
+                const lastEnd = getMinutes(
+                    lastRow.querySelector(".end-hour").value,
+                    lastRow.querySelector(".end-minute").value,
+                    lastRow.querySelector(".end-period").value
+                );
+
+                // NEXT PERIOD STARTS AT PREVIOUS END TIME
+                const nextStart = lastEnd;
+
+                // DEFAULT END TIME IS ONE HOUR LATER
+                const nextEnd = lastEnd + 60;
+
+                const newRow = document.createElement("div");
+
+                newRow.className =
+                    "schedule-row border rounded p-3 mb-3";
+
+                newRow.dataset.index = index;
+
+                newRow.innerHTML = `
+
+                    <input type="hidden"
+                           name="TimePeriods[${index}].PeriodNumber"
+                           class="period-number"
+                           value="${index + 1}" />
+
+                    <input type="hidden"
+                           name="TimePeriods[${index}].StartTime"
+                           class="start-time-value" />
+
+                    <input type="hidden"
+                           name="TimePeriods[${index}].EndTime"
+                           class="end-time-value" />
+
+                    <div class="row align-items-end">
+
+                        <div class="col-md-1 text-center">
+                            <label class="form-label d-block">
+                                Period
+                            </label>
+
+                            <span class="fw-bold fs-5 period-label">
+                                ${index + 1}
+                            </span>
+                        </div>
+
+                        <div class="col-md-5">
+                            <label class="form-label fw-semibold">
+                                Start Time
+                            </label>
+
+                            <div class="d-flex gap-2">
+
+                                <select class="form-select start-hour"
+                                        data-bs-toggle="tooltip"
+                                        data-bs-placement="top"
+                                        title="Select the starting hour.">
+
+                                    ${generateHours()}
+
+                                </select>
+
+                                <select class="form-select start-minute"
+                                        data-bs-toggle="tooltip"
+                                        data-bs-placement="top"
+                                        title="Select the starting minute.">
+
+                                    ${generateMinutes()}
+
+                                </select>
+
+                                <select class="form-select start-period"
+                                        data-bs-toggle="tooltip"
+                                        data-bs-placement="top"
+                                        title="Select AM or PM.">
+
+                                    <option>AM</option>
+                                    <option>PM</option>
+
+                                </select>
+
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">
+                                End Time
+                            </label>
+
+                            <div class="d-flex gap-2 align-items-center">
+
+                                <select class="form-select end-hour"
+                                        data-bs-toggle="tooltip"
+                                        data-bs-placement="top"
+                                        title="Select the ending hour.">
+
+                                    ${generateHours()}
+
+                                </select>
+
+                                <select class="form-select end-minute"
+                                        data-bs-toggle="tooltip"
+                                        data-bs-placement="top"
+                                        title="Select the ending minute.">
+
+                                    ${generateMinutes()}
+
+                                </select>
+
+                                <select class="form-select end-period"
+                                        data-bs-toggle="tooltip"
+                                        data-bs-placement="top"
+                                        title="Select AM or PM.">
+
+                                    <option>AM</option>
+                                    <option>PM</option>
+
+                                </select>
+
+                                <button type="button"
+                                        class="btn btn-danger btn-sm remove-row flex-shrink-0"
+                                        data-bs-toggle="tooltip"
+                                        data-bs-placement="top"
+                                        title="Remove this period">
+
+                                    <i class="bi bi-x-lg"></i>
+
+                                </button>
+
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="mt-3">
+                        <div class="form-check">
+
+                            <input type="checkbox"
+                                   name="TimePeriods[${index}].IsBreak"
+                                   value="true"
+                                   class="form-check-input is-break" />
+
+                            <input type="hidden"
+                                   name="TimePeriods[${index}].IsBreak"
+                                   value="false" />
+
+                            <label class="form-check-label fw-semibold">
+                                Break Period (e.g. Recess or Lunch)
+                            </label>
+
+                        </div>
+                    </div>
+
+                `;
+
+                scheduleRows.appendChild(newRow);
+
+                // AUTOMATICALLY SET START AND END TIMES
+                const startSelectors = {
+                    hour: newRow.querySelector(".start-hour"),
+                    minute: newRow.querySelector(".start-minute"),
+                    period: newRow.querySelector(".start-period")
+                };
+
+                const endSelectors = {
+                    hour: newRow.querySelector(".end-hour"),
+                    minute: newRow.querySelector(".end-minute"),
+                    period: newRow.querySelector(".end-period")
+                };
+
+                setTime(startSelectors, nextStart);
+
+                setTime(endSelectors, nextEnd);
+
+                updateRowTimes(newRow);
+
+                renumberRows();
+
+                initializeTooltips();
+
+                // SCROLL BACK TO ADD PERIOD
+                scrollToElement(addRowButton);
+
+                setTimeout(function() {
+                    addRowButton.focus({ preventScroll: true });
+                }, 350);
+
+            });
+
+
+            // INITIALIZE TOOLTIPS
+            initializeTooltips();
+
+            // DO NOT AUTOMATICALLY FOCUS OR SELECT SCHEDULE NAME.
 
         });
     </script>

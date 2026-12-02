@@ -1,4 +1,5 @@
-﻿@model IEnumerable<CNHSworkloadAndClassSchedulingSystem.Models.Domain.TimeSchedule>
+﻿
+@model IEnumerable<CNHSworkloadAndClassSchedulingSystem.Models.Domain.TimeSchedule>
 
 @{
     ViewData["Title"] = "Time Schedules";
@@ -202,7 +203,6 @@
                                             data-bs-target="#deleteScheduleModal"
                                             data-schedule-id="@schedule.TimeScheduleId"
                                             data-schedule-name="@schedule.ScheduleName"
-                                            data-bs-placement="top"
                                             title="Delete Schedule">
 
                                         <i class="bi bi-trash"></i>
@@ -240,99 +240,114 @@
 
     </div>
 
-</div>
 
+    <!-- ====================================== -->
+    <!-- DELETE SCHEDULE WARNING MODAL -->
+    <!-- ====================================== -->
 
-<!-- DELETE SCHEDULE WARNING MODAL -->
-<div class="modal fade"
-     id="deleteScheduleModal"
-     tabindex="-1"
-     aria-labelledby="deleteScheduleModalLabel"
-     aria-hidden="true">
+    <div class="modal fade"
+         id="deleteScheduleModal"
+         tabindex="-1"
+         aria-labelledby="deleteScheduleModalLabel"
+         aria-hidden="true">
 
-    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-dialog modal-dialog-centered">
 
-        <div class="modal-content border-danger">
+            <div class="modal-content border-0 shadow-lg">
 
-            <!-- MODAL HEADER -->
-            <div class="modal-header bg-danger text-white">
+                <!-- MODAL HEADER -->
+                <div class="modal-header bg-danger text-white">
 
-                <h5 class="modal-title"
-                    id="deleteScheduleModalLabel">
+                    <h5 class="modal-title fw-bold"
+                        id="deleteScheduleModalLabel">
 
-                    <i class="bi bi-exclamation-triangle-fill"></i>
-                    Warning
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                        Delete Time Schedule
 
-                </h5>
+                    </h5>
 
-                <button type="button"
-                        class="btn-close btn-close-white"
-                        data-bs-dismiss="modal">
-                </button>
-
-            </div>
-
-
-            <!-- MODAL BODY -->
-            <div class="modal-body">
-
-                <div class="alert alert-danger mb-0">
-
-                    <h6 class="fw-bold">
-                        Are you sure?
-                    </h6>
-
-                    <p class="mb-2">
-                        You are about to delete the following Time Schedule:
-                    </p>
-
-                    <p class="fw-bold mb-2"
-                       id="deleteScheduleName">
-                    </p>
-
-                    <p class="mb-0">
-                        This action will permanently delete this time
-                        schedule and cannot be undone.
-                    </p>
+                    <button type="button"
+                            class="btn-close btn-close-white"
+                            data-bs-dismiss="modal"
+                            aria-label="Close">
+                    </button>
 
                 </div>
 
-            </div>
+
+                <!-- MODAL BODY -->
+                <div class="modal-body text-center p-4">
+
+                    <div class="mb-3">
+
+                        <i class="bi bi-trash3-fill text-danger"
+                           style="font-size: 55px;">
+                        </i>
+
+                    </div>
+
+                    <h5 class="fw-bold">
+                        Are you sure?
+                    </h5>
+
+                    <p class="text-muted mb-2">
+                        You are about to delete this time schedule:
+                    </p>
+
+                    <h5 class="fw-bold text-danger"
+                        id="deleteScheduleName">
+                    </h5>
+
+                    <div class="alert alert-warning text-start mt-3 mb-0">
+
+                        <i class="bi bi-info-circle-fill me-2"></i>
+
+                        This action will permanently delete this time
+                        schedule and its associated periods. This action
+                        cannot be undone.
+
+                    </div>
+
+                </div>
 
 
-            <!-- MODAL FOOTER -->
-            <div class="modal-footer">
+                <!-- MODAL FOOTER -->
+                <div class="modal-footer justify-content-center">
 
-                <button type="button"
-                        class="btn btn-secondary"
-                        data-bs-dismiss="modal">
+                    <!-- CANCEL BUTTON -->
+                    <button type="button"
+                            class="btn btn-secondary px-4"
+                            data-bs-dismiss="modal">
 
-                    Cancel
-
-                </button>
-
-                <form asp-controller="TimeSched"
-                      asp-action="DeleteSchedule"
-                      method="post">
-
-                    @Html.AntiForgeryToken()
-
-                    <input type="hidden"
-                           name="id"
-                           id="deleteScheduleId" />
-
-                    <button type="submit"
-                            class="btn btn-danger btn-sm"
-                            data-bs-toggle="tooltip"
-                            data-bs-placement="top"
-                            title="Delete this time schedule">
-
-                        <i class="bi bi-trash"></i>
-                        Delete
+                        <i class="bi bi-x-circle me-1"></i>
+                        Cancel
 
                     </button>
 
-                </form>
+
+                    <!-- CONFIRM DELETE FORM -->
+                    <form asp-controller="TimeSched"
+                          asp-action="DeleteSchedule"
+                          method="post"
+                          id="deleteScheduleForm">
+
+                        @Html.AntiForgeryToken()
+
+                        <input type="hidden"
+                               name="id"
+                               id="deleteScheduleId" />
+
+                        <button type="submit"
+                                class="btn btn-danger px-4">
+
+                            <i class="bi bi-trash me-1"></i>
+                            Yes, Delete
+
+                        </button>
+
+                    </form>
+
+                </div>
 
             </div>
 
@@ -372,13 +387,13 @@
 
         document.addEventListener("DOMContentLoaded", function() {
 
-            // ENABLE BOOTSTRAP TOOLTIPS
-            // Includes buttons with both Modal and Tooltip functionality
+            // ======================================
+            // INITIALIZE BOOTSTRAP TOOLTIPS
+            // ======================================
+
             var tooltipTriggerList =
                 [].slice.call(
-                    document.querySelectorAll(
-                        '[data-bs-toggle="tooltip"], [data-bs-toggle="modal"][title]'
-                    )
+                    document.querySelectorAll('[data-bs-toggle="tooltip"]')
                 );
 
             tooltipTriggerList.forEach(function(tooltipTriggerEl) {
@@ -388,7 +403,10 @@
             });
 
 
+            // ======================================
             // DELETE SCHEDULE WARNING MODAL
+            // ======================================
+
             const deleteModal =
                 document.getElementById("deleteScheduleModal");
 
@@ -404,9 +422,13 @@
                 const scheduleName =
                     button.getAttribute("data-schedule-name");
 
+
+                // SET SELECTED SCHEDULE ID
                 document.getElementById("deleteScheduleId").value =
                     scheduleId;
 
+
+                // DISPLAY SELECTED SCHEDULE NAME
                 document.getElementById("deleteScheduleName").textContent =
                     scheduleName;
 

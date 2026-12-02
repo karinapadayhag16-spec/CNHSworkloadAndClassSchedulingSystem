@@ -1,5 +1,4 @@
-﻿
-@model CNHSworkloadAndClassSchedulingSystem.Models.ViewModels.TimeScheduleViewModel
+﻿@model CNHSworkloadAndClassSchedulingSystem.Models.ViewModels.TimeScheduleViewModel
 
 @{
     ViewData["Title"] = "Create New Schedule Version";
@@ -20,18 +19,18 @@
 
                 <div class="card-body p-4">
 
-                    <form id="scheduleVersionForm"
-                          asp-controller="TimeSched"
+                    <form asp-controller="TimeSched"
                           asp-action="EditSchedule"
                           asp-route-id="@scheduleId"
-                          method="post">
+                          method="post"
+                          id="scheduleVersionForm">
 
                         @Html.AntiForgeryToken()
 
                         <div asp-validation-summary="ModelOnly"
                              class="text-danger mb-3"></div>
 
-                        <!-- Schedule Name -->
+                        <!-- SCHEDULE NAME -->
                         <div class="mb-4">
                             <label asp-for="ScheduleName"
                                    class="form-label fw-bold">
@@ -39,14 +38,20 @@
                             </label>
 
                             <input asp-for="ScheduleName"
+                                   id="ScheduleName"
                                    class="form-control"
-                                   style="max-width:500px;" readonly/>
+                                   style="max-width:500px;"
+                                   readonly
+                                   tabindex="0"
+                                   data-bs-toggle="tooltip"
+                                   data-bs-placement="top"
+                                   title="This is the existing schedule name. Press Enter to continue to Description." />
 
                             <span asp-validation-for="ScheduleName"
                                   class="text-danger"></span>
                         </div>
 
-                        <!-- Description -->
+                        <!-- DESCRIPTION -->
                         <div class="mb-4">
                             <label asp-for="Description"
                                    class="form-label fw-bold">
@@ -54,15 +59,21 @@
                             </label>
 
                             <textarea asp-for="Description"
+                                      id="Description"
                                       class="form-control"
                                       style="max-width:500px;"
-                                      rows="2" readonly></textarea>
+                                      rows="2"
+                                      readonly
+                                      tabindex="0"
+                                      data-bs-toggle="tooltip"
+                                      data-bs-placement="top"
+                                      title="This is the existing schedule description. Press Enter to continue to Reason for Changes."></textarea>
 
                             <span asp-validation-for="Description"
                                   class="text-danger"></span>
                         </div>
 
-                        <!-- Reason for Changes -->
+                        <!-- REASON FOR CHANGES -->
                         <div class="mb-4">
                             <label asp-for="ChangeReason"
                                    class="form-label fw-bold">
@@ -70,10 +81,14 @@
                             </label>
 
                             <textarea asp-for="ChangeReason"
+                                      id="ChangeReason"
                                       class="form-control"
                                       style="max-width:500px;"
                                       rows="2"
-                                      placeholder="Explain why this schedule is being updated"></textarea>
+                                      placeholder="Explain why this schedule is being updated"
+                                      data-bs-toggle="tooltip"
+                                      data-bs-placement="top"
+                                      title="Explain why you are creating a new schedule version. Press Enter to continue to Start Hour."></textarea>
 
                             <span asp-validation-for="ChangeReason"
                                   class="text-danger"></span>
@@ -110,7 +125,8 @@
                                     endHour12 = 12;
                                 }
 
-                                <div class="schedule-row border rounded p-3 mb-3">
+                                <div class="schedule-row border rounded p-3 mb-3"
+                                     data-index="@i">
 
                                     <input type="hidden"
                                            name="TimePeriods[@i].PeriodNumber"
@@ -129,6 +145,7 @@
 
                                     <div class="row align-items-end">
 
+                                        <!-- PERIOD NUMBER -->
                                         <div class="col-md-1 text-center">
                                             <label class="form-label d-block">
                                                 Period
@@ -139,7 +156,7 @@
                                             </span>
                                         </div>
 
-                                        <!-- Start Time -->
+                                        <!-- START TIME -->
                                         <div class="col-md-5">
                                             <label class="form-label fw-semibold">
                                                 Start Time
@@ -147,7 +164,11 @@
 
                                             <div class="d-flex gap-2">
 
-                                                <select class="form-select start-hour">
+                                                <select class="form-select start-hour"
+                                                        data-bs-toggle="tooltip"
+                                                        data-bs-placement="top"
+                                                        title="Select the starting hour. Selecting an hour automatically moves to Start Minute.">
+
                                                     @for (int h = 1; h <= 12; h++)
                                                     {
                                                         if (h == startHour12)
@@ -163,9 +184,14 @@
                                                             </option>
                                                         }
                                                     }
+
                                                 </select>
 
-                                                <select class="form-select start-minute">
+                                                <select class="form-select start-minute"
+                                                        data-bs-toggle="tooltip"
+                                                        data-bs-placement="top"
+                                                        title="Select the starting minute. Selecting a minute automatically moves to Start AM/PM.">
+
                                                     @for (int m = 0; m < 60; m += 5)
                                                     {
                                                         if (m == startMinute)
@@ -181,9 +207,14 @@
                                                             </option>
                                                         }
                                                     }
+
                                                 </select>
 
-                                                <select class="form-select start-period">
+                                                <select class="form-select start-period"
+                                                        data-bs-toggle="tooltip"
+                                                        data-bs-placement="top"
+                                                        title="Select AM or PM. Selecting it automatically moves to End Hour.">
+
                                                     @if (startHour24 < 12)
                                                     {
                                                         <option selected>AM</option>
@@ -194,20 +225,25 @@
                                                         <option>AM</option>
                                                         <option selected>PM</option>
                                                     }
+
                                                 </select>
 
                                             </div>
                                         </div>
 
-                                        <!-- End Time -->
-                                        <div class="col-md-5">
+                                        <!-- END TIME -->
+                                        <div class="col-md-6">
                                             <label class="form-label fw-semibold">
                                                 End Time
                                             </label>
 
-                                            <div class="d-flex gap-2">
+                                            <div class="d-flex gap-2 align-items-center">
 
-                                                <select class="form-select end-hour">
+                                                <select class="form-select end-hour"
+                                                        data-bs-toggle="tooltip"
+                                                        data-bs-placement="top"
+                                                        title="Select the ending hour. Selecting an hour automatically moves to End Minute.">
+
                                                     @for (int h = 1; h <= 12; h++)
                                                     {
                                                         if (h == endHour12)
@@ -223,9 +259,14 @@
                                                             </option>
                                                         }
                                                     }
+
                                                 </select>
 
-                                                <select class="form-select end-minute">
+                                                <select class="form-select end-minute"
+                                                        data-bs-toggle="tooltip"
+                                                        data-bs-placement="top"
+                                                        title="Select the ending minute. Selecting a minute automatically moves to End AM/PM.">
+
                                                     @for (int m = 0; m < 60; m += 5)
                                                     {
                                                         if (m == endMinute)
@@ -241,9 +282,14 @@
                                                             </option>
                                                         }
                                                     }
+
                                                 </select>
 
-                                                <select class="form-select end-period">
+                                                <select class="form-select end-period"
+                                                        data-bs-toggle="tooltip"
+                                                        data-bs-placement="top"
+                                                        title="Select AM or PM. Selecting it moves to the next period or Add Period.">
+
                                                     @if (endHour24 < 12)
                                                     {
                                                         <option selected>AM</option>
@@ -254,14 +300,26 @@
                                                         <option>AM</option>
                                                         <option selected>PM</option>
                                                     }
+
                                                 </select>
+
+                                                <!-- REMOVE BUTTON -->
+                                                <button type="button"
+                                                        class="btn btn-danger btn-sm remove-row flex-shrink-0"
+                                                        data-bs-toggle="tooltip"
+                                                        data-bs-placement="top"
+                                                        title="Remove this period.">
+
+                                                    <i class="bi bi-x-lg"></i>
+
+                                                </button>
 
                                             </div>
                                         </div>
 
                                     </div>
 
-                                    <!-- Break Period -->
+                                    <!-- BREAK CHECKBOX -->
                                     <div class="mt-3">
                                         <div class="form-check">
 
@@ -269,7 +327,10 @@
                                                    name="TimePeriods[@i].IsBreak"
                                                    value="true"
                                                    class="form-check-input is-break"
-                                                   checked="@period.IsBreak" />
+                                                   checked="@period.IsBreak"
+                                                   data-bs-toggle="tooltip"
+                                                   data-bs-placement="top"
+                                                   title="Check this if the period is a break, such as recess or lunch." />
 
                                             <input type="hidden"
                                                    name="TimePeriods[@i].IsBreak"
@@ -290,26 +351,34 @@
                         <span asp-validation-for="TimePeriods"
                               class="text-danger"></span>
 
-                        <!-- Add Period -->
+                        <!-- ADD PERIOD -->
                         <div class="text-end mb-3">
+
                             <button type="button"
                                     id="addRow"
-                                    class="btn btn-primary">
+                                    class="btn btn-primary"
+                                    data-bs-toggle="tooltip"
+                                    data-bs-placement="top"
+                                    title="Click to add another schedule period. Pressing Enter while focused here will not add a period.">
 
                                 <i class="bi bi-plus-circle"></i>
                                 Add Period
+
                             </button>
+
                         </div>
 
                         <hr />
 
-                        <!-- Buttons -->   
-                        <! --               -->
+                        <!-- BUTTONS -->
                         <div class="text-end">
 
                             <button type="button"
                                     id="createVersionBtn"
-                                    class="btn btn-success">
+                                    class="btn btn-success"
+                                    data-bs-toggle="tooltip"
+                                    data-bs-placement="top"
+                                    title="Review the warning before creating a new schedule version.">
 
                                 <i class="bi bi-save"></i>
                                 Create New Version
@@ -318,10 +387,15 @@
 
                             <a asp-controller="TimeSched"
                                asp-action="Index"
-                               class="btn btn-secondary">
+                               id="cancelBtn"
+                               class="btn btn-secondary"
+                               data-bs-toggle="tooltip"
+                               data-bs-placement="top"
+                               title="Cancel and return to Time Schedules.">
 
                                 <i class="bi bi-arrow-left-circle"></i>
                                 Cancel
+
                             </a>
 
                         </div>
@@ -333,7 +407,8 @@
         </div>
     </div>
 </div>
-<!-- Create New Version Warning Modal -->
+
+<!-- CREATE NEW VERSION WARNING MODAL -->
 <div class="modal fade"
      id="createVersionModal"
      tabindex="-1"
@@ -356,7 +431,8 @@
 
                 <button type="button"
                         class="btn-close"
-                        data-bs-dismiss="modal">
+                        data-bs-dismiss="modal"
+                        aria-label="Close">
                 </button>
 
             </div>
@@ -370,7 +446,6 @@
                     </h6>
 
                     <ul class="mb-0">
-
                         <li>
                             A new schedule version will be created.
                         </li>
@@ -384,7 +459,6 @@
                             Previous school year assignments will remain
                             unchanged.
                         </li>
-
                     </ul>
 
                 </div>
@@ -417,146 +491,499 @@
     </div>
 
 </div>
+
 @section Scripts {
 
     <partial name="_ValidationScriptsPartial" />
 
     <script>
 
-        document.addEventListener("DOMContentLoaded", function () {
+        document.addEventListener("DOMContentLoaded", function() {
 
+            const scheduleForm =
+                document.getElementById("scheduleVersionForm");
+
+            const descriptionInput =
+                document.getElementById("Description");
+
+            const changeReasonInput =
+                document.getElementById("ChangeReason");
+
+            const scheduleRows =
+                document.getElementById("scheduleRows");
+
+            const addRowButton =
+                document.getElementById("addRow");
+
+            const createVersionButton =
+                document.getElementById("createVersionBtn");
+
+            const cancelButton =
+                document.getElementById("cancelBtn");
+
+            const createVersionModal =
+                new bootstrap.Modal(
+                    document.getElementById("createVersionModal")
+                );
+
+            let navigationActive = true;
+
+            const timeSelectors = [
+                ".start-hour",
+                ".start-minute",
+                ".start-period",
+                ".end-hour",
+                ".end-minute",
+                ".end-period"
+            ].join(", ");
+
+
+            // INITIALIZE TOOLTIPS
+            function initializeTooltips() {
+
+                document.querySelectorAll('[data-bs-toggle="tooltip"]')
+                    .forEach(function(element) {
+
+                        if (bootstrap.Tooltip.getInstance(element)) {
+                            return;
+                        }
+
+                        new bootstrap.Tooltip(element, {
+                            trigger: "hover focus",
+                            placement: "top"
+                        });
+
+                    });
+
+            }
+
+            initializeTooltips();
+
+
+            // SCROLL TO AND FOCUS AN ELEMENT
+            function focusAndScroll(element, openDropdown = false) {
+
+                if (!element || !navigationActive) {
+                    return;
+                }
+
+                element.scrollIntoView({
+                    behavior: "smooth",
+                    block: "center",
+                    inline: "nearest"
+                });
+
+                setTimeout(function() {
+
+                    if (!navigationActive) {
+                        return;
+                    }
+
+                    element.focus({ preventScroll: true });
+
+                    if (
+                        openDropdown &&
+                        typeof element.showPicker === "function"
+                    ) {
+
+                        try {
+                            element.showPicker();
+                        }
+                        catch (error) {
+                            // Browser may not allow opening the picker.
+                        }
+
+                    }
+
+                }, 350);
+
+            }
+
+
+            // CONVERT TIME TO 24-HOUR FORMAT
+            function convertTo24Hour(hour, minute, period) {
+
+                let h = parseInt(hour);
+
+                if (period === "AM" && h === 12) {
+                    h = 0;
+                }
+                else if (period === "PM" && h !== 12) {
+                    h += 12;
+                }
+
+                return String(h).padStart(2, "0") + ":" +
+                    String(minute).padStart(2, "0") + ":00";
+
+            }
+
+
+            // UPDATE HIDDEN TIME VALUES
+            function updateRowTimes(row) {
+
+                if (!row) {
+                    return;
+                }
+
+                const startTime = convertTo24Hour(
+                    row.querySelector(".start-hour").value,
+                    row.querySelector(".start-minute").value,
+                    row.querySelector(".start-period").value
+                );
+
+                const endTime = convertTo24Hour(
+                    row.querySelector(".end-hour").value,
+                    row.querySelector(".end-minute").value,
+                    row.querySelector(".end-period").value
+                );
+
+                row.querySelector(".start-time-value").value =
+                    startTime;
+
+                row.querySelector(".end-time-value").value =
+                    endTime;
+
+            }
+
+
+            // UPDATE INITIAL TIME VALUES
             document.querySelectorAll(".schedule-row")
                 .forEach(updateRowTimes);
 
-        });
 
-        function convertTo24Hour(hour, minute, period) {
+            // GET NEXT FIELD
+            function getNextInput(currentElement) {
 
-            let h = parseInt(hour);
+                if (currentElement.id === "ScheduleName") {
+                    return descriptionInput;
+                }
 
-            if (period === "AM" && h === 12) {
-                h = 0;
+                if (currentElement.id === "Description") {
+                    return changeReasonInput;
+                }
+
+                if (currentElement.id === "ChangeReason") {
+                    return scheduleRows.querySelector(".start-hour");
+                }
+
+                const row =
+                    currentElement.closest(".schedule-row");
+
+                if (!row) {
+                    return null;
+                }
+
+                const sequence = [
+                    ".start-hour",
+                    ".start-minute",
+                    ".start-period",
+                    ".end-hour",
+                    ".end-minute",
+                    ".end-period"
+                ];
+
+                const currentSelector = sequence.find(function(selector) {
+                    return currentElement.matches(selector);
+                });
+
+                if (!currentSelector) {
+                    return null;
+                }
+
+                const currentIndex =
+                    sequence.indexOf(currentSelector);
+
+                if (currentIndex < sequence.length - 1) {
+
+                    return row.querySelector(
+                        sequence[currentIndex + 1]
+                    );
+
+                }
+
+                const nextRow = row.nextElementSibling;
+
+                if (
+                    nextRow &&
+                    nextRow.classList.contains("schedule-row")
+                ) {
+
+                    return nextRow.querySelector(".start-hour");
+
+                }
+
+                return addRowButton;
+
             }
-            else if (period === "PM" && h !== 12) {
-                h += 12;
-            }
 
-            return String(h).padStart(2, "0") + ":" +
-                   String(minute).padStart(2, "0") + ":00";
-        }
 
-        function updateRowTimes(row) {
+            // MOVE TO NEXT FIELD
+            function moveToNextField(currentElement) {
 
-            const startTime = convertTo24Hour(
-                row.querySelector(".start-hour").value,
-                row.querySelector(".start-minute").value,
-                row.querySelector(".start-period").value
-            );
+                const nextElement = getNextInput(currentElement);
 
-            const endTime = convertTo24Hour(
-                row.querySelector(".end-hour").value,
-                row.querySelector(".end-minute").value,
-                row.querySelector(".end-period").value
-            );
+                if (!nextElement) {
+                    return;
+                }
 
-            row.querySelector(".start-time-value").value = startTime;
-            row.querySelector(".end-time-value").value = endTime;
-
-        }
-
-        document.addEventListener("change", function (event) {
-
-            if (event.target.closest(".schedule-row")) {
-
-                updateRowTimes(
-                    event.target.closest(".schedule-row")
+                focusAndScroll(
+                    nextElement,
+                    nextElement.matches(timeSelectors)
                 );
 
             }
 
-        });
 
-        function setTime(selectors, totalMinutes) {
+            // ENTER KEY HANDLER
+            scheduleForm.addEventListener("keydown", function(event) {
 
-            totalMinutes = totalMinutes % 1440;
+                if (event.key !== "Enter" || !navigationActive) {
+                    return;
+                }
 
-            const hour24 = Math.floor(totalMinutes / 60);
-            const minute = totalMinutes % 60;
+                const target = event.target;
 
-            let period = hour24 >= 12 ? "PM" : "AM";
+                // ENTER ON ADD PERIOD DOES NOTHING
+                if (target === addRowButton) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    return;
+                }
 
-            let hour12 = hour24 % 12;
+                // ENTER ON CREATE BUTTON IS HANDLED BY ITS CLICK EVENT
+                if (target === createVersionButton) {
+                    event.preventDefault();
+                    return;
+                }
 
-            if (hour12 === 0) {
-                hour12 = 12;
+                // ENTER ON TEXT FIELDS
+                if (
+                    target.id === "ScheduleName" ||
+                    target.id === "Description" ||
+                    target.id === "ChangeReason"
+                ) {
+
+                    event.preventDefault();
+                    event.stopPropagation();
+
+                    moveToNextField(target);
+                    return;
+
+                }
+
+                // ENTER ON TIME DROPDOWNS
+                if (target.matches(timeSelectors)) {
+
+                    event.preventDefault();
+                    event.stopPropagation();
+
+                    moveToNextField(target);
+                    return;
+
+                }
+
+            });
+
+
+            // AUTOMATIC NAVIGATION AFTER CHANGING A TIME
+            scheduleRows.addEventListener("change", function(event) {
+
+                const target = event.target;
+
+                if (!target.matches(timeSelectors)) {
+                    return;
+                }
+
+                const row = target.closest(".schedule-row");
+
+                updateRowTimes(row);
+
+                if (!navigationActive) {
+                    return;
+                }
+
+                const nextElement = getNextInput(target);
+
+                if (nextElement) {
+
+                    focusAndScroll(
+                        nextElement,
+                        nextElement.matches(timeSelectors)
+                    );
+
+                }
+
+            });
+
+
+            // SET TIME
+            function setTime(selectors, totalMinutes) {
+
+                totalMinutes = totalMinutes % 1440;
+
+                const hour24 = Math.floor(totalMinutes / 60);
+                const minute = totalMinutes % 60;
+
+                const period = hour24 >= 12 ? "PM" : "AM";
+
+                let hour12 = hour24 % 12;
+
+                if (hour12 === 0) {
+                    hour12 = 12;
+                }
+
+                selectors.hour.value =
+                    String(hour12).padStart(2, "0");
+
+                selectors.minute.value =
+                    String(minute).padStart(2, "0");
+
+                selectors.period.value = period;
+
             }
 
-            selectors.hour.value =
-                String(hour12).padStart(2, "0");
 
-            selectors.minute.value =
-                String(minute).padStart(2, "0");
+            // CONVERT TIME TO MINUTES
+            function getMinutes(hour, minute, period) {
 
-            selectors.period.value = period;
+                let h = parseInt(hour);
 
-        }
+                if (period === "AM" && h === 12) {
+                    h = 0;
+                }
+                else if (period === "PM" && h !== 12) {
+                    h += 12;
+                }
 
-        function getMinutes(hour, minute, period) {
-
-            let h = parseInt(hour);
-
-            if (period === "AM" && h === 12) {
-                h = 0;
-            }
-            else if (period === "PM" && h !== 12) {
-                h += 12;
-            }
-
-            return (h * 60) + parseInt(minute);
-
-        }
-
-        function generateHours() {
-
-            let html = "";
-
-            for (let i = 1; i <= 12; i++) {
-
-                const value = String(i).padStart(2, "0");
-
-                html += `<option value="${value}">${value}</option>`;
+                return (h * 60) + parseInt(minute);
 
             }
 
-            return html;
 
-        }
+            // GENERATE HOURS
+            function generateHours() {
 
-        function generateMinutes() {
+                let html = "";
 
-            let html = "";
+                for (let i = 1; i <= 12; i++) {
 
-            for (let i = 0; i < 60; i += 5) {
+                    const value = String(i).padStart(2, "0");
 
-                const value = String(i).padStart(2, "0");
+                    html += `<option value="${value}">${value}</option>`;
 
-                html += `<option value="${value}">${value}</option>`;
+                }
+
+                return html;
 
             }
 
-            return html;
 
-        }
+            // GENERATE MINUTES
+            function generateMinutes() {
 
-        // Add a new period
-        document.getElementById("addRow")
-            .addEventListener("click", function () {
+                let html = "";
 
-                const container =
-                    document.getElementById("scheduleRows");
+                for (let i = 0; i < 60; i += 5) {
+
+                    const value = String(i).padStart(2, "0");
+
+                    html += `<option value="${value}">${value}</option>`;
+
+                }
+
+                return html;
+
+            }
+
+
+            // RENUMBER PERIODS
+            function renumberRows() {
 
                 const rows =
-                    container.querySelectorAll(".schedule-row");
+                    scheduleRows.querySelectorAll(".schedule-row");
+
+                rows.forEach(function(row, index) {
+
+                    row.dataset.index = index;
+
+                    row.querySelector(".period-number").value =
+                        index + 1;
+
+                    row.querySelector(".period-label").textContent =
+                        index + 1;
+
+                    row.querySelectorAll("[name]").forEach(function(input) {
+
+                        input.name = input.name.replace(
+                            /TimePeriods\[\d+\]/,
+                            `TimePeriods[${index}]`
+                        );
+
+                    });
+
+                    const removeButton =
+                        row.querySelector(".remove-row");
+
+                    if (removeButton) {
+                        removeButton.disabled = rows.length === 1;
+                    }
+
+                });
+
+            }
+
+            renumberRows();
+
+
+            // REMOVE PERIOD
+            scheduleRows.addEventListener("click", function(event) {
+
+                const removeButton =
+                    event.target.closest(".remove-row");
+
+                if (!removeButton) {
+                    return;
+                }
+
+                const rows =
+                    scheduleRows.querySelectorAll(".schedule-row");
+
+                if (rows.length <= 1) {
+                    return;
+                }
+
+                const row =
+                    removeButton.closest(".schedule-row");
+
+                row.querySelectorAll('[data-bs-toggle="tooltip"]')
+                    .forEach(function(element) {
+
+                        bootstrap.Tooltip.getInstance(element)?.dispose();
+
+                    });
+
+                row.remove();
+
+                renumberRows();
+
+            });
+
+
+            // ADD NEW PERIOD
+            addRowButton.addEventListener("click", function(event) {
+
+                event.preventDefault();
+
+                if (!navigationActive) {
+                    return;
+                }
+
+                const rows =
+                    scheduleRows.querySelectorAll(".schedule-row");
+
+                if (rows.length === 0) {
+                    return;
+                }
 
                 const lastRow = rows[rows.length - 1];
 
@@ -576,6 +1003,8 @@
                 newRow.className =
                     "schedule-row border rounded p-3 mb-3";
 
+                newRow.dataset.index = index;
+
                 newRow.innerHTML = `
 
                     <input type="hidden"
@@ -594,47 +1023,98 @@
                     <div class="row align-items-end">
 
                         <div class="col-md-1 text-center">
-                            <label class="form-label d-block">Period</label>
+                            <label class="form-label d-block">
+                                Period
+                            </label>
+
                             <span class="fw-bold fs-5 period-label">
                                 ${index + 1}
                             </span>
                         </div>
 
                         <div class="col-md-5">
-                            <label class="form-label fw-semibold">Start Time</label>
+                            <label class="form-label fw-semibold">
+                                Start Time
+                            </label>
 
                             <div class="d-flex gap-2">
-                                <select class="form-select start-hour">
+
+                                <select class="form-select start-hour"
+                                        data-bs-toggle="tooltip"
+                                        data-bs-placement="top"
+                                        title="Select the starting hour. Selecting an hour automatically moves to Start Minute.">
+
                                     ${generateHours()}
+
                                 </select>
 
-                                <select class="form-select start-minute">
+                                <select class="form-select start-minute"
+                                        data-bs-toggle="tooltip"
+                                        data-bs-placement="top"
+                                        title="Select the starting minute. Selecting a minute automatically moves to Start AM/PM.">
+
                                     ${generateMinutes()}
+
                                 </select>
 
-                                <select class="form-select start-period">
+                                <select class="form-select start-period"
+                                        data-bs-toggle="tooltip"
+                                        data-bs-placement="top"
+                                        title="Select AM or PM. Selecting it automatically moves to End Hour.">
+
                                     <option>AM</option>
                                     <option>PM</option>
+
                                 </select>
+
                             </div>
                         </div>
 
-                        <div class="col-md-5">
-                            <label class="form-label fw-semibold">End Time</label>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">
+                                End Time
+                            </label>
 
-                            <div class="d-flex gap-2">
-                                <select class="form-select end-hour">
+                            <div class="d-flex gap-2 align-items-center">
+
+                                <select class="form-select end-hour"
+                                        data-bs-toggle="tooltip"
+                                        data-bs-placement="top"
+                                        title="Select the ending hour. Selecting an hour automatically moves to End Minute.">
+
                                     ${generateHours()}
+
                                 </select>
 
-                                <select class="form-select end-minute">
+                                <select class="form-select end-minute"
+                                        data-bs-toggle="tooltip"
+                                        data-bs-placement="top"
+                                        title="Select the ending minute. Selecting a minute automatically moves to End AM/PM.">
+
                                     ${generateMinutes()}
+
                                 </select>
 
-                                <select class="form-select end-period">
+                                <select class="form-select end-period"
+                                        data-bs-toggle="tooltip"
+                                        data-bs-placement="top"
+                                        title="Select AM or PM. Selecting it moves to the next period or Add Period.">
+
                                     <option>AM</option>
                                     <option>PM</option>
+
                                 </select>
+
+                                <button type="button"
+                                        class="btn btn-danger btn-sm remove-row flex-shrink-0"
+                                        data-bs-toggle="tooltip"
+                                        data-bs-placement="top"
+                                        title="Remove this period.">
+
+                                    <i class="bi bi-x-lg"></i>
+
+                                </button>
+
                             </div>
                         </div>
 
@@ -646,7 +1126,10 @@
                             <input type="checkbox"
                                    name="TimePeriods[${index}].IsBreak"
                                    value="true"
-                                   class="form-check-input is-break" />
+                                   class="form-check-input is-break"
+                                   data-bs-toggle="tooltip"
+                                   data-bs-placement="top"
+                                   title="Check this if the period is a break, such as recess or lunch." />
 
                             <input type="hidden"
                                    name="TimePeriods[${index}].IsBreak"
@@ -658,9 +1141,10 @@
 
                         </div>
                     </div>
+
                 `;
 
-                container.appendChild(newRow);
+                scheduleRows.appendChild(newRow);
 
                 const startSelectors = {
                     hour: newRow.querySelector(".start-hour"),
@@ -679,26 +1163,48 @@
 
                 updateRowTimes(newRow);
 
-            });
-        const createVersionModal =
-            new bootstrap.Modal(
-                document.getElementById("createVersionModal")
-            );
+                renumberRows();
 
-        document.getElementById("createVersionBtn")
-            .addEventListener("click", function() {
+                initializeTooltips();
+
+                // RETURN FOCUS TO ADD PERIOD
+                focusAndScroll(addRowButton);
+
+            });
+
+
+            // CREATE NEW VERSION BUTTON
+            createVersionButton.addEventListener("click", function() {
+
+                navigationActive = false;
 
                 createVersionModal.show();
 
             });
 
-        document.getElementById("confirmCreateVersion")
-            .addEventListener("click", function() {
 
-                document.getElementById(
-                    "scheduleVersionForm"
-                ).submit();
+            // CANCEL BUTTON
+            cancelButton.addEventListener("click", function() {
+
+                navigationActive = false;
 
             });
+
+
+            // CONFIRM CREATE NEW VERSION
+            document.getElementById("confirmCreateVersion")
+                .addEventListener("click", function() {
+
+                    navigationActive = false;
+
+                    scheduleForm.submit();
+
+                });
+
+
+            // NO AUTOMATIC FOCUS ON SCHEDULE NAME
+
+        });
+
     </script>
 }

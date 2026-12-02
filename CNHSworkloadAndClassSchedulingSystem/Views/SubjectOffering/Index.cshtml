@@ -1,13 +1,96 @@
-﻿@model IEnumerable<CNHSworkloadAndClassSchedulingSystem.Models.Domain.SubjectOffering>
+﻿
+@model IEnumerable<CNHSworkloadAndClassSchedulingSystem.Models.Domain.SubjectOffering>
 
 @{
     ViewData["Title"] = "Subject Offering Management";
+
+    var offerings = Model?
+        .ToList() ?? new List<CNHSworkloadAndClassSchedulingSystem.Models.Domain.SubjectOffering>();
+
+    var jhsOfferings = offerings
+        .Where(o => o.ClassSection != null &&
+                    o.ClassSection.Department.ToString() == "JHS")
+        .OrderBy(o => o.ClassSection.GradeLevel)
+        .ThenBy(o => o.ClassSection.SectionName)
+        .ThenBy(o => o.Term.TermNumber)
+        .ThenBy(o => o.Subject.SubjectName)
+        .ToList();
+
+    var shsOfferings = offerings
+        .Where(o => o.ClassSection != null &&
+                    o.ClassSection.Department.ToString() == "SHS")
+        .OrderBy(o => o.ClassSection.GradeLevel)
+        .ThenBy(o => o.ClassSection.SectionName)
+        .ThenBy(o => o.Term.TermNumber)
+        .ThenBy(o => o.Subject.SubjectName)
+        .ToList();
 }
+
+<style>
+    /* JHS / SHS TABS */
+    .department-tabs {
+        display: flex;
+        align-items: stretch;
+        gap: 30px;
+        width: 100%;
+        border-bottom: 4px solid #f5b5b5;
+        margin-bottom: 0;
+    }
+
+    /* TAB BUTTON */
+    .department-tab {
+        background: transparent;
+        border: none;
+        border-bottom: 4px solid transparent;
+        padding: 10px 5px;
+        margin-bottom: -4px;
+        color: #999;
+        font-size: 18px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    /* HOVER */
+    .department-tab:hover {
+        color: #555;
+    }
+
+    /* SELECTED TAB */
+    .department-tab.active {
+        color: #000;
+        border-bottom: 4px solid #b0003a;
+    }
+
+    /* UNSELECTED TAB */
+    .department-tab:not(.active) {
+        color: #999;
+        border-bottom: 4px solid transparent;
+    }
+
+    /* FOCUS */
+    .department-tab:focus {
+        outline: none;
+        box-shadow: none;
+    }
+
+    /* TABLE WRAPPER */
+    .offering-table-wrapper {
+        border: 1px solid #dee2e6;
+        border-top: 0;
+        border-radius: 0 0 6px 6px;
+        overflow: hidden;
+    }
+
+    .offering-table-wrapper .table {
+        margin-bottom: 0;
+    }
+</style>
 
 <div class="container mt-4">
 
     <!-- HEADER -->
-    <div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-3">
 
         <div>
             <h2 class="fw-bold mb-1">
@@ -19,6 +102,7 @@
             </p>
         </div>
 
+        <!-- ADD SUBJECT OFFERINGS -->
         <a asp-action="BulkCreate"
            class="btn btn-primary"
            data-bs-toggle="tooltip"
@@ -32,12 +116,16 @@
 
     </div>
 
+    <!-- AJAX SUCCESS MESSAGE -->
+    <div id="deleteNotification"></div>
+
     <!-- SUCCESS MESSAGE -->
     @if (TempData["SuccessMessage"] != null)
     {
         <div class="alert alert-success alert-dismissible fade show"
              role="alert">
 
+            <i class="bi bi-check-circle-fill me-2"></i>
             @TempData["SuccessMessage"]
 
             <button type="button"
@@ -54,6 +142,7 @@
         <div class="alert alert-danger alert-dismissible fade show"
              role="alert">
 
+            <i class="bi bi-exclamation-circle-fill me-2"></i>
             @TempData["ErrorMessage"]
 
             <button type="button"
@@ -64,135 +153,598 @@
         </div>
     }
 
+    <!-- JHS / SHS TABS -->
+    <div class="department-tabs">
+
+        <!-- JHS TAB -->
+        <button type="button"
+                class="department-tab active"
+                id="jhsTab"
+                data-department="JHS"
+                data-bs-toggle="tooltip"
+                data-bs-placement="top"
+                title="View JHS subject offerings">
+
+            JHS
+
+        </button>
+
+        <!-- SHS TAB -->
+        <button type="button"
+                class="department-tab"
+                id="shsTab"
+                data-department="SHS"
+                data-bs-toggle="tooltip"
+                data-bs-placement="top"
+                title="View SHS subject offerings">
+
+            SHS
+
+        </button>
+
+    </div>
+
     <!-- SUBJECT OFFERINGS TABLE -->
-    <table class="table table-bordered table-hover text-center align-middle">
+    <div class="offering-table-wrapper">
 
-        <thead class="table-dark">
+        <div class="table-responsive">
 
-            <tr>
-                <th width="60">#</th>
-                <th>Department</th>
-                <th>Grade Level</th>
-                <th>Class Section</th>
-                <th>Term</th>
-                <th>Subject</th>
-                <th>Required Minutes/Week</th>
-                <th width="180">Actions</th>
-            </tr>
+            <table class="table table-bordered table-hover text-center align-middle">
 
-        </thead>
+                <thead class="table-dark">
 
-        <tbody>
-
-            @{
-                int count = 1;
-            }
-
-            @if (Model != null && Model.Any())
-            {
-                @foreach (var offering in Model)
-                {
                     <tr>
+                        <th width="60">#</th>
+                        <th>Grade Level</th>
+                        <th>Class Section</th>
+                        <th>Term</th>
+                        <th>Subject</th>
+                        <th>Required Minutes/Week</th>
+                        <th width="180">Actions</th>
+                    </tr>
 
-                        <td>@count</td>
+                </thead>
 
-                        <td>
-                            @offering.ClassSection.Department
-                        </td>
+                <tbody id="offeringTableBody">
 
-                        <td>
-                            Grade @offering.ClassSection.GradeLevel
-                        </td>
+                    <!-- JHS OFFERINGS -->
+                    @{
+                        int jhsCount = 1;
+                    }
 
-                        <td class="fw-semibold">
-                            @offering.ClassSection.SectionName
-                        </td>
+                    @foreach (var offering in jhsOfferings)
+                    {
+                        <tr class="offering-row"
+                            data-department="JHS"
+                            data-offering-row="@offering.SubjectOfferingID">
 
-                        <td>
-                            Term @offering.Term.TermNumber
-                        </td>
+                            <td>@jhsCount</td>
 
-                        <td>
-                            @offering.Subject.SubjectName
-                        </td>
+                            <td>
+                                Grade @offering.ClassSection.GradeLevel
+                            </td>
 
-                        <td>
-                            @offering.RequiredMinutesPerWeek minutes
-                        </td>
+                            <td class="fw-semibold">
+                                @offering.ClassSection.SectionName
+                            </td>
 
-                        <td>
+                            <td>
+                                Term @offering.Term.TermNumber
+                            </td>
 
-                            <a asp-action="Edit"
-                               asp-route-id="@offering.SubjectOfferingID"
-                               class="btn btn-warning btn-sm"
-                               data-bs-toggle="tooltip"
-                               data-bs-placement="top"
-                               title="Edit this subject offering">
+                            <td>
+                                @offering.Subject.SubjectName
+                            </td>
 
-                                <i class="bi bi-pencil-square"></i>
-                                Edit
+                            <td>
+                                @offering.RequiredMinutesPerWeek minutes
+                            </td>
 
-                            </a>
+                            <td>
 
-                            <form asp-action="Delete"
-                                  asp-route-id="@offering.SubjectOfferingID"
-                                  method="post"
-                                  class="d-inline"
-                                  onsubmit="return confirm('Are you sure you want to remove this subject offering?');">
+                                <!-- EDIT BUTTON -->
+                                <a asp-action="Edit"
+                                   asp-route-id="@offering.SubjectOfferingID"
+                                   class="btn btn-warning btn-sm"
+                                   data-bs-toggle="tooltip"
+                                   data-bs-placement="top"
+                                   title="Edit this subject offering">
 
-                                @Html.AntiForgeryToken()
+                                    <i class="bi bi-pencil-square"></i>
+                                    Edit
 
-                                <button type="submit"
-                                        class="btn btn-danger btn-sm"
-                                        data-bs-toggle="tooltip"
+                                </a>
+
+                                <!-- DELETE BUTTON -->
+                                <button type="button"
+                                        class="btn btn-danger btn-sm delete-tooltip"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#deleteModal"
                                         data-bs-placement="top"
-                                        title="Remove this subject offering">
+                                        title="Remove this subject offering"
+                                        data-offering-id="@offering.SubjectOfferingID"
+                                        data-subject-name="@offering.Subject.SubjectName"
+                                        data-section-name="@offering.ClassSection.SectionName">
 
                                     <i class="bi bi-trash"></i>
                                     Remove
 
                                 </button>
 
-                            </form>
+                            </td>
+
+                        </tr>
+
+                        jhsCount++;
+                    }
+
+                    <!-- SHS OFFERINGS -->
+                    @{
+                        int shsCount = 1;
+                    }
+
+                    @foreach (var offering in shsOfferings)
+                    {
+                        <tr class="offering-row"
+                            data-department="SHS"
+                            data-offering-row="@offering.SubjectOfferingID"
+                            style="display:none;">
+
+                            <td>@shsCount</td>
+
+                            <td>
+                                Grade @offering.ClassSection.GradeLevel
+                            </td>
+
+                            <td class="fw-semibold">
+                                @offering.ClassSection.SectionName
+                            </td>
+
+                            <td>
+                                Term @offering.Term.TermNumber
+                            </td>
+
+                            <td>
+                                @offering.Subject.SubjectName
+                            </td>
+
+                            <td>
+                                @offering.RequiredMinutesPerWeek minutes
+                            </td>
+
+                            <td>
+
+                                <!-- EDIT BUTTON -->
+                                <a asp-action="Edit"
+                                   asp-route-id="@offering.SubjectOfferingID"
+                                   class="btn btn-warning btn-sm"
+                                   data-bs-toggle="tooltip"
+                                   data-bs-placement="top"
+                                   title="Edit this subject offering">
+
+                                    <i class="bi bi-pencil-square"></i>
+                                    Edit
+
+                                </a>
+
+                                <!-- DELETE BUTTON -->
+                                <button type="button"
+                                        class="btn btn-danger btn-sm delete-tooltip"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#deleteModal"
+                                        data-bs-placement="top"
+                                        title="Remove this subject offering"
+                                        data-offering-id="@offering.SubjectOfferingID"
+                                        data-subject-name="@offering.Subject.SubjectName"
+                                        data-section-name="@offering.ClassSection.SectionName">
+
+                                    <i class="bi bi-trash"></i>
+                                    Remove
+
+                                </button>
+
+                            </td>
+
+                        </tr>
+
+                        shsCount++;
+                    }
+
+                    <!-- EMPTY JHS -->
+                    <tr id="emptyJhsRow"
+                        style="@(jhsOfferings.Any() ? "display:none;" : "")">
+
+                        <td colspan="7" class="text-muted py-4">
+
+                            <i class="bi bi-inbox fs-3 d-block mb-2"></i>
+
+                            No JHS subject offerings have been added
+                            for this school year yet.
 
                         </td>
 
                     </tr>
 
-                    count++;
-                }
-            }
-            else
-            {
-                <tr>
+                    <!-- EMPTY SHS -->
+                    <tr id="emptyShsRow"
+                        style="display:none;">
 
-                    <td colspan="8" class="text-muted py-4">
-                        No subject offerings have been added for this school year yet.
-                    </td>
+                        <td colspan="7" class="text-muted py-4">
 
-                </tr>
-            }
+                            <i class="bi bi-inbox fs-3 d-block mb-2"></i>
 
-        </tbody>
+                            No SHS subject offerings have been added
+                            for this school year yet.
 
-    </table>
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
 
 </div>
+
+
+<!-- DELETE CONFIRMATION MODAL -->
+<div class="modal fade"
+     id="deleteModal"
+     tabindex="-1"
+     aria-labelledby="deleteModalLabel"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content border-0 shadow-lg">
+
+            <!-- MODAL HEADER -->
+            <div class="modal-header bg-danger text-white">
+
+                <h5 class="modal-title fw-bold"
+                    id="deleteModalLabel">
+
+                    <i class="bi bi-trash me-2"></i>
+                    Remove Subject Offering
+
+                </h5>
+
+                <button type="button"
+                        class="btn-close btn-close-white"
+                        data-bs-dismiss="modal"
+                        aria-label="Close">
+                </button>
+
+            </div>
+
+            <!-- MODAL BODY -->
+            <div class="modal-body text-center py-4">
+
+                <i class="bi bi-exclamation-triangle text-warning"
+                   style="font-size: 3rem;">
+                </i>
+
+                <h5 class="fw-bold mt-3">
+                    Are you sure?
+                </h5>
+
+                <p class="text-muted mb-2">
+                    You are about to remove this subject offering:
+                </p>
+
+                <div class="alert alert-light border fw-bold mb-3">
+
+                    <span id="deleteSubjectName"></span>
+
+                    <br />
+
+                    <small class="text-muted">
+                        Class Section:
+                        <span id="deleteSectionName"></span>
+                    </small>
+
+                </div>
+
+                <p class="text-danger small mb-0">
+                    This action cannot be undone.
+                </p>
+
+            </div>
+
+            <!-- MODAL FOOTER -->
+            <div class="modal-footer justify-content-center">
+
+                <button type="button"
+                        class="btn btn-secondary px-4"
+                        data-bs-dismiss="modal">
+
+                    <i class="bi bi-x-circle me-1"></i>
+                    Cancel
+
+                </button>
+
+                <form asp-action="Delete"
+                      method="post"
+                      id="deleteForm">
+
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden"
+                           name="id"
+                           id="deleteOfferingId" />
+
+                    <button type="submit"
+                            class="btn btn-danger px-4">
+
+                        <i class="bi bi-trash me-1"></i>
+                        Yes, Remove
+
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
 
 @section Scripts {
 
     <script>
 
-        document.addEventListener("DOMContentLoaded", function() {
+        document.addEventListener("DOMContentLoaded", function () {
 
-            var tooltipTriggerList =
-                [].slice.call(
-                    document.querySelectorAll('[data-bs-toggle="tooltip"]')
-                );
+            // ======================================
+            // BOOTSTRAP TOOLTIPS
+            // ======================================
 
-            tooltipTriggerList.forEach(function(tooltipTriggerEl) {
+            function initializeTooltips(container) {
 
-                new bootstrap.Tooltip(tooltipTriggerEl);
+                container.querySelectorAll('[data-bs-toggle="tooltip"]')
+                    .forEach(function (element) {
+
+                        bootstrap.Tooltip.getOrCreateInstance(element, {
+                            trigger: "hover",
+                            placement: element.getAttribute("data-bs-placement") || "top"
+                        });
+
+                    });
+
+            }
+
+            initializeTooltips(document);
+
+
+            // ======================================
+            // JHS / SHS TAB SWITCHING
+            // ======================================
+
+            const jhsTab = document.getElementById("jhsTab");
+            const shsTab = document.getElementById("shsTab");
+
+            const emptyJhsRow = document.getElementById("emptyJhsRow");
+            const emptyShsRow = document.getElementById("emptyShsRow");
+
+            function showDepartment(department) {
+
+                // Update selected tab appearance
+                jhsTab.classList.toggle("active", department === "JHS");
+                shsTab.classList.toggle("active", department === "SHS");
+
+                let visibleCount = 0;
+
+                // Show only the selected department
+                document.querySelectorAll(".offering-row").forEach(function (row) {
+
+                    const matches = row.dataset.department === department;
+
+                    row.style.display = matches ? "" : "none";
+
+                    if (matches) {
+                        visibleCount++;
+                    }
+
+                });
+
+                // Show appropriate empty message
+                emptyJhsRow.style.display =
+                    department === "JHS" && visibleCount === 0
+                        ? ""
+                        : "none";
+
+                emptyShsRow.style.display =
+                    department === "SHS" && visibleCount === 0
+                        ? ""
+                        : "none";
+
+                // Save selected department
+                sessionStorage.setItem("selectedOfferingDepartment", department);
+
+            }
+
+            // Restore selected tab
+            const savedDepartment =
+                sessionStorage.getItem("selectedOfferingDepartment");
+
+            if (savedDepartment === "SHS") {
+                showDepartment("SHS");
+            } else {
+                showDepartment("JHS");
+            }
+
+            // JHS CLICK
+            jhsTab.addEventListener("click", function () {
+                showDepartment("JHS");
+            });
+
+            // SHS CLICK
+            shsTab.addEventListener("click", function () {
+                showDepartment("SHS");
+            });
+
+
+            // ======================================
+            // DELETE MODAL
+            // ======================================
+
+            const deleteModalElement = document.getElementById("deleteModal");
+
+            const deleteModal =
+                bootstrap.Modal.getOrCreateInstance(deleteModalElement);
+
+            deleteModalElement.addEventListener("show.bs.modal", function (event) {
+
+                const button = event.relatedTarget;
+
+                if (!button) return;
+
+                // Set selected offering ID
+                document.getElementById("deleteOfferingId").value =
+                    button.dataset.offeringId;
+
+                // Display subject name
+                document.getElementById("deleteSubjectName").textContent =
+                    button.dataset.subjectName;
+
+                // Display section name
+                document.getElementById("deleteSectionName").textContent =
+                    button.dataset.sectionName;
+
+                // Hide button tooltip
+                const tooltip = bootstrap.Tooltip.getInstance(button);
+
+                if (tooltip) {
+                    tooltip.hide();
+                }
+
+            });
+
+
+            // ======================================
+            // AJAX DELETE
+            // ======================================
+
+            const deleteForm = document.getElementById("deleteForm");
+
+            deleteForm.addEventListener("submit", async function (event) {
+
+                event.preventDefault();
+
+                const submitButton =
+                    deleteForm.querySelector('button[type="submit"]');
+
+                const originalButtonHTML = submitButton.innerHTML;
+
+                submitButton.disabled = true;
+                submitButton.innerHTML = "Removing...";
+
+                try {
+
+                    const formData = new FormData(deleteForm);
+
+                    const response = await fetch(deleteForm.action, {
+                        method: "POST",
+                        body: formData,
+                        headers: {
+                            "X-Requested-With": "XMLHttpRequest"
+                        }
+                    });
+
+                    const responseText = await response.text();
+
+                    if (!responseText.trim()) {
+                        throw new Error(
+                            "The Delete action returned an empty response. Please check the controller."
+                        );
+                    }
+
+                    let result;
+
+                    try {
+                        result = JSON.parse(responseText);
+                    }
+                    catch {
+                        throw new Error(
+                            "The Delete action did not return JSON. Check your controller."
+                        );
+                    }
+
+                    if (!response.ok || !result.success) {
+                        throw new Error(
+                            result.message || "Unable to delete the subject offering."
+                        );
+                    }
+
+                    // Remove deleted row
+                    const offeringId =
+                        document.getElementById("deleteOfferingId").value;
+
+                    const row = document.querySelector(
+                        '[data-offering-row="' + offeringId + '"]'
+                    );
+
+                    if (row) {
+                        row.remove();
+                    }
+
+                    // Update current department and empty message
+                    const activeDepartment =
+                        jhsTab.classList.contains("active") ? "JHS" : "SHS";
+
+                    showDepartment(activeDepartment);
+
+                    // Close modal
+                    deleteModal.hide();
+
+                    // Display success message
+                    const notification =
+                        document.getElementById("deleteNotification");
+
+                    notification.innerHTML = "";
+
+                    const alertBox = document.createElement("div");
+
+                    alertBox.className =
+                        "alert alert-success alert-dismissible fade show";
+
+                    alertBox.setAttribute("role", "alert");
+
+                    alertBox.innerHTML =
+                        '<i class="bi bi-check-circle-fill me-2"></i>';
+
+                    alertBox.appendChild(
+                        document.createTextNode(result.message)
+                    );
+
+                    const closeButton = document.createElement("button");
+
+                    closeButton.type = "button";
+                    closeButton.className = "btn-close";
+                    closeButton.setAttribute("data-bs-dismiss", "alert");
+
+                    alertBox.appendChild(closeButton);
+                    notification.appendChild(alertBox);
+
+                }
+                catch (error) {
+
+                    alert(error.message);
+
+                }
+                finally {
+
+                    submitButton.disabled = false;
+                    submitButton.innerHTML = originalButtonHTML;
+
+                }
 
             });
 

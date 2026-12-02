@@ -1,14 +1,16 @@
-﻿@model CNHSworkloadAndClassSchedulingSystem.Models.ViewModels.TeacherIndexPageViewModel
+﻿
+@model CNHSworkloadAndClassSchedulingSystem.Models.ViewModels.TeacherIndexPageViewModel
 
 @{
     ViewData["Title"] = "Teachers";
 }
 
-<div class="container mt-4">
+<div class="container-fluid mt-4">
 
+    <!-- PAGE HEADER -->
     <div class="d-flex justify-content-between align-items-center mb-3">
 
-        <h2 class="fw-bold">
+        <h2 class="fw-bold mb-0">
             Teacher Management
         </h2>
 
@@ -26,6 +28,7 @@
 
     </div>
 
+    <!-- ACTIVE SCHOOL YEAR -->
     @if (!string.IsNullOrEmpty(Model.ActiveSchoolYear))
     {
         <div class="mb-3">
@@ -34,6 +37,7 @@
         </div>
     }
 
+    <!-- TERM FILTER -->
     @if (Model.Terms.Any())
     {
         <form asp-controller="Teacher"
@@ -53,7 +57,10 @@
                     <select id="termId"
                             name="termId"
                             class="form-select"
-                            onchange="this.form.submit()">
+                            onchange="this.form.submit()"
+                            data-bs-toggle="tooltip"
+                            data-bs-placement="top"
+                            title="Select a term to view the teachers' workload">
 
                         @foreach (var term in Model.Terms)
                         {
@@ -71,239 +78,273 @@
         </form>
     }
 
-    <table class="table table-bordered table-hover text-center">
+    <!-- TEACHER TABLE -->
+    <div class="table-responsive">
 
-        <thead class="table-dark">
-            <tr>
-                <th width="80">#</th>
-                <th>Name</th>
-                <th>Department</th>
-                <th>Expertise</th>
-                <th>Ancillary Duties</th>
-                <th>Weekly Workload</th>
-                <th width="220">Actions</th>
-            </tr>
-        </thead>
+        <table class="table table-bordered table-hover text-center align-middle">
 
-        <tbody>
+            <thead class="table-dark">
+                <tr>
+                    <th width="80">#</th>
+                    <th>Name</th>
+                    <th>Department</th>
+                    <th>Expertise</th>
+                    <th>Ancillary Duties</th>
+                    <th>Weekly Workload</th>
+                    <th width="220">Actions</th>
+                </tr>
+            </thead>
 
-            @if (Model.Teachers.Any())
-            {
-                int counter = 1;
+            <tbody>
 
-                @foreach (var teacher in Model.Teachers)
+                @if (Model.Teachers.Any())
                 {
-                    <tr>
-                        <td>@counter</td>
+                    int counter = 1;
 
-                        <td>
-                            @teacher.LastName, @teacher.FirstName
-                        </td>
+                    @foreach (var teacher in Model.Teachers)
+                    {
+                        <tr>
+                            <td>@counter</td>
 
-                        <td>
-                            @teacher.Department
-                        </td>
+                            <td class="fw-semibold">
+                                @teacher.LastName, @teacher.FirstName
+                            </td>
 
-                        <td>
-                            @(string.IsNullOrWhiteSpace(teacher.Expertise)
-                                ? "-"
-                                : teacher.Expertise)
-                        </td>
-                        <td class="text-start">
-                            @if (teacher.AssignedAncillaryDuties.Any())
-                            {
-                                @foreach (var duty in teacher.AssignedAncillaryDuties)
+                            <!-- DEPARTMENT -->
+                            <td>
+                                @teacher.Department
+                            </td>
+
+                            <!-- EXPERTISE -->
+                            <td>
+                                @(string.IsNullOrWhiteSpace(teacher.Expertise)
+                                    ? "-"
+                                    : teacher.Expertise)
+                            </td>
+
+                            <!-- ANCILLARY DUTIES -->
+                            <td class="text-start">
+
+                                @if (teacher.AssignedAncillaryDuties.Any())
                                 {
-                                    <div class="mb-2">
-                                        <div class="fw-semibold">
-                                            @duty.DutyName
+                                    @foreach (var duty in teacher.AssignedAncillaryDuties)
+                                    {
+                                        <div class="mb-2">
+
+                                            <div class="fw-semibold">
+                                                @duty.DutyName
+                                            </div>
+
+                                            <small class="text-muted">
+                                                @duty.WeeklyMinutes min/week
+                                            </small>
+
+                                            @if (duty.CountsTowardWorkload)
+                                            {
+                                                <span class="badge bg-success">
+                                                    Counts
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-secondary">
+                                                    Does not count
+                                                </span>
+                                            }
+
+                                        </div>
+                                    }
+                                }
+                                else
+                                {
+                                    <span class="text-muted">
+                                        No duties assigned
+                                    </span>
+                                }
+
+                            </td>
+
+                            <!-- WEEKLY WORKLOAD -->
+                            <td>
+
+                                @{
+                                    double countedMinutes =
+                                        teacher.ActualTeachingMinutes +
+                                        teacher.AssignedAncillaryDuties
+                                            .Where(d => d.CountsTowardWorkload)
+                                            .Sum(d => d.WeeklyMinutes);
+
+                                    double nonCountedMinutes =
+                                        teacher.AssignedAncillaryDuties
+                                            .Where(d => !d.CountsTowardWorkload)
+                                            .Sum(d => d.WeeklyMinutes);
+
+                                    double countedPercent =
+                                        (countedMinutes / 1800.0) * 100;
+
+                                    double nonCountedPercent =
+                                        (nonCountedMinutes / 1800.0) * 100;
+
+                                    countedPercent = Math.Min(countedPercent, 100);
+                                    nonCountedPercent = Math.Min(nonCountedPercent, 100);
+                                }
+
+                                <div class="fw-bold mb-2">
+                                    @teacher.TotalWorkloadHours.ToString("0.##") hours/week
+                                </div>
+
+                                @if (teacher.ExceedsMaximumWorkload)
+                                {
+                                    <div class="progress mb-2 workload-progress"
+                                         role="progressbar"
+                                         aria-label="Workload exceeds maximum">
+
+                                        <div class="progress-bar bg-danger"
+                                             style="width:100%">
                                         </div>
 
-                                        <small class="text-muted">
-                                            @duty.WeeklyMinutes min/week
-                                        </small>
-
-                                        @if (duty.CountsTowardWorkload)
-                                        {
-                                            <span class="badge bg-success">
-                                                Counts
-                                            </span>
-                                        }
-                                        else
-                                        {
-                                            <span class="badge bg-secondary">
-                                                Does not count
-                                            </span>
-                                        }
                                     </div>
                                 }
-                            }
-                            else
-                            {
-                                <span class="text-muted">No duties assigned</span>
-                            }
-                        </td>
-
-                        <td>
-
-                            @{
-                                double countedMinutes =
-                                    teacher.ActualTeachingMinutes +
-                                    teacher.AssignedAncillaryDuties
-                                        .Where(d => d.CountsTowardWorkload)
-                                        .Sum(d => d.WeeklyMinutes);
-
-                                double nonCountedMinutes =
-                                    teacher.AssignedAncillaryDuties
-                                        .Where(d => !d.CountsTowardWorkload)
-                                        .Sum(d => d.WeeklyMinutes);
-
-                                double countedPercent =
-                                    (countedMinutes / 1800.0) * 100;
-
-                                double nonCountedPercent =
-                                    (nonCountedMinutes / 1800.0) * 100;
-
-                                countedPercent = Math.Min(countedPercent, 100);
-                                nonCountedPercent = Math.Min(nonCountedPercent, 100);
-                            }
-
-                            <div class="fw-bold mb-2">
-                                @teacher.TotalWorkloadHours.ToString("0.##") hours/week
-                            </div>
-
-                            @if (teacher.ExceedsMaximumWorkload)
-                            {
-                                <div class="progress mb-2"
-                                     style="
-                                    height:28px;
-                                    border-radius:15px;
-                                    background-color:#e9ecef;
-                                    overflow:hidden;">
-
-                                    <div class="progress-bar bg-danger"
+                                else
+                                {
+                                    <div class="progress mb-2 workload-progress"
                                          role="progressbar"
-                                         style="width:100%">
+                                         aria-label="Weekly workload">
+
+                                        <div class="progress-bar bg-success"
+                                             style="width:@countedPercent%">
+                                        </div>
+
+                                        <div class="progress-bar workload-non-counted"
+                                             style="width:@nonCountedPercent%">
+                                        </div>
+
                                     </div>
+                                }
 
-                                </div>
-                            }
-                            else
-                            {
-                                <div class="progress mb-2"
-                                     style="
-                                    height:28px;
-                                    border-radius:15px;
-                                    background-color:#e9ecef;
-                                    overflow:hidden;">
-
-                                    <div class="progress-bar bg-success"
-                                         role="progressbar"
-                                         style="width:@countedPercent%">
-                                    </div>
-
-                                    <div class="progress-bar"
-                                         role="progressbar"
-                                         style="
-                                        width:@nonCountedPercent%;
-                                        background-color:#6c757d;">
-                                    </div>
-
-                                </div>
-                            }
-
-                            <small class="text-muted d-block">
-                                Teaching: @teacher.ActualTeachingMinutes min
-                            </small>
-
-                            <small class="text-muted d-block">
-                                Ancillary: @teacher.AncillaryDutyMinutes min
-                            </small>
-
-                            <small class="text-muted d-block">
-                                Total: @teacher.TotalWorkloadMinutes min
-                            </small>
-
-                            <hr class="my-1" />
-
-                            @if (teacher.ExceedsMaximumWorkload)
-                            {
-                                <span class="badge bg-danger">
-                                    Exceeds 30-hour limit
-                                </span>
-                            }
-                            else
-                            {
-                                <small class="text-success fw-bold">
-                                    Remaining: @teacher.RemainingWorkloadMinutes min
+                                <small class="text-muted d-block">
+                                    Teaching: @teacher.ActualTeachingMinutes min
                                 </small>
-                            }
 
-                        </td>
+                                <small class="text-muted d-block">
+                                    Ancillary: @teacher.AncillaryDutyMinutes min
+                                </small>
 
+                                <small class="text-muted d-block">
+                                    Total: @teacher.TotalWorkloadMinutes min
+                                </small>
 
-                        <td>
-                            <a asp-controller="Teacher"
-                               asp-action="EditTeacher"
-                               asp-route-id="@teacher.TeacherID"
-                               class="btn btn-sm btn-outline-primary">
-                                <i class="bi bi-pencil-square"></i>
-                                Edit
-                            </a>
-                            
-                            <a asp-controller="Teacher"
-                               asp-action="AssignAncillaryDuties"
-                               asp-route-id="@teacher.TeacherID"
-                               class="btn btn-sm btn-outline-success"
-                               data-bs-toggle="tooltip"
-                               data-bs-placement="top"
-                               title="Assign ancillary duties to this teacher">
+                                <hr class="my-1" />
 
-                                <i class="bi bi-list-check"></i>
-                                Assign Duties
+                                @if (teacher.ExceedsMaximumWorkload)
+                                {
+                                    <span class="badge bg-danger">
+                                        Exceeds 30-hour limit
+                                    </span>
+                                }
+                                else
+                                {
+                                    <small class="text-success fw-bold">
+                                        Remaining: @teacher.RemainingWorkloadMinutes min
+                                    </small>
+                                }
 
-                            </a>
+                            </td>
 
+                            <!-- ACTIONS -->
+                            <td>
+
+                                <div class="d-flex justify-content-center flex-wrap gap-2">
+
+                                    <a asp-controller="Teacher"
+                                       asp-action="EditTeacher"
+                                       asp-route-id="@teacher.TeacherID"
+                                       class="btn btn-sm btn-primary"
+                                       data-bs-toggle="tooltip"
+                                       data-bs-placement="top"
+                                       title="Edit teacher information">
+
+                                        <i class="bi bi-pencil-square"></i>
+                                        Edit
+
+                                    </a>
+
+                                    <a asp-controller="Teacher"
+                                       asp-action="AssignAncillaryDuties"
+                                       asp-route-id="@teacher.TeacherID"
+                                       class="btn btn-sm btn-success"
+                                       data-bs-toggle="tooltip"
+                                       data-bs-placement="top"
+                                       title="Assign ancillary duties to this teacher">
+
+                                        <i class="bi bi-list-check"></i>
+                                        Assign Duties
+
+                                    </a>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                        counter++;
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="7" class="text-muted py-4">
+                            No teachers have been added yet.
                         </td>
                     </tr>
-
-                    counter++;
                 }
-            }
-            else
-            {
-                <tr>
-                    <td colspan="7" class="text-muted py-4">
-                        No teachers have been added yet.
-                    </td>
-                </tr>
-            }
 
-        </tbody>
+            </tbody>
 
-    </table>
+        </table>
+
+    </div>
 
 </div>
+
+<style>
+    /* WORKLOAD PROGRESS BAR */
+    .workload-progress {
+        height: 28px;
+        border-radius: 15px;
+        background-color: #d6d6d6;
+        overflow: hidden;
+        box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.15);
+    }
+
+    .workload-progress .progress-bar {
+        transition: width 0.3s ease;
+    }
+
+    /* NON-COUNTED WORKLOAD */
+    .workload-non-counted {
+        background-color: #6c757d;
+    }
+</style>
 
 @section Scripts {
 
     <script>
-
-        document.addEventListener("DOMContentLoaded", function() {
+        document.addEventListener("DOMContentLoaded", function () {
 
             var tooltipTriggerList =
                 [].slice.call(
                     document.querySelectorAll('[data-bs-toggle="tooltip"]')
                 );
 
-            tooltipTriggerList.forEach(function(tooltipTriggerEl) {
+            tooltipTriggerList.forEach(function (tooltipTriggerEl) {
 
                 new bootstrap.Tooltip(tooltipTriggerEl);
 
             });
 
         });
-
     </script>
 
 }

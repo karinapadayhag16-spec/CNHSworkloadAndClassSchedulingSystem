@@ -1,4 +1,5 @@
-﻿@model CNHSworkloadAndClassSchedulingSystem.Models.ViewModels.ClassViewModel
+﻿
+@model CNHSworkloadAndClassSchedulingSystem.Models.ViewModels.ClassViewModel
 
 @{
     ViewData["Title"] = "Add Class";
@@ -9,6 +10,7 @@
         <div class="col-lg-11">
             <div class="card shadow-lg border-0">
 
+                <!-- HEADER -->
                 <div class="card-header bg-primary">
                     <h3 class="mb-0 fw-bold text-white">
                         <i class="bi bi-plus-circle"></i>
@@ -30,6 +32,7 @@
 
                         <!-- SCHOOL YEAR -->
                         <div class="mb-4">
+
                             <label asp-for="SchoolYearID"
                                    class="form-label fw-bold">
                                 School Year
@@ -38,7 +41,10 @@
                             <select asp-for="SchoolYearID"
                                     asp-items="Model.SchoolYears"
                                     class="form-select"
-                                    id="SchoolYearID">
+                                    id="SchoolYearID"
+                                    data-bs-toggle="tooltip"
+                                    data-bs-placement="top"
+                                    title="Select the school year for this class section">
 
                                 <option value="">Select School Year</option>
                             </select>
@@ -50,7 +56,9 @@
                         <!-- DEPARTMENT AND GRADE LEVEL -->
                         <div class="row">
 
+                            <!-- DEPARTMENT -->
                             <div class="col-md-6 mb-3">
+
                                 <label asp-for="Department"
                                        class="form-label fw-bold">
                                     Department
@@ -59,7 +67,10 @@
                                 <select asp-for="Department"
                                         asp-items="Model.Departments"
                                         class="form-select"
-                                        id="Department">
+                                        id="Department"
+                                        data-bs-toggle="tooltip"
+                                        data-bs-placement="top"
+                                        title="Choose JHS or SHS. This determines the available grade levels">
 
                                     <option value="">Select Department</option>
                                 </select>
@@ -68,7 +79,9 @@
                                       class="text-danger"></span>
                             </div>
 
+                            <!-- GRADE LEVEL -->
                             <div class="col-md-6 mb-3">
+
                                 <label asp-for="GradeLevel"
                                        class="form-label fw-bold">
                                     Grade Level
@@ -77,7 +90,10 @@
                                 <select asp-for="GradeLevel"
                                         asp-items="Model.GradeLevels"
                                         class="form-select"
-                                        id="GradeLevel">
+                                        id="GradeLevel"
+                                        data-bs-toggle="tooltip"
+                                        data-bs-placement="top"
+                                        title="Select the grade level based on the chosen department">
 
                                     <option value="">Select Grade Level</option>
                                 </select>
@@ -91,7 +107,9 @@
                         <!-- SECTION AND ADVISER -->
                         <div class="row">
 
+                            <!-- SECTION NAME -->
                             <div class="col-md-6 mb-3">
+
                                 <label asp-for="SectionName"
                                        class="form-label fw-bold">
                                     Section Name
@@ -100,13 +118,18 @@
                                 <input asp-for="SectionName"
                                        class="form-control"
                                        id="SectionName"
-                                       placeholder="Enter section name" />
+                                       placeholder="Enter section name"
+                                       data-bs-toggle="tooltip"
+                                       data-bs-placement="top"
+                                       title="Enter the name of the class section" />
 
                                 <span asp-validation-for="SectionName"
                                       class="text-danger"></span>
                             </div>
 
+                            <!-- ADVISER -->
                             <div class="col-md-6 mb-3">
+
                                 <label asp-for="AdviserID"
                                        class="form-label fw-bold">
                                     Adviser
@@ -115,11 +138,15 @@
                                 <select asp-for="AdviserID"
                                         asp-items="Model.Advisers"
                                         class="form-select"
-                                        id="AdviserID">
+                                        id="AdviserID"
+                                        data-bs-toggle="tooltip"
+                                        data-bs-placement="top"
+                                        title="Select a teacher or choose No Adviser Assigned Yet">
 
                                     <option value="">
                                         No Adviser Assigned Yet
                                     </option>
+
                                 </select>
 
                                 <span asp-validation-for="AdviserID"
@@ -127,14 +154,19 @@
 
                                 <div id="previousAdviserMessage"
                                      class="form-text text-success"
-                                     style="display: none;">
+                                     style="display: none;"
+                                     data-bs-toggle="tooltip"
+                                     data-bs-placement="top"
+                                     title="This is the adviser previously assigned to this section">
                                 </div>
+
                             </div>
 
                         </div>
 
-                        <!-- OPTIONAL TIME SCHEDULE -->
+                        <!-- TIME SCHEDULE -->
                         <div class="mb-3">
+
                             <label asp-for="TimeScheduleId"
                                    class="form-label fw-bold">
                                 Time Schedule
@@ -143,11 +175,15 @@
                             <select asp-for="TimeScheduleId"
                                     asp-items="Model.AvailableTimeSchedules"
                                     class="form-select"
-                                    id="TimeScheduleId">
+                                    id="TimeScheduleId"
+                                    data-bs-toggle="tooltip"
+                                    data-bs-placement="top"
+                                    title="Optionally select a time schedule to assign to this class section">
 
                                 <option value="">
                                     No Time Schedule Assigned Yet
                                 </option>
+
                             </select>
 
                             <span asp-validation-for="TimeScheduleId"
@@ -158,6 +194,7 @@
                                 to the class section for all terms in the active school year.
                                 You can also assign or update it later.
                             </div>
+
                         </div>
 
                         <hr class="my-4" />
@@ -167,17 +204,25 @@
 
                             <a asp-controller="Class"
                                asp-action="Index"
-                               class="btn btn-secondary">
+                               class="btn btn-secondary"
+                               data-bs-toggle="tooltip"
+                               data-bs-placement="top"
+                               title="Cancel adding this class and return to Class Management">
 
                                 <i class="bi bi-arrow-left-circle"></i>
                                 Back
+
                             </a>
 
                             <button type="submit"
-                                    class="btn btn-success">
+                                    class="btn btn-success"
+                                    data-bs-toggle="tooltip"
+                                    data-bs-placement="top"
+                                    title="Save and create this new class section">
 
                                 <i class="bi bi-save"></i>
                                 Save Class
+
                             </button>
 
                         </div>
@@ -190,12 +235,45 @@
     </div>
 </div>
 
+
 @section Scripts {
 
     <partial name="_ValidationScriptsPartial" />
 
     <script>
-        document.addEventListener("DOMContentLoaded", function() {
+
+        document.addEventListener("DOMContentLoaded", function () {
+
+            // ======================================
+            // INITIALIZE BOOTSTRAP TOOLTIPS
+            // ======================================
+
+            function initializeTooltips(container) {
+
+                const tooltipTriggerList = container.querySelectorAll(
+                    '[data-bs-toggle="tooltip"]'
+                );
+
+                tooltipTriggerList.forEach(function (tooltipTriggerEl) {
+
+                    bootstrap.Tooltip.getOrCreateInstance(
+                        tooltipTriggerEl,
+                        {
+                            trigger: 'hover',
+                            placement: tooltipTriggerEl.getAttribute('data-bs-placement') || 'top'
+                        }
+                    );
+
+                });
+
+            }
+
+            initializeTooltips(document);
+
+
+            // ======================================
+            // GET ELEMENTS
+            // ======================================
 
             const departmentDropdown =
                 document.getElementById("Department");
@@ -216,12 +294,31 @@
                 document.getElementById("previousAdviserMessage");
 
 
+            // ======================================
+            // HIDE TOOLTIP
+            // ======================================
+
+            function hideTooltip(element) {
+
+                const tooltipInstance =
+                    bootstrap.Tooltip.getInstance(element);
+
+                if (tooltipInstance) {
+                    tooltipInstance.hide();
+                }
+
+            }
+
+
+            // ======================================
             // AUTOMATICALLY OPEN DROPDOWN
+            // ======================================
+
             function openDropdown(dropdown) {
 
                 if (!dropdown || dropdown.disabled) return;
 
-                setTimeout(function() {
+                setTimeout(function () {
 
                     dropdown.focus();
 
@@ -237,21 +334,29 @@
                     }
 
                 }, 150);
+
             }
 
 
+            // ======================================
             // AUTOMATICALLY FOCUS INPUT
+            // ======================================
+
             function focusInput(input) {
 
                 if (!input) return;
 
-                setTimeout(function() {
+                setTimeout(function () {
                     input.focus();
                 }, 150);
+
             }
 
 
+            // ======================================
             // STORE ORIGINAL GRADE OPTIONS
+            // ======================================
+
             const allGrades = Array.from(gradeDropdown.options)
                 .filter(option => option.value !== "")
                 .map(option => ({
@@ -260,12 +365,15 @@
                 }));
 
 
+            // ======================================
             // IDENTIFY DEPARTMENT
+            // ======================================
+
             function getDepartmentName() {
 
                 const selectedOption =
                     departmentDropdown.options[
-                    departmentDropdown.selectedIndex
+                        departmentDropdown.selectedIndex
                     ];
 
                 if (!selectedOption || !selectedOption.value) {
@@ -286,17 +394,18 @@
                     return "SHS";
                 }
 
-                // Supports numeric enum values:
-                // JHS = 0, SHS = 1
-
                 if (value === "0") return "JHS";
                 if (value === "1") return "SHS";
 
                 return "";
+
             }
 
 
+            // ======================================
             // FILTER GRADE LEVELS
+            // ======================================
+
             function filterGradeLevels() {
 
                 const department = getDepartmentName();
@@ -308,11 +417,12 @@
 
                     gradeDropdown.disabled = true;
                     return;
+
                 }
 
                 gradeDropdown.disabled = false;
 
-                allGrades.forEach(function(item) {
+                allGrades.forEach(function (item) {
 
                     const grade = parseInt(item.value, 10);
 
@@ -335,14 +445,19 @@
                         option.textContent = item.text;
 
                         gradeDropdown.appendChild(option);
+
                     }
 
                 });
+
             }
 
 
+            // ======================================
             // AUTOMATICALLY CAPITALIZE FIRST LETTER
-            sectionInput.addEventListener("input", function() {
+            // ======================================
+
+            sectionInput.addEventListener("input", function () {
 
                 const start = this.selectionStart;
                 const end = this.selectionEnd;
@@ -360,13 +475,14 @@
             });
 
 
+            // ======================================
             // PREVIOUS ADVISER
+            // ======================================
+
             async function getPreviousAdviser() {
 
                 const department = departmentDropdown.value;
-
                 const gradeLevel = gradeDropdown.value;
-
                 const sectionName = sectionInput.value.trim();
 
                 previousAdviserMessage.style.display = "none";
@@ -415,7 +531,9 @@
                                 "). You may change this selection.";
 
                             previousAdviserMessage.style.display = "block";
+
                         }
+
                     }
 
                 }
@@ -427,15 +545,22 @@
                     );
 
                 }
+
             }
 
 
+            // ======================================
             // INITIALIZE
+            // ======================================
+
             filterGradeLevels();
 
 
+            // ======================================
             // 1. DEPARTMENT -> GRADE LEVEL
-            departmentDropdown.addEventListener("change", function() {
+            // ======================================
+
+            departmentDropdown.addEventListener("change", function () {
 
                 filterGradeLevels();
 
@@ -451,8 +576,11 @@
             });
 
 
+            // ======================================
             // 2. GRADE LEVEL -> SECTION NAME
-            gradeDropdown.addEventListener("change", function() {
+            // ======================================
+
+            gradeDropdown.addEventListener("change", function () {
 
                 sectionInput.value = "";
                 adviserDropdown.value = "";
@@ -466,8 +594,11 @@
             });
 
 
+            // ======================================
             // 3. SECTION NAME -> ADVISER
-            sectionInput.addEventListener("blur", async function() {
+            // ======================================
+
+            sectionInput.addEventListener("blur", async function () {
 
                 if (!sectionInput.value.trim()) {
                     return;
@@ -480,28 +611,65 @@
             });
 
 
+            // ======================================
             // PRESS ENTER -> ADVISER
-            sectionInput.addEventListener("keydown", function(event) {
+            // ======================================
+
+            sectionInput.addEventListener("keydown", function (event) {
 
                 if (event.key === "Enter") {
 
                     event.preventDefault();
 
                     sectionInput.blur();
+
                 }
 
             });
 
 
-            // 4. ADVISER -> TIME SCHEDULE
-            adviserDropdown.addEventListener("change", function() {
+            // ======================================
+            // 4. ADVISER SELECTION
+            // ======================================
+
+            adviserDropdown.addEventListener("change", function () {
+
+                // This runs for BOTH:
+                // 1. Selecting a teacher
+                // 2. Selecting No Adviser Assigned Yet (empty value)
 
                 previousAdviserMessage.style.display = "none";
 
+                // Hide adviser tooltip
+                hideTooltip(adviserDropdown);
+
+                // Close adviser dropdown
+                adviserDropdown.blur();
+
+                // Automatically open Time Schedule dropdown
                 openDropdown(timeScheduleDropdown);
 
             });
 
+
+            // ======================================
+            // 5. TIME SCHEDULE SELECTION
+            // ======================================
+
+            timeScheduleDropdown.addEventListener("change", function () {
+
+                // Hide time schedule tooltip
+                hideTooltip(timeScheduleDropdown);
+
+                // Close dropdown and remove focus
+                timeScheduleDropdown.blur();
+
+                // Keep selected schedule value.
+                // Do not clear timeScheduleDropdown.value.
+
+            });
+
         });
+
     </script>
 }

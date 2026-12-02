@@ -1,4 +1,5 @@
-﻿@model CNHSworkloadAndClassSchedulingSystem.Models.ViewModels.AssignClassTimeScheduleViewModel
+﻿
+@model CNHSworkloadAndClassSchedulingSystem.Models.ViewModels.AssignClassTimeScheduleViewModel
 
 @{
     ViewData["Title"] = "Assign Class Time Schedule";
@@ -6,6 +7,10 @@
     var groupedClasses = Model.AvailableClassSections
         .GroupBy(c => c.GradeLevel)
         .OrderBy(g => g.Key);
+
+    var activeSchoolYear = Model.AvailableSchoolYears
+        .FirstOrDefault(x => x.Value == Model.SchoolYearID.ToString())?.Text
+        ?? "No active school year found";
 }
 
 <div class="container mt-4">
@@ -48,11 +53,14 @@
                                 Active School Year
                             </label>
 
-                            <div class="form-control bg-light">
-                                @(Model.AvailableSchoolYears
-                                    .FirstOrDefault(x => x.Value == Model.SchoolYearID.ToString())?.Text
-                                    ?? "No active school year found")
-                            </div>
+                            <input value="@activeSchoolYear"
+                                   class="form-control bg-secondary-subtle text-muted"
+                                   style="width:70%; cursor:not-allowed;"
+                                   readonly
+                                   tabindex="-1"
+                                   data-bs-toggle="tooltip"
+                                   data-bs-placement="right"
+                                   title="Displays the current active School Year" />
 
                             <div class="form-text">
                                 The active school year is automatically selected.
@@ -71,6 +79,9 @@
                             <select asp-for="Department"
                                     class="form-select"
                                     id="Department"
+                                    data-bs-toggle="tooltip"
+                                    data-bs-placement="right"
+                                    title="Select JHS or SHS to display its available class sections."
                                     onchange="loadDepartment(this.value)">
 
                                 <option value="">-- Select Department --</option>
@@ -95,7 +106,10 @@
                             <select asp-for="TimeScheduleId"
                                     asp-items="Model.AvailableTimeSchedules"
                                     class="form-select"
-                                    id="TimeScheduleId">
+                                    id="TimeScheduleId"
+                                    data-bs-toggle="tooltip"
+                                    data-bs-placement="right"
+                                    title="Choose the time schedule template to assign to the selected class sections.">
 
                                 <option value="">-- Select Time Schedule --</option>
 
@@ -186,7 +200,10 @@
                                                                        name="SelectedClassSectionIDs"
                                                                        value="@classSection.ClassSectionID"
                                                                        id="@checkboxId"
-                                                                       checked="@Model.SelectedClassSectionIDs.Contains(classSection.ClassSectionID)" />
+                                                                       checked="@Model.SelectedClassSectionIDs.Contains(classSection.ClassSectionID)"
+                                                                       data-bs-toggle="tooltip"
+                                                                       data-bs-placement="top"
+                                                                       title="Select this class section for schedule assignment." />
 
                                                                 <label class="form-check-label"
                                                                        for="@checkboxId">
@@ -264,7 +281,7 @@
                                     class="btn btn-success"
                                     data-bs-toggle="tooltip"
                                     data-bs-placement="top"
-                                    title="Assign the selected time schedule to the chosen classes"
+                                    title="Assign the selected time schedule to the chosen classes."
                                 @(Model.AvailableClassSections.Any() ? "" : "disabled")>
 
                                 <i class="bi bi-calendar-check"></i>
@@ -370,6 +387,18 @@
         }
 
 
+        // HIDE TOOLTIP
+        function hideTooltip(element) {
+
+            const tooltip =
+                bootstrap.Tooltip.getInstance(element);
+
+            if (tooltip) {
+                tooltip.hide();
+            }
+        }
+
+
         document.addEventListener("DOMContentLoaded", function() {
 
             const departmentDropdown =
@@ -379,37 +408,97 @@
                 document.getElementById("TimeScheduleId");
 
 
-            // BOOTSTRAP TOOLTIP HINTS ON BUTTONS ONLY
-            document.querySelectorAll(
-                'button[data-bs-toggle="tooltip"], a[data-bs-toggle="tooltip"]'
-            ).forEach(function(element) {
+            // =====================================
+            // BOOTSTRAP TOOLTIPS
+            // SAME BEHAVIOR AS EDIT TERM
+            // =====================================
 
-                new bootstrap.Tooltip(element);
+            const tooltipTriggerList =
+                document.querySelectorAll('[data-bs-toggle="tooltip"]');
+
+            tooltipTriggerList.forEach(function(element) {
+
+                const tooltip = new bootstrap.Tooltip(element, {
+                    trigger: 'manual'
+                });
+
+                // SHOW HINT WHEN FOCUSED
+                element.addEventListener("focus", function() {
+                    tooltip.show();
+                });
+
+                // HIDE HINT WHEN FOCUS IS REMOVED
+                element.addEventListener("blur", function() {
+                    tooltip.hide();
+                });
+
+                // SHOW HINT WHEN HOVERED
+                element.addEventListener("mouseenter", function() {
+                    tooltip.show();
+                });
+
+                // HIDE HINT WHEN MOUSE LEAVES
+                element.addEventListener("mouseleave", function() {
+                    tooltip.hide();
+                });
 
             });
 
 
-            // AFTER DEPARTMENT RELOAD -> TIME SCHEDULE
+            // =====================================
+            // AFTER DEPARTMENT RELOAD
+            // AUTOMATICALLY OPEN TIME SCHEDULE
+            // =====================================
+
             if (departmentDropdown && departmentDropdown.value) {
 
                 setTimeout(function() {
+
                     openDropdown(timeScheduleDropdown);
-                }, 300);
+
+                }, 500);
 
             }
 
 
+            // =====================================
             // TIME SCHEDULE -> FIRST CLASS CHECKBOX
-            timeScheduleDropdown.addEventListener("change", function() {
+            // =====================================
 
-                if (this.value) {
-                    focusFirstClass();
-                }
+            if (timeScheduleDropdown) {
 
-            });
+                timeScheduleDropdown.addEventListener("change", function() {
+
+                    hideTooltip(this);
+
+                    if (this.value) {
+                        focusFirstClass();
+                    }
+
+                });
+
+            }
 
 
+            // =====================================
+            // DEPARTMENT TOOLTIP
+            // =====================================
+
+            if (departmentDropdown) {
+
+                departmentDropdown.addEventListener("change", function() {
+
+                    hideTooltip(this);
+
+                });
+
+            }
+
+
+            // =====================================
             // CHECKBOX CHANGE -> UPDATE COUNT
+            // =====================================
+
             document.querySelectorAll(".class-checkbox")
                 .forEach(function(checkbox) {
 
@@ -421,7 +510,10 @@
                 });
 
 
+            // =====================================
             // INITIAL COUNT
+            // =====================================
+
             updateSelectedCount();
 
         });
