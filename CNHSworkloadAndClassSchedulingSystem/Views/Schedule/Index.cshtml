@@ -1,8 +1,120 @@
-﻿@model CNHSworkloadAndClassSchedulingSystem.Models.ViewModels.ScheduleManagementViewModel
+﻿
+@model CNHSworkloadAndClassSchedulingSystem.Models.ViewModels.ScheduleManagementViewModel
 
 @{
     ViewData["Title"] = "Schedule";
 }
+
+<style>
+    .print-header {
+        display: none;
+    }
+
+    @@media print {
+
+        @@page {
+            size: landscape;
+            margin: 12mm;
+        }
+
+        body {
+            background: white !important;
+            font-family: Arial, sans-serif;
+        }
+
+        body * {
+            visibility: hidden !important;
+        }
+
+        #timetableContainer,
+        #timetableContainer * {
+            visibility: visible !important;
+        }
+
+        #timetableContainer {
+            position: absolute !important;
+            left: 0 !important;
+            top: 0 !important;
+            width: 100% !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+
+        .print-header {
+            display: block !important;
+            visibility: visible !important;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .print-header * {
+            visibility: visible !important;
+        }
+
+        #timeScheduleInfo,
+        #timetableContainer > .d-flex {
+            display: none !important;
+        }
+
+        #timetableContainer .table-responsive {
+            overflow: visible !important;
+        }
+
+        #timetableContainer table {
+            width: 100% !important;
+            border-collapse: collapse !important;
+            page-break-inside: auto;
+        }
+
+        #timetableContainer thead {
+            display: table-header-group;
+        }
+
+        #timetableContainer tr {
+            page-break-inside: avoid;
+        }
+
+        #timetableContainer th,
+        #timetableContainer td {
+            border: 1px solid black !important;
+            color: black !important;
+            padding: 8px !important;
+            vertical-align: middle !important;
+        }
+
+        #timetableContainer thead th {
+            background-color: #e9ecef !important;
+            color: black !important;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        #timetableContainer .bg-primary,
+        #timetableContainer .bg-light {
+            background-color: #f1f1f1 !important;
+            color: black !important;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        #timetableContainer .text-muted {
+            color: black !important;
+        }
+
+        #timetableContainer .border-primary {
+            border-color: black !important;
+        }
+
+        #timetableContainer .rounded {
+            border-radius: 0 !important;
+        }
+
+        #timetableContainer .small {
+            font-size: 10px !important;
+        }
+    }
+</style>
+
 
 <div class="container mt-4">
 
@@ -102,9 +214,11 @@
                 </div>
 
             </form>
-            
-            <!-- Subject Offerings -->
-            <div class="mt-4 mb-4" id="subjectOfferingsContainer"
+
+
+            <!-- SUBJECT OFFERINGS -->
+            <div class="mt-4 mb-4"
+                 id="subjectOfferingsContainer"
                  style="display: none;">
 
                 <h5 class="fw-bold mb-3">
@@ -143,75 +257,143 @@
 
             </div>
 
-            
-<!-- Class Timetable -->
-<div id="timetableContainer" class="mt-4">
 
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <div>
-            <h5 class="fw-bold mb-1">
-                <i class="bi bi-calendar-week"></i>
-                Class Timetable
-            </h5>
+            <!-- CLASS TIMETABLE -->
+            <div id="timetableContainer" class="mt-4">
 
-            <div id="timeScheduleInfo" class="text-muted small">
-                Select a section and term to view the timetable.
+                <!-- PRINT HEADER -->
+                <div class="print-header">
+
+                    <h5 class="fw-bold mb-1">DEPED</h5>
+
+                    <h6 class="fw-bold mb-1">
+                        REPUBLIC OF THE PHILIPPINES
+                    </h6>
+
+                    <h6 class="fw-bold mb-1">
+                        DEPARTMENT OF EDUCATION
+                    </h6>
+
+                    <h5 class="fw-bold mb-3">
+                        CORELLA NATIONAL HIGH SCHOOL
+                    </h5>
+
+                    <hr />
+
+                    <h4 class="fw-bold mb-4">
+                        CLASS SCHEDULE
+                    </h4>
+
+                    <div class="text-start mb-3">
+
+                        <p class="mb-1">
+                            <strong>School Year:</strong>
+                            @await Component.InvokeAsync("CurrentSchoolYear")
+                        </p>
+
+                        <p class="mb-1">
+                            <strong>Grade Level:</strong>
+                            <span id="printGradeLevel">_______________</span>
+                        </p>
+
+                        <p class="mb-1">
+                            <strong>Section:</strong>
+                            <span id="printSection">_______________</span>
+                        </p>
+
+                        <p class="mb-1">
+                            <strong>Term:</strong>
+                            <span id="printTerm">_______________</span>
+                        </p>
+
+                    </div>
+
+                    <h5 class="fw-bold mt-4 mb-3">
+                        CLASS TIMETABLE
+                    </h5>
+
+                </div>
+
+
+                <!-- NORMAL TIMETABLE HEADING -->
+                <div class="d-flex justify-content-between align-items-center mb-3">
+
+                    <div>
+                        <h5 class="fw-bold mb-1">
+                            <i class="bi bi-calendar-week"></i>
+                            Class Timetable
+                        </h5>
+
+                        <div id="timeScheduleInfo" class="text-muted small">
+                            Select a section and term to view the timetable.
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <!-- TIMETABLE TABLE -->
+                <div class="table-responsive">
+
+                    <table class="table table-bordered text-center align-middle">
+
+                        <thead class="table-dark">
+                            <tr>
+                                <th style="min-width:130px;">Time</th>
+                                <th>Monday</th>
+                                <th>Tuesday</th>
+                                <th>Wednesday</th>
+                                <th>Thursday</th>
+                                <th>Friday</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="timetableBody">
+
+                            <tr>
+                                <td colspan="6" class="text-muted py-4">
+                                    Select a department, grade level, section,
+                                    and term to view the class schedule.
+                                </td>
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
             </div>
-        </div>
-    </div>
 
-    <div class="table-responsive">
 
-        <table class="table table-bordered text-center align-middle">
-
-            <thead class="table-dark">
-                <tr>
-                    <th style="min-width:130px;">Time</th>
-                    <th>Monday</th>
-                    <th>Tuesday</th>
-                    <th>Wednesday</th>
-                    <th>Thursday</th>
-                    <th>Friday</th>
-                </tr>
-            </thead>
-
-            <tbody id="timetableBody">
-                <tr>
-                    <td colspan="6" class="text-muted py-4">
-                        Select a department, grade level, section,
-                        and term to view the class schedule.
-                    </td>
-                </tr>
-            </tbody>
-
-        </table>
-
-    </div>
-
-</div>
-
+            <!-- PRINT BUTTON -->
             <div class="text-end mt-3">
+
                 <button type="button"
                         class="btn btn-secondary"
-                        onclick="window.print()"
+                        id="printScheduleButton"
                         data-bs-toggle="tooltip"
-                        title="Print schedule">
+                        title="Print class timetable">
 
                     <i class="bi bi-printer"></i>
                     Print
+
                 </button>
+
             </div>
 
         </div>
     </div>
 
 </div>
+
 
 @section Scripts {
 
     <script>
 
         document.addEventListener("DOMContentLoaded", function () {
+
             const subjectOfferingsContainer =
                 document.getElementById("subjectOfferingsContainer");
 
@@ -220,36 +402,137 @@
 
             const subjectOfferingsMessage =
                 document.getElementById("subjectOfferingsMessage");
-            const timetableBody = document.getElementById("timetableBody");
+
+            const timetableBody =
+                document.getElementById("timetableBody");
 
             const timeScheduleInfo =
                 document.getElementById("timeScheduleInfo");
 
-            // Initialize Bootstrap tooltips
+            const department =
+                document.getElementById("department");
+
+            const gradeLevel =
+                document.getElementById("gradeLevel");
+
+            const classSection =
+                document.getElementById("classSection");
+
+            const term =
+                document.getElementById("term");
+
+            const setScheduleButton =
+                document.getElementById("setScheduleButton");
+
+            const printGradeLevel =
+                document.getElementById("printGradeLevel");
+
+            const printSection =
+                document.getElementById("printSection");
+
+            const printTerm =
+                document.getElementById("printTerm");
+
+
+            // INITIALIZE BOOTSTRAP TOOLTIPS
             document.querySelectorAll('[data-bs-toggle="tooltip"]')
                 .forEach(function (element) {
                     new bootstrap.Tooltip(element);
                 });
 
-            const department = document.getElementById("department");
-            const gradeLevel = document.getElementById("gradeLevel");
-            const classSection = document.getElementById("classSection");
-            const term = document.getElementById("term");
-            const setScheduleButton =
-                document.getElementById("setScheduleButton");
 
+            // UPDATE PRINT INFORMATION
+            function updatePrintInformation() {
+
+                printGradeLevel.textContent =
+                    gradeLevel.options[gradeLevel.selectedIndex]?.text
+                    || "_______________";
+
+                printSection.textContent =
+                    classSection.options[classSection.selectedIndex]?.text
+                    || "_______________";
+
+                printTerm.textContent =
+                    term.options[term.selectedIndex]?.text
+                    || "_______________";
+
+            }
+
+
+            // PRINT ONLY CLASS TIMETABLE
+            document.getElementById("printScheduleButton")
+                .addEventListener("click", function () {
+
+                    if (!classSection.value || !term.value) {
+                        alert("Please select a section and term before printing.");
+                        return;
+                    }
+
+                    updatePrintInformation();
+
+                    window.print();
+
+                });
+
+
+            // RESET SECTIONS
             function resetSections() {
+
                 classSection.innerHTML =
                     '<option value="">Select Section</option>';
 
                 classSection.disabled = true;
+
                 setScheduleButton.disabled = true;
+
             }
+
+
+            // RESET SUBJECT OFFERINGS
+            function resetSubjectOfferings() {
+
+                subjectOfferingsContainer.style.display = "none";
+
+                subjectOfferingsBody.innerHTML = `
+                    <tr>
+                        <td colspan="4" class="text-center text-muted">
+                            Select a section and term.
+                        </td>
+                    </tr>
+                `;
+
+                subjectOfferingsMessage.textContent = "";
+
+            }
+
+
+            // RESET TIMETABLE
+            function resetTimetable() {
+
+                timeScheduleInfo.textContent =
+                    "Select a section and term to view the timetable.";
+
+                timetableBody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="text-muted py-4">
+                            No timetable selected.
+                        </td>
+                    </tr>
+                `;
+
+            }
+
+
             resetSubjectOfferings();
+
+
+            // LOAD SECTIONS
             async function loadSections() {
+
                 resetSections();
                 resetSubjectOfferings();
                 resetTimetable();
+
                 if (!department.value || !gradeLevel.value) {
                     return;
                 }
@@ -282,36 +565,33 @@
 
                     classSection.disabled = sections.length === 0;
 
+                    updatePrintInformation();
+
                 }
                 catch (error) {
+
                     console.error(error);
+
                     alert("Unable to load class sections. Please try again.");
+
                 }
+
             }
 
+
+            // UPDATE SET SCHEDULE BUTTON
             function updateSetScheduleButton() {
+
                 setScheduleButton.disabled =
                     !department.value ||
                     !gradeLevel.value ||
                     !classSection.value ||
                     !term.value;
-            }
-            
-            function resetSubjectOfferings() {
 
-                subjectOfferingsContainer.style.display = "none";
-
-                subjectOfferingsBody.innerHTML = `
-                    <tr>
-                        <td colspan="4" class="text-center text-muted">
-                            Select a section and term.
-                        </td>
-                    </tr>
-                `;
-
-                subjectOfferingsMessage.textContent = "";
             }
 
+
+            // LOAD SUBJECT OFFERINGS
             async function loadSubjectOfferings() {
 
                 resetSubjectOfferings();
@@ -361,6 +641,7 @@
                         `;
 
                         return;
+
                     }
 
                     offerings.forEach(function (item) {
@@ -369,12 +650,15 @@
 
                         row.innerHTML = `
                             <td>${escapeHtml(item.subjectName)}</td>
+
                             <td class="text-center">
                                 ${item.requiredMinutesPerWeek}
                             </td>
+
                             <td class="text-center">
                                 ${item.scheduledMinutes}
                             </td>
+
                             <td class="text-center">
                                 <span class="badge bg-secondary">
                                     ${escapeHtml(item.schedulingStatus)}
@@ -405,21 +689,9 @@
                 }
 
             }
-            
-            function resetTimetable() {
 
-                timeScheduleInfo.textContent =
-                    "Select a section and term to view the timetable.";
 
-                timetableBody.innerHTML = `
-                    <tr>
-                        <td colspan="6" class="text-muted py-4">
-                            No timetable selected.
-                        </td>
-                    </tr>
-                `;
-            }
-
+            // FORMAT TIME
             function formatTime(time) {
 
                 const parts = time.split(":");
@@ -432,8 +704,11 @@
                 hours = hours % 12 || 12;
 
                 return `${hours}:${minutes} ${period}`;
+
             }
 
+
+            // LOAD TIMETABLE
             async function loadTimetable() {
 
                 resetTimetable();
@@ -472,6 +747,7 @@
                         }
 
                         throw new Error("Unable to retrieve the time schedule.");
+
                     }
 
                     const schedule = await response.json();
@@ -492,13 +768,13 @@
                         `;
 
                         return;
+
                     }
 
                     schedule.timePeriods.forEach(function (item) {
 
                         const row = document.createElement("tr");
 
-                        // Assign the ID to EVERY time-period row
                         row.dataset.timePeriodId = item.timePeriodId;
 
                         const startTime = formatTime(item.startTime);
@@ -509,6 +785,7 @@
                             row.innerHTML = `
                                 <td class="fw-bold">
                                     ${startTime} - ${endTime}
+
                                     <div class="small text-muted">
                                         Period ${item.periodNumber}
                                     </div>
@@ -519,11 +796,13 @@
                                 </td>
                             `;
 
-                        } else {
+                        }
+                        else {
 
                             row.innerHTML = `
                                 <td class="fw-bold">
                                     ${startTime} - ${endTime}
+
                                     <div class="small text-muted">
                                         Period ${item.periodNumber}
                                     </div>
@@ -547,7 +826,8 @@
 
                     console.error(error);
 
-                    timeScheduleInfo.textContent = "Time schedule unavailable.";
+                    timeScheduleInfo.textContent =
+                        "Time schedule unavailable.";
 
                     timetableBody.innerHTML = `
                         <tr>
@@ -560,7 +840,9 @@
                 }
 
             }
-            
+
+
+            // LOAD SCHEDULE ENTRIES
             async function loadScheduleEntries() {
 
                 if (!classSection.value || !term.value) {
@@ -582,14 +864,13 @@
 
                     const entries = await response.json();
 
-                    // Find the timetable rows and populate their weekday cells
                     const rows = timetableBody.querySelectorAll("tr");
 
                     rows.forEach(function (row) {
 
                         const cells = row.querySelectorAll("td");
 
-                        // Skip break rows
+                        // SKIP BREAK ROWS
                         if (cells.length !== 6) {
                             return;
                         }
@@ -600,12 +881,13 @@
                             return;
                         }
 
-                        // Clear weekday cells before displaying entries
+                        // CLEAR EXISTING ENTRIES
                         for (let i = 1; i < cells.length; i++) {
                             cells[i].innerHTML = "";
                         }
 
                     });
+
 
                     const dayColumns = {
                         "Monday": 1,
@@ -615,17 +897,21 @@
                         "Friday": 5
                     };
 
+
                     entries.forEach(function (entry) {
 
-                        const columnIndex = dayColumns[entry.dayOfWeek];
+                        const columnIndex =
+                            dayColumns[entry.dayOfWeek];
 
                         if (!columnIndex) {
                             return;
                         }
 
                         const targetRow = Array.from(rows).find(function (row) {
+
                             return row.dataset.timePeriodId ==
                                 entry.timePeriodID;
+
                         });
 
                         if (!targetRow) {
@@ -657,33 +943,71 @@
 
                 }
                 catch (error) {
+
                     console.error(error);
+
                 }
 
             }
 
 
+            // ESCAPE HTML
             function escapeHtml(value) {
 
                 const element = document.createElement("div");
+
                 element.textContent = value ?? "";
 
                 return element.innerHTML;
+
             }
 
-            department.addEventListener("change", loadSections);
-            gradeLevel.addEventListener("change", loadSections);
-            classSection.addEventListener("change", function () {
-                updateSetScheduleButton();
-                loadSubjectOfferings();
-                loadTimetable().then(loadScheduleEntries);
-            });
-            term.addEventListener("change", function () {
-                updateSetScheduleButton();
-                loadSubjectOfferings();
-                loadTimetable().then(loadScheduleEntries);
+
+            // DEPARTMENT CHANGE
+            department.addEventListener("change", function () {
+
+                loadSections();
+                updatePrintInformation();
+
             });
 
+
+            // GRADE LEVEL CHANGE
+            gradeLevel.addEventListener("change", function () {
+
+                loadSections();
+                updatePrintInformation();
+
+            });
+
+
+            // SECTION CHANGE
+            classSection.addEventListener("change", function () {
+
+                updateSetScheduleButton();
+                updatePrintInformation();
+
+                loadSubjectOfferings();
+
+                loadTimetable().then(loadScheduleEntries);
+
+            });
+
+
+            // TERM CHANGE
+            term.addEventListener("change", function () {
+
+                updateSetScheduleButton();
+                updatePrintInformation();
+
+                loadSubjectOfferings();
+
+                loadTimetable().then(loadScheduleEntries);
+
+            });
+
+
+            // SET SCHEDULE BUTTON
             setScheduleButton.addEventListener("click", function () {
 
                 const params = new URLSearchParams({
@@ -696,6 +1020,7 @@
                     '?' + params.toString();
 
             });
+
 
         });
 

@@ -86,6 +86,9 @@
 
         <div class="card-body">
             <form asp-action="SetSchedule" method="post" id="setScheduleForm">
+                @*Wapa nahuman*@
+                @Html.AntiForgeryToken()
+                 @*.*@
 
                 <input type="hidden" asp-for="ClassSectionID" />
                 <input type="hidden" asp-for="TermID" />

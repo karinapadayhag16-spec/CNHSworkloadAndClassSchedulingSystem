@@ -6,6 +6,9 @@ using CNHSworkloadAndClassSchedulingSystem.Data;
 using CNHSworkloadAndClassSchedulingSystem.Models.Domain;
 using CNHSworkloadAndClassSchedulingSystem.Models.Enums;
 using CNHSworkloadAndClassSchedulingSystem.Models.ViewModels;
+using Microsoft.AspNetCore.Authorization;
+
+
 
 namespace CNHSworkloadAndClassSchedulingSystem.Controllers
 {

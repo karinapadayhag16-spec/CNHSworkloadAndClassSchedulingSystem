@@ -13,7 +13,11 @@
         <h2 class="fw-bold mb-0">
             Teacher Management
         </h2>
-
+                           
+                @if (User.Identity != null &&
+                     User.Identity.IsAuthenticated &&
+                     User.IsInRole("Admin"))
+                {
         <a asp-controller="Teacher"
            asp-action="AddTeacher"
            class="btn btn-primary"
@@ -25,7 +29,7 @@
             Add Teacher
 
         </a>
-
+                }
     </div>
 
     <!-- ACTIVE SCHOOL YEAR -->
