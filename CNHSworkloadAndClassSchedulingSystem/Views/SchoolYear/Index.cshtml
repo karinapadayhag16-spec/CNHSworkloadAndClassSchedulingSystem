@@ -1,5 +1,4 @@
-﻿
-@using CNHSworkloadAndClassSchedulingSystem.Models.Enums
+﻿@using CNHSworkloadAndClassSchedulingSystem.Models.Enums
 @model IEnumerable<CNHSworkloadAndClassSchedulingSystem.Models.Domain.SchoolYear>
 
 @{
@@ -36,7 +35,7 @@
                 <th width="80">#</th>
                 <th>School Year</th>
                 <th>Status</th>
-                <th width="150">Actions</th>
+                <th width="230">Actions</th>
             </tr>
 
         </thead>
@@ -86,40 +85,43 @@
                             }
                         </td>
 
-                        
+                        <!-- ACTION BUTTONS -->
                         <td>
+                            <div class="d-flex justify-content-center align-items-center gap-2 flex-nowrap">
 
-                            <a asp-controller="SchoolYear"
-                               asp-action="EditSchoolYear"
-                               asp-route-id="@schoolYear.SchoolYearId"
-                               class="btn btn-warning btn-sm"
-                               data-bs-toggle="tooltip"
-                               data-bs-placement="top"
-                               title="Edit this School Year">
-
-                                <i class="bi bi-pencil-square"></i>
-                                Edit
-
-                            </a>
-
-                            @if (schoolYear.Status == SchoolYearStatus.Setup)
-                            {
+                                <!-- Edit Button -->
                                 <a asp-controller="SchoolYear"
-                                   asp-action="SetupClassSections"
+                                   asp-action="EditSchoolYear"
                                    asp-route-id="@schoolYear.SchoolYearId"
-                                   class="btn btn-primary btn-sm"
+                                   class="btn btn-warning btn-sm text-nowrap"
                                    data-bs-toggle="tooltip"
                                    data-bs-placement="top"
-                                   title="Prepare class sections for this School Year">
+                                   title="Edit this School Year">
 
-                                    <i class="bi bi-diagram-3"></i>
-                                    Set Up Sections
+                                    <i class="bi bi-pencil-square"></i>
+                                    Edit
 
                                 </a>
-                            }
 
+                                <!-- Set Up Sections Button -->
+                                @if (schoolYear.Status == SchoolYearStatus.Setup)
+                                {
+                                    <a asp-controller="SchoolYear"
+                                       asp-action="SetupClassSections"
+                                       asp-route-id="@schoolYear.SchoolYearId"
+                                       class="btn btn-primary btn-sm text-nowrap"
+                                       data-bs-toggle="tooltip"
+                                       data-bs-placement="top"
+                                       title="Prepare class sections for this School Year">
+
+                                        <i class="bi bi-diagram-3"></i>
+                                        Set Up Sections
+
+                                    </a>
+                                }
+
+                            </div>
                         </td>
-
 
                     </tr>
 
@@ -129,14 +131,9 @@
             else
             {
                 <tr>
-
-                    <td colspan="4"
-                        class="text-muted py-4">
-
+                    <td colspan="4" class="text-muted py-4">
                         No school years have been added yet.
-
                     </td>
-
                 </tr>
             }
 
@@ -152,6 +149,7 @@
 
         document.addEventListener("DOMContentLoaded", function() {
 
+            // Enable Bootstrap Tooltips
             var tooltipTriggerList =
                 [].slice.call(
                     document.querySelectorAll('[data-bs-toggle="tooltip"]')
@@ -159,7 +157,9 @@
 
             tooltipTriggerList.forEach(function(tooltipTriggerEl) {
 
-                new bootstrap.Tooltip(tooltipTriggerEl);
+                new bootstrap.Tooltip(tooltipTriggerEl, {
+                    trigger: 'hover'
+                });
 
             });
 

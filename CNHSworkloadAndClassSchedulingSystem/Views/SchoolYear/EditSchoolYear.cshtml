@@ -1,16 +1,12 @@
-﻿
-@model CNHSworkloadAndClassSchedulingSystem.Models.ViewModels.AddSchoolYearViewModel
+﻿@model CNHSworkloadAndClassSchedulingSystem.Models.ViewModels.AddSchoolYearViewModel
 
 @{
     ViewData["Title"] = "Edit School Year";
 }
 
 <div class="container mt-4">
-
     <div class="row justify-content-center">
-
         <div class="col-lg-8">
-
             <div class="card shadow-lg border-0">
 
                 <div class="card-header bg-warning">
@@ -31,14 +27,15 @@
                              class="text-danger mb-3">
                         </div>
 
+                        <!-- Start Year -->
                         <div class="mb-3">
-
                             <label asp-for="StartYear" class="form-label">
                                 Start Year
                             </label>
 
                             <input asp-for="StartYear"
-                                   class="form-control"
+                                   id="StartYear"
+                                   class="form-control year-input"
                                    style="width:70%;"
                                    data-bs-toggle="tooltip"
                                    data-bs-placement="right"
@@ -47,17 +44,17 @@
                             <span asp-validation-for="StartYear"
                                   class="text-danger">
                             </span>
-
                         </div>
 
+                        <!-- End Year -->
                         <div class="mb-3">
-
                             <label asp-for="EndYear" class="form-label">
                                 End Year
                             </label>
 
                             <input asp-for="EndYear"
-                                   class="form-control"
+                                   id="EndYear"
+                                   class="form-control year-input"
                                    style="width:70%;"
                                    data-bs-toggle="tooltip"
                                    data-bs-placement="right"
@@ -66,9 +63,9 @@
                             <span asp-validation-for="EndYear"
                                   class="text-danger">
                             </span>
-
                         </div>
 
+                        <!-- School Year Status -->
                         <div class="mb-4">
                             <label class="form-label fw-bold">
                                 School Year Status
@@ -86,9 +83,11 @@
                             </div>
                         </div>
 
+                        <!-- Buttons -->
                         <div class="d-flex gap-2">
 
                             <button type="submit"
+                                    id="saveButton"
                                     class="btn btn-success"
                                     data-bs-toggle="tooltip"
                                     data-bs-placement="top"
@@ -96,7 +95,6 @@
 
                                 <i class="bi bi-save"></i>
                                 Save Changes
-
                             </button>
 
                             <a asp-action="Index"
@@ -107,7 +105,6 @@
 
                                 <i class="bi bi-arrow-left-circle"></i>
                                 Back
-
                             </a>
 
                         </div>
@@ -115,37 +112,170 @@
                     </form>
 
                 </div>
-
             </div>
-
         </div>
-
     </div>
-
 </div>
 
 @section Scripts {
 
     <partial name="_ValidationScriptsPartial" />
 
+    <style>
+
+        /* Highlight selected Save Changes button */
+        #saveButton.keyboard-highlight {
+            outline: 4px solid rgba(25, 135, 84, 0.35);
+            outline-offset: 3px;
+            box-shadow: 0 0 12px rgba(25, 135, 84, 0.5);
+            transform: scale(1.04);
+            transition: all 0.2s ease;
+        }
+
+        /* Highlight focused input */
+        .year-input:focus {
+            border: 2px solid #0d6efd;
+            box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.2);
+        }
+
+    </style>
+
     <script>
 
         document.addEventListener("DOMContentLoaded", function() {
 
-            // Enable Tooltips
-            var tooltipTriggerList =
-                [].slice.call(
-                    document.querySelectorAll('[data-bs-toggle="tooltip"]')
-                );
+            const form = document.getElementById("editSchoolYearForm");
 
-            tooltipTriggerList.forEach(function(tooltipTriggerEl) {
+            const startYear = document.getElementById("StartYear");
+            const endYear = document.getElementById("EndYear");
+            const saveButton = document.getElementById("saveButton");
 
-                new bootstrap.Tooltip(tooltipTriggerEl);
+
+            // =====================================
+            // BOOTSTRAP TOOLTIPS
+            // =====================================
+
+            const tooltipTriggerList =
+                document.querySelectorAll('[data-bs-toggle="tooltip"]');
+
+            tooltipTriggerList.forEach(function(element) {
+
+                const tooltip = new bootstrap.Tooltip(element, {
+                    trigger: 'manual'
+                });
+
+                // Show hint when selected
+                element.addEventListener("focus", function() {
+                    tooltip.show();
+                });
+
+                // Hide hint when no longer selected
+                element.addEventListener("blur", function() {
+                    tooltip.hide();
+                });
+
+                // Show hint when clicked
+                element.addEventListener("click", function() {
+                    tooltip.show();
+                });
+
+            });
+
+
+            // =====================================
+            // SAVE BUTTON HIGHLIGHT
+            // =====================================
+
+            function highlightSaveButton() {
+                saveButton.classList.add("keyboard-highlight");
+            }
+
+            function removeSaveHighlight() {
+                saveButton.classList.remove("keyboard-highlight");
+            }
+
+
+            // =====================================
+            // START YEAR -> END YEAR
+            // =====================================
+
+            startYear.addEventListener("keydown", function(event) {
+
+                if (event.key === "Enter") {
+
+                    event.preventDefault();
+
+                    endYear.focus();
+                    endYear.select();
+
+                }
+
+            });
+
+
+            // =====================================
+            // END YEAR -> SAVE BUTTON
+            // =====================================
+
+            endYear.addEventListener("keydown", function(event) {
+
+                if (event.key === "Enter") {
+
+                    event.preventDefault();
+
+                    saveButton.focus();
+                    highlightSaveButton();
+
+                }
+
+            });
+
+
+            // =====================================
+            // SAVE BUTTON HIGHLIGHT
+            // =====================================
+
+            saveButton.addEventListener("focus", function() {
+
+                highlightSaveButton();
+
+            });
+
+            saveButton.addEventListener("blur", function() {
+
+                removeSaveHighlight();
+
+            });
+
+
+            // =====================================
+            // ENTER -> SAVE FORM
+            // =====================================
+
+            saveButton.addEventListener("keydown", function(event) {
+
+                if (event.key === "Enter") {
+
+                    event.preventDefault();
+
+                    form.requestSubmit(saveButton);
+
+                }
+
+            });
+
+
+            // =====================================
+            // CLICK SAVE
+            // =====================================
+
+            saveButton.addEventListener("click", function() {
+
+                removeSaveHighlight();
 
             });
 
         });
 
     </script>
-
 }

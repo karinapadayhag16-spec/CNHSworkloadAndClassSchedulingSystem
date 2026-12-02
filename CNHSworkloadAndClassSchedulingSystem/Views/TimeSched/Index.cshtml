@@ -168,6 +168,7 @@
                                        asp-route-id="@schedule.TimeScheduleId"
                                        class="btn btn-info btn-sm text-white action-btn"
                                        data-bs-toggle="tooltip"
+                                       data-bs-placement="top"
                                        title="View Schedule">
 
                                         <i class="bi bi-eye"></i>
@@ -184,6 +185,7 @@
                                            asp-route-id="@schedule.TimeScheduleId"
                                            class="btn btn-warning btn-sm action-btn"
                                            data-bs-toggle="tooltip"
+                                           data-bs-placement="top"
                                            title="Edit Schedule">
 
                                             <i class="bi bi-pencil-square"></i>
@@ -200,6 +202,7 @@
                                             data-bs-target="#deleteScheduleModal"
                                             data-schedule-id="@schedule.TimeScheduleId"
                                             data-schedule-name="@schedule.ScheduleName"
+                                            data-bs-placement="top"
                                             title="Delete Schedule">
 
                                         <i class="bi bi-trash"></i>
@@ -369,10 +372,13 @@
 
         document.addEventListener("DOMContentLoaded", function() {
 
-            // ENABLE TOOLTIPS
+            // ENABLE BOOTSTRAP TOOLTIPS
+            // Includes buttons with both Modal and Tooltip functionality
             var tooltipTriggerList =
                 [].slice.call(
-                    document.querySelectorAll('[data-bs-toggle="tooltip"]')
+                    document.querySelectorAll(
+                        '[data-bs-toggle="tooltip"], [data-bs-toggle="modal"][title]'
+                    )
                 );
 
             tooltipTriggerList.forEach(function(tooltipTriggerEl) {

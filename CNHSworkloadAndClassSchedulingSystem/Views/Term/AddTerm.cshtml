@@ -7,26 +7,22 @@
 <div class="container mt-4">
 
     <div class="row justify-content-center">
-
         <div class="col-lg-8">
 
             <div class="card shadow-lg border-0">
 
                 <div class="card-header bg-primary">
-
                     <h3 class="mb-0 fw-bold text-white">
-
                         <i class="bi bi-plus-circle"></i>
                         Add Term
-
                     </h3>
-
                 </div>
 
                 <div class="card-body p-4">
 
                     <form asp-action="AddTerm"
-                          method="post">
+                          method="post"
+                          id="addTermForm">
 
                         @Html.AntiForgeryToken()
 
@@ -34,6 +30,7 @@
                              class="text-danger mb-3">
                         </div>
 
+                        <!-- Current School Year -->
                         <div class="mb-3">
 
                             <label class="form-label">
@@ -41,15 +38,17 @@
                             </label>
 
                             <input value="@Model.SchoolYearLabel"
-                                   class="form-control"
-                                   style="width:70%;"
+                                   class="form-control bg-secondary-subtle text-muted"
+                                   style="width:70%; cursor:not-allowed;"
                                    readonly
+                                   tabindex="-1"
                                    data-bs-toggle="tooltip"
                                    data-bs-placement="right"
                                    title="Displays the current active School Year" />
 
                         </div>
 
+                        <!-- Term Number -->
                         <div class="mb-3">
 
                             <label asp-for="TermNumber"
@@ -58,11 +57,12 @@
                             </label>
 
                             <input asp-for="TermNumber"
-                                   class="form-control"
-                                   style="width:70%;"
+                                   class="form-control bg-secondary-subtle text-muted"
+                                   style="width:70%; cursor:not-allowed;"
                                    min="1"
                                    max="100"
                                    readonly
+                                   tabindex="-1"
                                    data-bs-toggle="tooltip"
                                    data-bs-placement="right"
                                    title="Displays the next available Term Number" />
@@ -73,6 +73,7 @@
 
                         </div>
 
+                        <!-- Instructional Days -->
                         <div class="mb-3">
 
                             <label asp-for="InstructionalDays"
@@ -81,6 +82,7 @@
                             </label>
 
                             <input asp-for="InstructionalDays"
+                                   id="InstructionalDays"
                                    class="form-control"
                                    style="width:70%;"
                                    min="1"
@@ -96,9 +98,11 @@
 
                         </div>
 
+                        <!-- Buttons -->
                         <div class="d-flex gap-2">
 
                             <button type="submit"
+                                    id="saveButton"
                                     class="btn btn-success"
                                     data-bs-toggle="tooltip"
                                     data-bs-placement="top"
@@ -126,11 +130,9 @@
                     </form>
 
                 </div>
-
             </div>
 
         </div>
-
     </div>
 
 </div>
@@ -139,18 +141,147 @@
 
     <partial name="_ValidationScriptsPartial" />
 
+    <style>
+
+        /* Highlight Save button when selected */
+        #saveButton.keyboard-highlight {
+            outline: 4px solid rgba(25, 135, 84, 0.35);
+            outline-offset: 3px;
+            box-shadow: 0 0 12px rgba(25, 135, 84, 0.5);
+            transform: scale(1.04);
+            transition: all 0.2s ease;
+        }
+
+        /* Highlight editable input */
+        #InstructionalDays:focus {
+            border: 2px solid #0d6efd;
+            box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.2);
+        }
+
+    </style>
+
     <script>
 
         document.addEventListener("DOMContentLoaded", function() {
 
-            var tooltipTriggerList =
-                [].slice.call(
-                    document.querySelectorAll('[data-bs-toggle="tooltip"]')
-                );
+            const form = document.getElementById("addTermForm");
 
-            tooltipTriggerList.forEach(function(tooltipTriggerEl) {
+            const instructionalDays =
+                document.getElementById("InstructionalDays");
 
-                new bootstrap.Tooltip(tooltipTriggerEl);
+            const saveButton =
+                document.getElementById("saveButton");
+
+
+            // =====================================
+            // BOOTSTRAP TOOLTIPS
+            // =====================================
+
+            const tooltipTriggerList =
+                document.querySelectorAll('[data-bs-toggle="tooltip"]');
+
+            tooltipTriggerList.forEach(function(element) {
+
+                const tooltip = new bootstrap.Tooltip(element, {
+                    trigger: 'manual'
+                });
+
+                // Show hint when focused
+                element.addEventListener("focus", function() {
+                    tooltip.show();
+                });
+
+                // Hide hint when focus is removed
+                element.addEventListener("blur", function() {
+                    tooltip.hide();
+                });
+
+                // Show hint when hovered
+                element.addEventListener("mouseenter", function() {
+                    tooltip.show();
+                });
+
+                // Hide hint when mouse leaves
+                element.addEventListener("mouseleave", function() {
+                    tooltip.hide();
+                });
+
+            });
+
+
+            // =====================================
+            // SAVE BUTTON HIGHLIGHT
+            // =====================================
+
+            function highlightSaveButton() {
+                saveButton.classList.add("keyboard-highlight");
+            }
+
+            function removeSaveHighlight() {
+                saveButton.classList.remove("keyboard-highlight");
+            }
+
+
+            // =====================================
+            // INSTRUCTIONAL DAYS -> SAVE BUTTON
+            // =====================================
+
+            instructionalDays.addEventListener("keydown", function(event) {
+
+                if (event.key === "Enter") {
+
+                    event.preventDefault();
+
+                    saveButton.focus();
+
+                    highlightSaveButton();
+
+                }
+
+            });
+
+
+            // =====================================
+            // SAVE BUTTON FOCUS
+            // =====================================
+
+            saveButton.addEventListener("focus", function() {
+
+                highlightSaveButton();
+
+            });
+
+            saveButton.addEventListener("blur", function() {
+
+                removeSaveHighlight();
+
+            });
+
+
+            // =====================================
+            // ENTER -> SUBMIT FORM
+            // =====================================
+
+            saveButton.addEventListener("keydown", function(event) {
+
+                if (event.key === "Enter") {
+
+                    event.preventDefault();
+
+                    form.requestSubmit(saveButton);
+
+                }
+
+            });
+
+
+            // =====================================
+            // CLICK SAVE
+            // =====================================
+
+            saveButton.addEventListener("click", function() {
+
+                removeSaveHighlight();
 
             });
 

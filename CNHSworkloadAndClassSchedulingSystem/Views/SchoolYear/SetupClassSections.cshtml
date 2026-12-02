@@ -1,5 +1,4 @@
-﻿
-@model CNHSworkloadAndClassSchedulingSystem.Models.ViewModels.SchoolYearClassSectionSetupViewModel
+﻿@model CNHSworkloadAndClassSchedulingSystem.Models.ViewModels.SchoolYearClassSectionSetupViewModel
 
 @{
     ViewData["Title"] = "Set Up Class Sections";
@@ -37,24 +36,22 @@
                 </div>
             }
 
-            <form asp-action="SaveClassSections" method="post">
+            <form asp-action="SaveClassSections"
+                  method="post"
+                  id="setupSectionsForm">
 
                 @Html.AntiForgeryToken()
 
-                <input type="hidden"
-                       asp-for="SchoolYearID" />
+                <input type="hidden" asp-for="SchoolYearID" />
 
                 @if (Model.PreviousSchoolYearID.HasValue)
                 {
-                    <input type="hidden"
-                           asp-for="PreviousSchoolYearID" />
+                    <input type="hidden" asp-for="PreviousSchoolYearID" />
                 }
 
-                <input type="hidden"
-                       asp-for="SchoolYearLabel" />
+                <input type="hidden" asp-for="SchoolYearLabel" />
 
-                <input type="hidden"
-                       asp-for="PreviousSchoolYearLabel" />
+                <input type="hidden" asp-for="PreviousSchoolYearLabel" />
 
                 @if (Model.PreviousClassSections.Any())
                 {
@@ -66,18 +63,28 @@
                                 Available Previous Sections
                             </h5>
 
-                            <div>
+                            <div class="d-flex gap-2">
+
                                 <button type="button"
                                         class="btn btn-sm btn-outline-primary"
-                                        id="selectAll">
+                                        id="selectAll"
+                                        data-bs-toggle="tooltip"
+                                        data-bs-placement="top"
+                                        title="Select all available class sections">
+
                                     Select All
                                 </button>
 
                                 <button type="button"
                                         class="btn btn-sm btn-outline-secondary"
-                                        id="clearAll">
+                                        id="clearAll"
+                                        data-bs-toggle="tooltip"
+                                        data-bs-placement="top"
+                                        title="Unselect all class sections">
+
                                     Clear
                                 </button>
+
                             </div>
 
                         </div>
@@ -100,6 +107,7 @@
                                     @for (int i = 0; i < Model.PreviousClassSections.Count; i++)
                                     {
                                         <tr>
+
                                             <td class="text-center">
 
                                                 <input type="hidden"
@@ -115,7 +123,10 @@
                                                        asp-for="PreviousClassSections[i].SectionName" />
 
                                                 <input asp-for="PreviousClassSections[i].IsSelected"
-                                                       class="form-check-input section-checkbox" />
+                                                       class="form-check-input section-checkbox"
+                                                       data-bs-toggle="tooltip"
+                                                       data-bs-placement="right"
+                                                       title="Select this class section for reuse" />
 
                                             </td>
 
@@ -130,6 +141,7 @@
                                             <td>
                                                 @Model.PreviousClassSections[i].SectionName
                                             </td>
+
                                         </tr>
                                     }
 
@@ -153,13 +165,20 @@
                 <div class="d-flex gap-2">
 
                     <button type="submit"
-                            class="btn btn-success">
-                        <i class="bi bi-arrow-repeat"></i>
+                            class="btn btn-success"
+                            data-bs-toggle="tooltip"
+                            data-bs-placement="top"
+                            title="Continue to the next step using your selected sections">
+                        <i class="bi bi-arrow-right-circle"></i>
                         Continue
                     </button>
 
                     <a asp-action="Index"
-                       class="btn btn-secondary">
+                       class="btn btn-secondary"
+                       data-bs-toggle="tooltip"
+                       data-bs-placement="top"
+                       title="Return to the School Year list">
+
                         <i class="bi bi-arrow-left-circle"></i>
                         Back
                     </a>
@@ -169,27 +188,88 @@
             </form>
 
         </div>
-
     </div>
-
 </div>
 
 @section Scripts {
 
     <script>
 
-        document.addEventListener("DOMContentLoaded", function () {
+        document.addEventListener("DOMContentLoaded", function() {
 
-            const checkboxes =
-                document.querySelectorAll(".section-checkbox");
+            // =====================================
+            // BOOTSTRAP TOOLTIPS
+            // =====================================
 
-            document.getElementById("selectAll")?.addEventListener("click", function () {
-                checkboxes.forEach(checkbox => checkbox.checked = true);
+            const tooltipTriggerList =
+                document.querySelectorAll('[data-bs-toggle="tooltip"]');
+
+            tooltipTriggerList.forEach(function(element) {
+
+                const tooltip = new bootstrap.Tooltip(element, {
+                    trigger: 'manual'
+                });
+
+                // Show hint when focused
+                element.addEventListener("focus", function() {
+                    tooltip.show();
+                });
+
+                // Hide hint when focus is removed
+                element.addEventListener("blur", function() {
+                    tooltip.hide();
+                });
+
+                // Show hint when hovered
+                element.addEventListener("mouseenter", function() {
+                    tooltip.show();
+                });
+
+                // Hide hint when mouse leaves
+                element.addEventListener("mouseleave", function() {
+                    tooltip.hide();
+                });
+
             });
 
-            document.getElementById("clearAll")?.addEventListener("click", function () {
-                checkboxes.forEach(checkbox => checkbox.checked = false);
-            });
+
+            // =====================================
+            // SELECT ALL
+            // =====================================
+
+            const selectAllButton = document.getElementById("selectAll");
+            const clearAllButton = document.getElementById("clearAll");
+
+            const checkboxes = document.querySelectorAll(".section-checkbox");
+
+            if (selectAllButton) {
+
+                selectAllButton.addEventListener("click", function() {
+
+                    checkboxes.forEach(function(checkbox) {
+                        checkbox.checked = true;
+                    });
+
+                });
+
+            }
+
+
+            // =====================================
+            // CLEAR ALL
+            // =====================================
+
+            if (clearAllButton) {
+
+                clearAllButton.addEventListener("click", function() {
+
+                    checkboxes.forEach(function(checkbox) {
+                        checkbox.checked = false;
+                    });
+
+                });
+
+            }
 
         });
 

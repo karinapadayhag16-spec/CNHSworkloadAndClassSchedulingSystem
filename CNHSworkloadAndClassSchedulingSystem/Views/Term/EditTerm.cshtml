@@ -7,27 +7,23 @@
 <div class="container mt-4">
 
     <div class="row justify-content-center">
-
         <div class="col-lg-8">
 
             <div class="card shadow-lg border-0">
 
                 <div class="card-header bg-warning">
-
                     <h3 class="mb-0 fw-bold text-dark">
-
                         <i class="bi bi-pencil-square"></i>
                         Edit Term
-
                     </h3>
-
                 </div>
 
                 <div class="card-body p-4">
 
                     <form asp-action="EditTerm"
                           asp-route-id="@ViewBag.TermID"
-                          method="post">
+                          method="post"
+                          id="editTermForm">
 
                         @Html.AntiForgeryToken()
 
@@ -35,6 +31,7 @@
                              class="text-danger mb-3">
                         </div>
 
+                        <!-- Current School Year -->
                         <div class="mb-3">
 
                             <label class="form-label">
@@ -42,15 +39,17 @@
                             </label>
 
                             <input value="@Model.SchoolYearLabel"
-                                   class="form-control"
-                                   style="width:70%;"
+                                   class="form-control bg-secondary-subtle text-muted"
+                                   style="width:70%; cursor:not-allowed;"
                                    readonly
+                                   tabindex="-1"
                                    data-bs-toggle="tooltip"
                                    data-bs-placement="right"
                                    title="Displays the current active School Year" />
 
                         </div>
 
+                        <!-- Term Number -->
                         <div class="mb-3">
 
                             <label asp-for="TermNumber"
@@ -59,9 +58,10 @@
                             </label>
 
                             <input asp-for="TermNumber"
-                                   class="form-control"
-                                   style="width:70%;"
+                                   class="form-control bg-secondary-subtle text-muted"
+                                   style="width:70%; cursor:not-allowed;"
                                    readonly
+                                   tabindex="-1"
                                    data-bs-toggle="tooltip"
                                    data-bs-placement="right"
                                    title="Displays the selected Term Number" />
@@ -72,6 +72,7 @@
 
                         </div>
 
+                        <!-- Instructional Days -->
                         <div class="mb-3">
 
                             <label asp-for="InstructionalDays"
@@ -80,6 +81,7 @@
                             </label>
 
                             <input asp-for="InstructionalDays"
+                                   id="InstructionalDays"
                                    class="form-control"
                                    style="width:70%;"
                                    min="1"
@@ -94,9 +96,11 @@
 
                         </div>
 
+                        <!-- Buttons -->
                         <div class="d-flex gap-2">
 
                             <button type="submit"
+                                    id="updateButton"
                                     class="btn btn-success"
                                     data-bs-toggle="tooltip"
                                     data-bs-placement="top"
@@ -124,11 +128,9 @@
                     </form>
 
                 </div>
-
             </div>
 
         </div>
-
     </div>
 
 </div>
@@ -137,18 +139,147 @@
 
     <partial name="_ValidationScriptsPartial" />
 
+    <style>
+
+        /* Highlight Update button when selected */
+        #updateButton.keyboard-highlight {
+            outline: 4px solid rgba(25, 135, 84, 0.35);
+            outline-offset: 3px;
+            box-shadow: 0 0 12px rgba(25, 135, 84, 0.5);
+            transform: scale(1.04);
+            transition: all 0.2s ease;
+        }
+
+        /* Highlight editable input */
+        #InstructionalDays:focus {
+            border: 2px solid #0d6efd;
+            box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.2);
+        }
+
+    </style>
+
     <script>
 
         document.addEventListener("DOMContentLoaded", function() {
 
-            var tooltipTriggerList =
-                [].slice.call(
-                    document.querySelectorAll('[data-bs-toggle="tooltip"]')
-                );
+            const form = document.getElementById("editTermForm");
 
-            tooltipTriggerList.forEach(function(tooltipTriggerEl) {
+            const instructionalDays =
+                document.getElementById("InstructionalDays");
 
-                new bootstrap.Tooltip(tooltipTriggerEl);
+            const updateButton =
+                document.getElementById("updateButton");
+
+
+            // =====================================
+            // BOOTSTRAP TOOLTIPS
+            // =====================================
+
+            const tooltipTriggerList =
+                document.querySelectorAll('[data-bs-toggle="tooltip"]');
+
+            tooltipTriggerList.forEach(function(element) {
+
+                const tooltip = new bootstrap.Tooltip(element, {
+                    trigger: 'manual'
+                });
+
+                // Show hint when focused
+                element.addEventListener("focus", function() {
+                    tooltip.show();
+                });
+
+                // Hide hint when focus is removed
+                element.addEventListener("blur", function() {
+                    tooltip.hide();
+                });
+
+                // Show hint when hovered
+                element.addEventListener("mouseenter", function() {
+                    tooltip.show();
+                });
+
+                // Hide hint when mouse leaves
+                element.addEventListener("mouseleave", function() {
+                    tooltip.hide();
+                });
+
+            });
+
+
+            // =====================================
+            // UPDATE BUTTON HIGHLIGHT
+            // =====================================
+
+            function highlightUpdateButton() {
+                updateButton.classList.add("keyboard-highlight");
+            }
+
+            function removeUpdateHighlight() {
+                updateButton.classList.remove("keyboard-highlight");
+            }
+
+
+            // =====================================
+            // INSTRUCTIONAL DAYS -> UPDATE BUTTON
+            // =====================================
+
+            instructionalDays.addEventListener("keydown", function(event) {
+
+                if (event.key === "Enter") {
+
+                    event.preventDefault();
+
+                    updateButton.focus();
+
+                    highlightUpdateButton();
+
+                }
+
+            });
+
+
+            // =====================================
+            // UPDATE BUTTON FOCUS
+            // =====================================
+
+            updateButton.addEventListener("focus", function() {
+
+                highlightUpdateButton();
+
+            });
+
+            updateButton.addEventListener("blur", function() {
+
+                removeUpdateHighlight();
+
+            });
+
+
+            // =====================================
+            // ENTER -> SUBMIT FORM
+            // =====================================
+
+            updateButton.addEventListener("keydown", function(event) {
+
+                if (event.key === "Enter") {
+
+                    event.preventDefault();
+
+                    form.requestSubmit(updateButton);
+
+                }
+
+            });
+
+
+            // =====================================
+            // CLICK UPDATE
+            // =====================================
+
+            updateButton.addEventListener("click", function() {
+
+                removeUpdateHighlight();
 
             });
 
