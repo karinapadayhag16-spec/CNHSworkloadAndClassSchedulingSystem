@@ -16,6 +16,7 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
             _userManager = userManager;
         }
         [HttpGet]
+        [AllowAnonymous]
         public IActionResult LogIn(string? returnUrl = null)
         {
             if (User.Identity?.IsAuthenticated ?? true)
@@ -26,6 +27,7 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
         }
 
         [HttpPost]
+        [AllowAnonymous]
         public async Task<IActionResult> LogIn(LoginViewModel model)
         {
             if (!ModelState.IsValid)
@@ -63,6 +65,7 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
         }
 
         [HttpGet]
+        [AllowAnonymous]
         public IActionResult Register()
         {
             return RedirectToAction("AddUsers", "UserSetting");

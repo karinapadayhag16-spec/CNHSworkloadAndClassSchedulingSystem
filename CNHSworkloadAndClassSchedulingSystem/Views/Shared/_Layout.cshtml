@@ -1,4 +1,5 @@
-﻿<!DOCTYPE html>
+﻿
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -12,6 +13,7 @@
 
 <body>
 
+    <!-- HEADER -->
     <header class="bg-maroon thin-border"
             style="position:fixed; top:0; left:0; right:0; z-index:1030; height:60px;">
 
@@ -38,7 +40,6 @@
             <div class="current-school-year">
 
                 <i class="bi bi-calendar3"></i>
-
                 Current Year:
 
                 <strong>
@@ -51,8 +52,10 @@
 
     </header>
 
+
     <div class="d-flex" style="margin-top:60px;">
 
+        <!-- SIDEBAR -->
         <nav class="sidebar bg-light border-end thin-border d-flex flex-column"
              style="width:220px;
             height:calc(100vh - 60px);
@@ -64,6 +67,41 @@
 
             <ul class="nav flex-column flex-grow-1">
 
+                <!-- USER GREETING -->
+                @if (User.Identity != null && User.Identity.IsAuthenticated)
+                {
+                    <li class="nav-item mb-4">
+
+                        <div class="bg-white border rounded-3 shadow-sm px-3 py-3 text-start">
+
+                            <div class="d-flex align-items-center">
+
+                                <i class="bi bi-emoji-smile-fill text-primary fs-2 me-3"></i>
+
+                                <div>
+                                    <h6 class="fw-bold mb-0">
+
+                                        @if (User.IsInRole("Admin"))
+                                        {
+                                            <span>Welcome, Admin! 😊</span>
+                                        }
+                                        else
+                                        {
+                                            <span>Welcome, @User.Identity.Name! 😊</span>
+                                        }
+
+                                    </h6>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </li>
+                }
+
+
+                <!-- DASHBOARD -->
                 <li class="nav-item mb-2">
                     <a class="nav-link fw-semibold @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Home" ? "active" : "")"
                        asp-controller="Home"
@@ -78,34 +116,46 @@
                     </a>
                 </li>
 
-                <li class="nav-item mb-2">
-                    <a class="nav-link fw-semibold @(ViewContext.RouteData.Values["Controller"]?.ToString() == "SchoolYear" ? "active" : "")"
-                       asp-controller="SchoolYear"
-                       asp-action="Index"
-                       data-bs-toggle="tooltip"
-                       data-bs-placement="right"
-                       title="Manage School Years">
 
-                        <i class="bi bi-calendar3 me-2"></i>
-                        School Years
+                <!-- SCHOOL YEARS - ADMIN ONLY -->
+                @if (User.Identity != null && User.Identity.IsAuthenticated && User.IsInRole("Admin"))
+                {
+                    <li class="nav-item mb-2">
+                        <a class="nav-link fw-semibold @(ViewContext.RouteData.Values["Controller"]?.ToString() == "SchoolYear" ? "active" : "")"
+                           asp-controller="SchoolYear"
+                           asp-action="Index"
+                           data-bs-toggle="tooltip"
+                           data-bs-placement="right"
+                           title="Manage School Years">
 
-                    </a>
-                </li>
+                            <i class="bi bi-calendar3 me-2"></i>
+                            School Years
 
-                <li class="nav-item mb-2">
-                    <a class="nav-link fw-semibold @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Term" ? "active" : "")"
-                       asp-controller="Term"
-                       asp-action="Index"
-                       data-bs-toggle="tooltip"
-                       data-bs-placement="right"
-                       title="Manage Academic Terms">
+                        </a>
+                    </li>
+                }
 
-                        <i class="bi bi-calendar2 me-2"></i>
-                        Terms
 
-                    </a>
-                </li>
+                <!-- TERMS - ADMIN ONLY -->
+                @if (User.Identity != null && User.Identity.IsAuthenticated && User.IsInRole("Admin"))
+                {
+                    <li class="nav-item mb-2">
+                        <a class="nav-link fw-semibold @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Term" ? "active" : "")"
+                           asp-controller="Term"
+                           asp-action="Index"
+                           data-bs-toggle="tooltip"
+                           data-bs-placement="right"
+                           title="Manage Academic Terms">
 
+                            <i class="bi bi-calendar2 me-2"></i>
+                            Terms
+
+                        </a>
+                    </li>
+                }
+
+
+                <!-- TIME SCHEDULE -->
                 <li class="nav-item mb-2">
                     <a class="nav-link fw-semibold @(ViewContext.RouteData.Values["Controller"]?.ToString() == "TimeSched" ? "active" : "")"
                        asp-controller="TimeSched"
@@ -120,19 +170,20 @@
                     </a>
                 </li>
 
-                
+
+                <!-- CLASS SECTIONS -->
                 <li class="nav-item mb-2">
 
                     <a class="nav-link fw-semibold d-flex justify-content-between align-items-center
                         @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Class" ||
-                          ViewContext.RouteData.Values["Controller"]?.ToString() == "SubjectOffering"
-                          ? "active" : "")"
+                         ViewContext.RouteData.Values["Controller"]?.ToString() == "SubjectOffering"
+                         ? "active" : "")"
                        data-bs-toggle="collapse"
                        href="#classMenu"
                        role="button"
                        aria-expanded="@(ViewContext.RouteData.Values["Controller"]?.ToString() == "Class" ||
-                                        ViewContext.RouteData.Values["Controller"]?.ToString() == "SubjectOffering"
-                                        ? "true" : "false")"
+                                                               ViewContext.RouteData.Values["Controller"]?.ToString() == "SubjectOffering"
+                                                               ? "true" : "false")"
                        aria-controls="classMenu">
 
                         <span>
@@ -184,9 +235,10 @@
 
                     </div>
 
-</li>
+                </li>
 
 
+                <!-- TEACHERS -->
                 <li class="nav-item mb-2">
 
                     <a class="nav-link fw-semibold d-flex justify-content-between align-items-center
@@ -196,7 +248,9 @@
                        data-bs-toggle="collapse"
                        href="#teacherMenu"
                        role="button"
-                       aria-expanded="false"
+                       aria-expanded="@(ViewContext.RouteData.Values["Controller"]?.ToString() == "Teacher" ||
+                                                               ViewContext.RouteData.Values["Controller"]?.ToString() == "AncillaryDuty"
+                                                               ? "true" : "false")"
                        aria-controls="teacherMenu">
 
                         <span>
@@ -230,38 +284,46 @@
 
                             </li>
 
-                            <li class="nav-item mb-2">
+                            <!-- ANCILLARY DUTIES - ADMIN ONLY -->
+                            @if (User.Identity != null && User.Identity.IsAuthenticated && User.IsInRole("Admin"))
+                            {
+                                <li class="nav-item mb-2">
 
-                                <a class="nav-link fw-semibold
-                                    @(ViewContext.RouteData.Values["Controller"]?.ToString() == "AncillaryDuty" ? "active" : "")"
-                                   asp-controller="AncillaryDuty"
-                                   asp-action="Index">
+                                    <a class="nav-link fw-semibold
+                                        @(ViewContext.RouteData.Values["Controller"]?.ToString() == "AncillaryDuty" ? "active" : "")"
+                                       asp-controller="AncillaryDuty"
+                                       asp-action="Index">
 
-                                    <i class="bi bi-list-task me-2"></i>
-                                    Ancillary Duties
+                                        <i class="bi bi-list-task me-2"></i>
+                                        Ancillary Duties
 
-                                </a>
+                                    </a>
 
-                            </li>
+                                </li>
+                            }
 
                         </ul>
 
                     </div>
 
-                </li>   
+                </li>
 
-                
+
+                <!-- SUBJECTS -->
                 <li class="nav-item mb-2">
 
                     <a class="nav-link fw-semibold d-flex justify-content-between align-items-center
                         @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Subject" ||
-                          ViewContext.RouteData.Values["Controller"]?.ToString() == "SubjectArea"|| 
-                          ViewContext.RouteData.Values["Controller"]?.ToString() == "PreferredSubjectTeacher"
-                          ? "active" : "")"
+                         ViewContext.RouteData.Values["Controller"]?.ToString() == "SubjectArea" ||
+                         ViewContext.RouteData.Values["Controller"]?.ToString() == "PreferredSubjectTeacher"
+                         ? "active" : "")"
                        data-bs-toggle="collapse"
                        href="#subjectMenu"
                        role="button"
-                       aria-expanded="false"
+                       aria-expanded="@(ViewContext.RouteData.Values["Controller"]?.ToString() == "Subject" ||
+                                                               ViewContext.RouteData.Values["Controller"]?.ToString() == "SubjectArea" ||
+                                                               ViewContext.RouteData.Values["Controller"]?.ToString() == "PreferredSubjectTeacher"
+                                                               ? "true" : "false")"
                        aria-controls="subjectMenu">
 
                         <span>
@@ -275,7 +337,7 @@
 
                     <div class="collapse
                         @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Subject" ||
-                          ViewContext.RouteData.Values["Controller"]?.ToString() == "SubjectArea"||
+                          ViewContext.RouteData.Values["Controller"]?.ToString() == "SubjectArea" ||
                           ViewContext.RouteData.Values["Controller"]?.ToString() == "PreferredSubjectTeacher"
                           ? "show" : "")"
                          id="subjectMenu">
@@ -296,19 +358,24 @@
 
                             </li>
 
-                            <li class="nav-item mb-2">
+                            <!-- SUBJECT AREAS - ADMIN ONLY -->
+                            @if (User.Identity != null && User.Identity.IsAuthenticated && User.IsInRole("Admin"))
+                            {
+                                <li class="nav-item mb-2">
 
-                                <a class="nav-link fw-semibold
-                                    @(ViewContext.RouteData.Values["Controller"]?.ToString() == "SubjectArea" ? "active" : "")"
-                                   asp-controller="SubjectArea"
-                                   asp-action="Index">
+                                    <a class="nav-link fw-semibold
+                                        @(ViewContext.RouteData.Values["Controller"]?.ToString() == "SubjectArea" ? "active" : "")"
+                                       asp-controller="SubjectArea"
+                                       asp-action="Index">
 
-                                    <i class="bi bi-collection me-2"></i>
-                                    Subject Areas
+                                        <i class="bi bi-collection me-2"></i>
+                                        Subject Areas
 
-                                </a>
+                                    </a>
 
-                            </li>
+                                </li>
+                            }
+
                             <li class="nav-item mb-2">
 
                                 <a class="nav-link fw-semibold
@@ -330,6 +397,7 @@
                 </li>
 
 
+                <!-- SCHEDULE -->
                 <li class="nav-item mb-2">
                     <a class="nav-link fw-semibold @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Schedule" ? "active" : "")"
                        asp-controller="Schedule"
@@ -344,22 +412,31 @@
                     </a>
                 </li>
 
-                <li class="nav-item mb-2">
-                    <a class="nav-link fw-semibold @(ViewContext.RouteData.Values["Controller"]?.ToString() == "UserSetting" ? "active" : "")"
-                       asp-controller="UserSetting"
-                       asp-action="Index"
-                       data-bs-toggle="tooltip"
-                       data-bs-placement="right"
-                       title="Manage User Settings">
 
-                        <i class="bi bi-gear me-2"></i>
-                        User Setting
+                <!-- USER SETTING - ADMIN ONLY -->
+                @if (User.Identity != null && User.Identity.IsAuthenticated && User.IsInRole("Admin"))
+                {
+                    <li class="nav-item mb-2">
 
-                    </a>
-                </li>
+                        <a class="nav-link fw-semibold @(ViewContext.RouteData.Values["Controller"]?.ToString() == "UserSetting" ? "active" : "")"
+                           asp-controller="UserSetting"
+                           asp-action="Index"
+                           data-bs-toggle="tooltip"
+                           data-bs-placement="right"
+                           title="Manage User Settings">
+
+                            <i class="bi bi-gear me-2"></i>
+                            User Setting
+
+                        </a>
+
+                    </li>
+                }
 
             </ul>
 
+
+            <!-- LOGOUT -->
             <div class="mb-xl-5">
 
                 <form asp-controller="Account"
@@ -383,6 +460,8 @@
 
         </nav>
 
+
+        <!-- MAIN CONTENT -->
         <div class="flex-grow-1 p-4"
              style="margin-left:220px;">
 
@@ -394,6 +473,8 @@
 
     </div>
 
+
+    <!-- FOOTER -->
     <footer class="border-top footer text-muted p-3 text-center"
             style="margin-left:220px; margin-top:60px;">
 
@@ -403,21 +484,21 @@
 
     </footer>
 
+
+    <!-- SCRIPTS -->
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
 
     <script>
-            document.addEventListener("DOMContentLoaded", function() {
+            document.addEventListener("DOMContentLoaded", function () {
 
                 var tooltipTriggerList =
                     [].slice.call(
                         document.querySelectorAll('[data-bs-toggle="tooltip"]')
                     );
 
-                tooltipTriggerList.forEach(function(tooltipTriggerEl) {
-
+                tooltipTriggerList.forEach(function (tooltipTriggerEl) {
                     new bootstrap.Tooltip(tooltipTriggerEl);
-
                 });
 
             });

@@ -1,6 +1,8 @@
 using CNHSworkloadAndClassSchedulingSystem.Data;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Mvc.Authorization;
 
 namespace CNHSworkloadAndClassSchedulingSystem
 {
@@ -11,10 +13,17 @@ namespace CNHSworkloadAndClassSchedulingSystem
             var builder = WebApplication.CreateBuilder(args);
 
             // Add services to the container.
-            builder.Services.AddControllersWithViews();
+            builder.Services.AddControllersWithViews(options =>
+            {
+                options.Filters.Add(new AuthorizeFilter(
+                    new AuthorizationPolicyBuilder()
+                        .RequireRole("Admin", "MasterTeachers")
+                        .Build()));
+            });
 
             builder.Services.AddDbContext<Data.ApplicationDbContext>(options =>
-                options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+                options.UseSqlServer(
+                    builder.Configuration.GetConnectionString("DefaultConnection")));
 
             builder.Services.AddIdentity<Models.Domain.ApplicationUser, Microsoft.AspNetCore.Identity.IdentityRole>()
                 .AddEntityFrameworkStores<Data.ApplicationDbContext>()
@@ -51,5 +60,6 @@ namespace CNHSworkloadAndClassSchedulingSystem
 
             app.Run();
         }
+
     }
 }
