@@ -34,6 +34,14 @@ namespace CNHSworkloadAndClassSchedulingSystem
 
             var app = builder.Build();
 
+            // Apply all pending EF Core migrations before Identity initialization.
+            // This also creates the database when it does not exist yet.
+            using (var scope = app.Services.CreateScope())
+            {
+                var dbContext = scope.ServiceProvider.GetRequiredService<Data.ApplicationDbContext>();
+                await dbContext.Database.MigrateAsync();
+            }
+
             await DbInitializer.InitializeAsync(app.Services);
 
             // Configure the HTTP request pipeline.
