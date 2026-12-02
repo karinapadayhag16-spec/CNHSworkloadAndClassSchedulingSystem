@@ -1,0 +1,168 @@
+﻿@model CNHSworkloadAndClassSchedulingSystem.Models.ViewModels.TeacherProgramViewModel
+
+@{
+    ViewData["Title"] = "Teacher's Program";
+}
+
+<div class="container-fluid">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>
+                <i class="bi bi-person-lines-fill"></i>
+                Teacher's Program
+            </h2>
+            <p class="text-muted mb-0">
+                View a teacher's weekly teaching schedule.
+            </p>
+        </div>
+
+        <a asp-controller="Schedule"
+           asp-action="Index"
+           class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i>
+            Back to Schedule Management
+        </a>
+    </div>
+
+    <!-- Teacher and Term Selection -->
+    <div class="card mb-4">
+        <div class="card-body">
+
+            <form asp-controller="Schedule"
+                  asp-action="TeacherProgram"
+                  method="get">
+
+                <div class="row align-items-end">
+
+                    <div class="col-md-5 mb-3">
+                        <label asp-for="TeacherID"
+                               class="form-label">
+                            Select Teacher
+                        </label>
+
+                        <select asp-for="TeacherID"
+                                asp-items="Model.Teachers"
+                                class="form-select">
+                            <option value="">-- Select Teacher --</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label asp-for="TermID"
+                               class="form-label">
+                            Select Term
+                        </label>
+
+                        <select asp-for="TermID"
+                                asp-items="Model.Terms"
+                                class="form-select">
+                            <option value="">-- Select Term --</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+                        <button type="submit"
+                                class="btn btn-primary w-100">
+                            <i class="bi bi-search"></i>
+                            View Program
+                        </button>
+                    </div>
+
+                </div>
+            </form>
+
+        </div>
+    </div>
+
+    @if (Model.TeacherID.HasValue && Model.TermID.HasValue)
+    {
+        <div class="card">
+
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">
+                    Weekly Teaching Program
+                </h5>
+            </div>
+
+            <div class="card-body">
+
+                <h5>@Model.TeacherName</h5>
+                <p class="text-muted">
+                    Term @Model.TermID
+                </p>
+
+                @if (!Model.Periods.Any())
+                {
+                    <div class="alert alert-info">
+                        No assigned time periods were found for this term.
+                    </div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+
+                        <table class="table table-bordered text-center align-middle">
+
+                            <thead class="table-dark">
+                                <tr>
+                                    <th style="min-width: 140px;">
+                                        Time
+                                    </th>
+                                    <th>Monday</th>
+                                    <th>Tuesday</th>
+                                    <th>Wednesday</th>
+                                    <th>Thursday</th>
+                                    <th>Friday</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                @foreach (var period in Model.Periods)
+                                {
+                                    <tr>
+                                        <td>
+                                            <strong>
+                                                @period.StartTime.ToString(@"hh\:mm")
+                                                -
+                                                @period.EndTime.ToString(@"hh\:mm")
+                                            </strong>
+                                        </td>
+
+                                        @foreach (var cell in period.Cells)
+                                        {
+                                            <td>
+                                                @if (!string.IsNullOrEmpty(cell.SubjectName))
+                                                {
+                                                    <strong>
+                                                        @cell.SubjectName
+                                                    </strong>
+
+                                                    <br />
+
+                                                    <small class="text-muted">
+                                                        @cell.Department
+                                                        - Grade @cell.GradeLevel
+                                                        - @cell.SectionName
+                                                    </small>
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted">—</span>
+                                                }
+                                            </td>
+                                        }
+                                    </tr>
+                                }
+                            </tbody>
+
+                        </table>
+
+                    </div>
+                }
+
+            </div>
+        </div>
+    }
+
+</div>

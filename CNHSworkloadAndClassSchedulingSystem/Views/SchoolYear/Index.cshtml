@@ -12,6 +12,12 @@
         <h2 class="fw-bold">
             School Year Management
         </h2>
+        <a asp-controller="SchoolYear"
+           asp-action="ScheduleHistory"
+           class="btn btn-outline-primary">
+            <i class="bi bi-clock-history"></i>
+            Schedule History
+        </a>
 
         <a asp-controller="SchoolYear"
            asp-action="AddSchoolYear"
@@ -119,7 +125,36 @@
 
                                     </a>
                                 }
+                                @if (schoolYear.Status == SchoolYearStatus.Setup)
+                                    {
+                                        <form asp-action="ActivateSchoolYear"
+                                              asp-route-id="@schoolYear.SchoolYearId"
+                                              method="post"
+                                              class="d-inline"
+                                              onsubmit="return confirm('Are you sure you want to activate this school year?');">
 
+                                            @Html.AntiForgeryToken()
+
+                                            <button type="submit" class="btn btn-success btn-sm">
+                                                Activate
+                                            </button>
+                                        </form>
+                                    }
+                                @if (schoolYear.Status == SchoolYearStatus.Active)
+                                    {
+                                        <form asp-action="CompleteSchoolYear"
+                                              asp-route-id="@schoolYear.SchoolYearId"
+                                              method="post"
+                                              class="d-inline"
+                                              onsubmit="return confirm('Are you sure you want to mark this school year as Completed?');">
+
+                                            @Html.AntiForgeryToken()
+
+                                            <button type="submit" class="btn btn-primary btn-sm">
+                                                Complete School Year
+                                            </button>
+                                        </form>
+                                    }
                             </div>
                         </td>
 

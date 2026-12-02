@@ -37,5 +37,6 @@ namespace CNHSworkloadAndClassSchedulingSystem.Models.ViewModels
         public List<SelectListItem> Terms { get; set; } = new();
 
         public List<SelectListItem> Subjects { get; set; } = new();
+        public bool HasSchedules { get; set; }
     }
 }

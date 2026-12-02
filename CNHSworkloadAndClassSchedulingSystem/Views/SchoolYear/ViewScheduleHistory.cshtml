@@ -1,0 +1,98 @@
+﻿@model CNHSworkloadAndClassSchedulingSystem.Models.ViewModels.ScheduleHistoryViewModel
+
+@{
+    ViewData["Title"] = "School Year Schedule History";
+}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Schedule History</h2>
+            <h5 class="text-muted">School Year: @Model.SchoolYearLabel</h5>
+        </div>
+
+        <a asp-controller="SchoolYear"
+           asp-action="ScheduleHistory"
+           class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i>
+            Back to History
+        </a>
+    </div>
+
+    @if (Model.Terms.Any())
+    {
+        @foreach (var term in Model.Terms)
+        {
+            <div class="card shadow-sm mb-4">
+
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Term @term.TermNumber</h5>
+                </div>
+
+                <div class="card-body">
+
+                    @if (term.ClassSections.Any())
+                    {
+                        @foreach (var departmentGroup in term.ClassSections
+                            .GroupBy(s => s.Department)
+                            .OrderBy(g => g.Key))
+                        {
+                            <h5 class="mt-3 mb-3">
+                                @departmentGroup.Key Department
+                            </h5>
+
+                            @foreach (var gradeGroup in departmentGroup
+                                .GroupBy(s => s.GradeLevel)
+                                .OrderBy(g => g.Key))
+                            {
+                                <div class="mb-3">
+                                    <h6 class="text-secondary">
+                                        Grade @gradeGroup.Key
+                                    </h6>
+
+                                    <div class="list-group">
+                                        @foreach (var classSection in gradeGroup
+                                            .OrderBy(s => s.SectionName))
+                                        {
+                                            <div class="list-group-item d-flex justify-content-between align-items-center">
+
+                                                <span>
+                                                    @classSection.SectionName
+                                                </span>
+
+                                                <a asp-controller="SchoolYear"
+                                                   asp-action="ViewHistoricalTimetable"
+                                                   asp-route-classSectionId="@classSection.ClassSectionID"
+                                                   asp-route-termId="@term.TermID"
+                                                   class="btn btn-outline-primary btn-sm">
+                                                    <i class="bi bi-calendar-week"></i>
+                                                    View Timetable
+                                                </a>
+
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            }
+                        }
+                    }
+                    else
+                    {
+                        <div class="alert alert-light mb-0">
+                            No class sections with schedule assignments were found for this term.
+                        </div>
+                    }
+
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="alert alert-info">
+            No terms were found for this school year.
+        </div>
+    }
+
+</div>

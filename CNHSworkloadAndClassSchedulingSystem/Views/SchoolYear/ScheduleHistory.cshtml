@@ -1,0 +1,82 @@
+﻿
+@model IEnumerable<CNHSworkloadAndClassSchedulingSystem.Models.Domain.SchoolYear>
+
+@{
+    ViewData["Title"] = "Schedule History";
+}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Schedule History</h2>
+            <p class="text-muted mb-0">
+                View class schedules from previous school years.
+            </p>
+        </div>
+
+        <a asp-controller="SchoolYear"
+           asp-action="Index"
+           class="btn btn-outline-secondary">
+            Back to School Years
+        </a>
+    </div>
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="card shadow-sm">
+            <div class="card-body">
+
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>School Year</th>
+                                <th>Status</th>
+                                <th class="text-end">Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var schoolYear in Model)
+                            {
+                                <tr>
+                                    <td class="fw-semibold">
+                                        @schoolYear.YearLabel
+                                    </td>
+
+                                    <td>
+                                        <span class="badge bg-secondary">
+                                            @schoolYear.Status
+                                        </span>
+                                    </td>
+
+                                    <td class="text-end">
+                                        <a asp-controller="SchoolYear"
+                                           asp-action="ViewScheduleHistory"
+                                           asp-route-schoolYearId="@schoolYear.SchoolYearId"
+                                           class="btn btn-primary btn-sm">
+                                            <i class="bi bi-calendar-week"></i>
+                                            View Schedules
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">
+            <h5>No Schedule History Available</h5>
+            <p class="mb-0">
+                There are currently no completed school years to display.
+            </p>
+        </div>
+    }
+
+</div>

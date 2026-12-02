@@ -1,0 +1,240 @@
+﻿@model CNHSworkloadAndClassSchedulingSystem.Models.ViewModels.SubjectOfferingViewModel
+
+@{
+    ViewData["Title"] = "Edit Subject Offering";
+}
+
+<div class="container mt-4">
+
+    <div class="mb-4">
+        <h2 class="fw-bold">Edit Subject Offering</h2>
+        <p class="text-muted mb-0">
+            Update the subject offering details for the active school year.
+        </p>
+    </div>
+
+    @if (Model.HasSchedules)
+    {
+        <div class="alert alert-warning">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            <strong>This subject offering already has scheduled sessions.</strong>
+            Only Required Minutes Per Week can be modified.
+            The subject, class section, and term are locked to protect the existing timetable.
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle-fill me-2"></i>
+            This subject offering has no scheduled sessions.
+            You can modify all its details.
+        </div>
+    }
+
+    <div class="card shadow-sm">
+        <div class="card-body p-4">
+
+            <form asp-action="Edit" method="post">
+
+                @Html.AntiForgeryToken()
+
+                <input type="hidden" asp-for="SubjectOfferingID" />
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3">
+                </div>
+
+                @if (Model.HasSchedules)
+                {
+                    <!-- READ-ONLY ASSIGNMENT DETAILS -->
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            Department
+                        </label>
+                        <input class="form-control"
+                               value="@Model.Department"
+                               readonly />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            Grade Level
+                        </label>
+                        <input class="form-control"
+                               value="Grade @Model.GradeLevel"
+                               readonly />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            Class Section
+                        </label>
+                        <input class="form-control"
+                               value="@(Model.ClassSections.FirstOrDefault(x => x.Value == Model.ClassSectionID?.ToString())?.Text ?? "Selected section")"
+                               readonly />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            Term
+                        </label>
+                        <input class="form-control"
+                               value="@(Model.Terms.FirstOrDefault(x => x.Value == Model.TermID?.ToString())?.Text ?? "Selected term")"
+                               readonly />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            Subject
+                        </label>
+                        <input class="form-control"
+                               value="@(Model.Subjects.FirstOrDefault(x => x.Value == Model.SubjectID?.ToString())?.Text ?? "Selected subject")"
+                               readonly />
+                    </div>
+                }
+                else
+                {
+                    <!-- EDITABLE ASSIGNMENT DETAILS -->
+
+                    <div class="mb-3">
+                        <label asp-for="Department"
+                               class="form-label fw-semibold">
+                            Department
+                        </label>
+
+                        <select asp-for="Department"
+                                asp-items="Model.Departments"
+                                class="form-select">
+                            <option value="">Select Department</option>
+                        </select>
+
+                        <span asp-validation-for="Department"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="GradeLevel"
+                               class="form-label fw-semibold">
+                            Grade Level
+                        </label>
+
+                        <select asp-for="GradeLevel"
+                                asp-items="Model.GradeLevels"
+                                class="form-select">
+                            <option value="">Select Grade Level</option>
+                        </select>
+
+                        <span asp-validation-for="GradeLevel"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="ClassSectionID"
+                               class="form-label fw-semibold">
+                            Class Section
+                        </label>
+
+                        <select asp-for="ClassSectionID"
+                                asp-items="Model.ClassSections"
+                                class="form-select">
+                            <option value="">Select Class Section</option>
+                        </select>
+
+                        <span asp-validation-for="ClassSectionID"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="TermID"
+                               class="form-label fw-semibold">
+                            Term
+                        </label>
+
+                        <select asp-for="TermID"
+                                asp-items="Model.Terms"
+                                class="form-select">
+                            <option value="">Select Term</option>
+                        </select>
+
+                        <span asp-validation-for="TermID"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="SubjectID"
+                               class="form-label fw-semibold">
+                            Subject
+                        </label>
+
+                        <select asp-for="SubjectID"
+                                asp-items="Model.Subjects"
+                                class="form-select">
+                            <option value="">Select Subject</option>
+                        </select>
+
+                        <span asp-validation-for="SubjectID"
+                              class="text-danger"></span>
+                    </div>
+                }
+
+                <!-- REQUIRED MINUTES -->
+
+                <div class="mb-4">
+                    <label asp-for="RequiredMinutesPerWeek"
+                           class="form-label fw-semibold">
+                        Required Minutes Per Week
+                    </label>
+
+                    <div class="input-group">
+                        <input asp-for="RequiredMinutesPerWeek"
+                               type="number"
+                               min="1"
+                               max="1800"
+                               class="form-control" />
+
+                        <span class="input-group-text">
+                            minutes
+                        </span>
+                    </div>
+
+                    <span asp-validation-for="RequiredMinutesPerWeek"
+                          class="text-danger"></span>
+
+                    @if (Model.HasSchedules)
+                    {
+                        <small class="text-muted">
+                            The value cannot be lower than the minutes
+                            already scheduled for this subject.
+                        </small>
+                    }
+                </div>
+
+                <div class="d-flex justify-content-between">
+
+                    <a asp-action="Index"
+                       class="btn btn-secondary">
+                        <i class="bi bi-arrow-left me-1"></i>
+                        Back
+                    </a>
+
+                    <button type="submit"
+                            class="btn btn-primary">
+                        <i class="bi bi-save me-1"></i>
+                        Save Changes
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

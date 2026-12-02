@@ -199,7 +199,18 @@
                 </div>
 
                 <div class="row mb-4">
+
                     <div class="col-md-3 ms-auto">
+                        <a asp-controller="Schedule"
+                           asp-action="TeacherProgram"
+                           class="btn btn-outline-primary w-100">
+
+                            <i class="bi bi-person-lines-fill"></i>
+                            Teacher's Program
+                        </a>
+                    </div>
+
+                    <div class="col-md-3">
                         <button type="button"
                                 id="setScheduleButton"
                                 class="btn btn-primary w-100"
@@ -211,6 +222,7 @@
                             Set Schedule
                         </button>
                     </div>
+
                 </div>
 
             </form>
@@ -236,12 +248,13 @@
                                 <th class="text-center">Required Minutes / Week</th>
                                 <th class="text-center">Scheduled Minutes</th>
                                 <th class="text-center">Status</th>
+                                <th class="text-center">Actions</th>
                             </tr>
                         </thead>
 
                         <tbody id="subjectOfferingsBody">
                             <tr>
-                                <td colspan="4" class="text-center text-muted">
+                                <td colspan="5" class="text-center text-muted">
                                     Select a section and term.
                                 </td>
                             </tr>
@@ -644,31 +657,67 @@
 
                     }
 
-                    offerings.forEach(function (item) {
+                    
+                offerings.forEach(function (item) {
 
-                        const row = document.createElement("tr");
+                    const row = document.createElement("tr");
 
-                        row.innerHTML = `
-                            <td>${escapeHtml(item.subjectName)}</td>
+                    row.innerHTML = `
+                        <td>${escapeHtml(item.subjectName)}</td>
 
-                            <td class="text-center">
-                                ${item.requiredMinutesPerWeek}
-                            </td>
+                        <td class="text-center">
+                            ${item.requiredMinutesPerWeek}
+                        </td>
 
-                            <td class="text-center">
-                                ${item.scheduledMinutes}
-                            </td>
+                        <td class="text-center">
+                            ${item.scheduledMinutes}
+                        </td>
 
-                            <td class="text-center">
-                                <span class="badge bg-secondary">
-                                    ${escapeHtml(item.schedulingStatus)}
-                                </span>
-                            </td>
-                        `;
+                        <td class="text-center">
+                            <span class="badge bg-secondary">
+                                ${escapeHtml(item.schedulingStatus)}
+                            </span>
+                        </td>
 
-                        subjectOfferingsBody.appendChild(row);
+                        <td class="text-center"></td>
+                    `;
 
-                    });
+                    const actionCell = row.querySelector("td:last-child");
+
+                    if (item.scheduledMinutes > 0) {
+
+                        const editButton = document.createElement("a");
+
+                        editButton.className = "btn btn-sm btn-outline-primary";
+
+                        editButton.innerHTML =
+                            '<i class="bi bi-pencil-square"></i> Edit Schedule';
+
+                        const editUrl =
+                            '@Url.Action("EditSchedule", "Schedule")' +
+                            '?subjectOfferingID=' +
+                            encodeURIComponent(item.subjectOfferingID);
+
+                        editButton.href = editUrl;
+
+                        actionCell.appendChild(editButton);
+
+                    }
+                    else {
+
+                        const label = document.createElement("span");
+
+                        label.className = "text-muted small";
+                        label.textContent = "Not yet scheduled";
+
+                        actionCell.appendChild(label);
+
+                    }
+
+                    subjectOfferingsBody.appendChild(row);
+
+                });
+
 
                     subjectOfferingsMessage.textContent =
                         offerings.length + " subject offering(s) found.";
@@ -926,6 +975,7 @@
                         card.className =
                             "bg-primary bg-opacity-10 border border-primary rounded p-2 mb-1 text-start";
 
+                        
                         card.innerHTML = `
                             <div class="fw-bold small">
                                 ${escapeHtml(entry.subjectName)}

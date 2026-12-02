@@ -1,0 +1,1037 @@
+﻿@model CNHSworkloadAndClassSchedulingSystem.Models.ViewModels.EditScheduleViewModel
+
+@{
+    ViewData["Title"] = "Edit Subject Schedule";
+
+    var days = new[]
+    {
+        DayOfWeek.Monday,
+        DayOfWeek.Tuesday,
+        DayOfWeek.Wednesday,
+        DayOfWeek.Thursday,
+        DayOfWeek.Friday
+    };
+
+    var periodDurations = Model.TimePeriods.ToDictionary(
+        p => p.TimePeriodId,
+        p => (int)(p.EndTime - p.StartTime).TotalMinutes
+    );
+}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h2>Edit Subject Schedule</h2>
+            <p class="text-muted mb-0">
+                Manage all weekly sessions for this subject offering.
+            </p>
+        </div>
+
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            Back to Schedule Management
+        </a>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Class Information</h5>
+        </div>
+
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3 mb-3">
+                    <label class="form-label text-muted">Department</label>
+                    <div class="fw-bold">@Model.Department</div>
+                </div>
+
+                <div class="col-md-3 mb-3">
+                    <label class="form-label text-muted">Grade Level</label>
+                    <div class="fw-bold">Grade @Model.GradeLevel</div>
+                </div>
+
+                <div class="col-md-3 mb-3">
+                    <label class="form-label text-muted">Section</label>
+                    <div class="fw-bold">@Model.ClassSectionName</div>
+                </div>
+
+                <div class="col-md-3 mb-3">
+                    <label class="form-label text-muted">Term</label>
+                    <div class="fw-bold">@Model.TermName</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Assigned Time Schedule</h5>
+        </div>
+
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <label class="form-label text-muted">Schedule Name</label>
+                    <div class="fw-bold">@Model.TimeScheduleName</div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label text-muted">Version</label>
+                    <div class="fw-bold">Version @Model.TimeScheduleVersion</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Complete Class Timetable</h5>
+        </div>
+
+        <div class="card-body">
+            <p class="text-muted">
+                This timetable shows the currently saved sessions for the
+                entire class section. The selected subject's sessions are
+                highlighted.
+            </p>
+
+            <div class="table-responsive">
+                <table class="table table-bordered text-center align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="min-width:110px;">Day</th>
+
+                            @foreach (var period in Model.TimePeriods)
+                            {
+                                <th style="min-width:120px;">
+                                    Period @period.PeriodNumber
+                                    <div class="small text-muted">
+                                        @period.StartTime.ToString(@"hh\:mm")
+                                        -
+                                        @period.EndTime.ToString(@"hh\:mm")
+                                    </div>
+                                </th>
+                            }
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var day in days)
+                        {
+                            <tr>
+                                <th class="table-light">@day</th>
+
+                                @foreach (var period in Model.TimePeriods)
+                                {
+                                    var entry = Model.ScheduleEntries
+                                        .FirstOrDefault(e =>
+                                            e.DayOfWeek == day.ToString() &&
+                                            e.TimePeriodID == period.TimePeriodId);
+
+                                    if (entry == null)
+                                    {
+                                        <td class="text-muted small">
+                                            Available
+                                        </td>
+                                    }
+                                    else if (entry.SubjectOfferingID == Model.SubjectOfferingID)
+                                    {
+                                        <td class="table-warning">
+                                            <strong>@entry.SubjectName</strong>
+                                            <div class="small">
+                                                @entry.TeacherName
+                                            </div>
+                                            <span class="badge bg-warning text-dark">
+                                                Selected Subject
+                                            </span>
+                                        </td>
+                                    }
+                                    else
+                                    {
+                                        <td class="table-light">
+                                            <strong>@entry.SubjectName</strong>
+                                            <div class="small text-muted">
+                                                @entry.TeacherName
+                                            </div>
+                                            <span class="badge bg-secondary">
+                                                Occupied
+                                            </span>
+                                        </td>
+                                    }
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Subject Weekly Minutes</h5>
+        </div>
+
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="text-muted">Subject</label>
+                    <div class="fw-bold">@Model.SubjectName</div>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <label class="text-muted">Required Minutes per Week</label>
+                    <div class="fw-bold" id="requiredMinutes">
+                        @Model.RequiredMinutesPerWeek
+                    </div>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <label class="text-muted">Scheduled Minutes</label>
+                    <div class="fw-bold" id="scheduledMinutes">
+                        @Model.ScheduledMinutes
+                    </div>
+                </div>
+            </div>
+
+            <div class="progress mb-2" style="height: 20px;">
+                <div id="minutesProgress"
+                     class="progress-bar"
+                     role="progressbar"
+                     style="width: 0%;">
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between">
+                <span>
+                    Remaining:
+                    <strong id="remainingMinutes">0</strong> minutes
+                </span>
+
+                <strong id="minuteStatus" class="text-secondary">
+                    Calculating...
+                </strong>
+            </div>
+
+            <div id="minuteWarning"
+                 class="alert alert-danger mt-3 mb-0"
+                 style="display:none;">
+                The scheduled minutes exceed the subject's required weekly minutes.
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Edit Subject Sessions</h5>
+
+            <button type="button"
+                    class="btn btn-sm btn-outline-primary"
+                    id="addSessionButton">
+                <i class="bi bi-plus-circle"></i>
+                Add Session
+            </button>
+        </div>
+
+        <div class="card-body">
+
+            <div id="scheduleError"
+                 class="alert alert-danger"
+                 role="alert"
+                 style="display:none;">
+                <strong>Unable to save schedule.</strong>
+                <div id="scheduleErrorMessage"></div>
+            </div>
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger mb-3">
+            </div>
+
+            <form asp-action="EditSchedule"
+                  method="post"
+                  id="editScheduleForm">
+
+                @Html.AntiForgeryToken()
+
+                <input type="hidden" asp-for="SubjectOfferingID" />
+                <input type="hidden" asp-for="ClassSectionID" />
+                <input type="hidden" asp-for="TermID" />
+
+                <div class="alert alert-info">
+                    <strong>Instructions:</strong>
+                    Modify the teacher, day, or time period of an existing
+                    session. You can also add a new session or remove an
+                    existing one. Changes will be validated together when
+                    you save.
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-bordered align-middle"
+                           id="sessionsTable">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th style="min-width:220px;">Teacher</th>
+                                <th style="min-width:160px;">Day</th>
+                                <th style="min-width:220px;">Time Period</th>
+                                <th style="min-width:220px;">Validation</th>
+                                <th style="width:120px;">Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="sessionsTableBody">
+
+                            @for (int i = 0; i < Model.Sessions.Count; i++)
+                            {
+                                var session = Model.Sessions[i];
+
+                                <tr class="session-row"
+                                    data-existing="true">
+
+                                    <td>
+                                        <input type="hidden"
+                                               name="Sessions[@i].ScheduleID"
+                                               value="@session.ScheduleID" />
+
+                                        <input type="hidden"
+                                               name="Sessions[@i].IsDeleted"
+                                               value="false"
+                                               class="is-deleted-input" />
+
+                                        <select name="Sessions[@i].TeacherID"
+                                                class="form-select teacher-select"
+                                                required>
+
+                                            <option value="">-- Select Teacher --</option>
+
+                                            @foreach (var teacher in Model.Teachers)
+                                            {
+                                                <option value="@teacher.Value"
+                                                        selected="@(session.TeacherID?.ToString() == teacher.Value)">
+                                                    @teacher.Text
+                                                </option>
+                                            }
+                                        </select>
+                                    </td>
+
+                                    <td>
+                                        <select name="Sessions[@i].SelectedDayOfWeek"
+                                                class="form-select day-select"
+                                                required>
+
+                                            <option value="">-- Select Day --</option>
+
+                                            @foreach (var day in days)
+                                            {
+                                                <option value="@((int)day)"
+                                                        selected="@(session.SelectedDayOfWeek == day)">
+                                                    @day
+                                                </option>
+                                            }
+                                        </select>
+                                    </td>
+
+                                    <td>
+                                        <select name="Sessions[@i].SelectedTimePeriodID"
+                                                class="form-select period-select"
+                                                required>
+
+                                            <option value="">-- Select Period --</option>
+
+                                            @foreach (var period in Model.TimePeriods)
+                                            {
+                                                <option value="@period.TimePeriodId"
+                                                        selected="@(session.SelectedTimePeriodID == period.TimePeriodId)">
+                                                    Period @period.PeriodNumber
+                                                    (@period.StartTime.ToString(@"hh\:mm")
+                                                    - @period.EndTime.ToString(@"hh\:mm"))
+                                                </option>
+                                            }
+                                        </select>
+                                    </td>
+
+                                    <td>
+                                        <div class="session-validation-message small text-muted">
+                                            Waiting for validation...
+                                        </div>
+                                    </td>
+
+                                    <td class="text-center">
+                                        <button type="button"
+                                                class="btn btn-outline-danger btn-sm remove-session">
+                                            Remove
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="noSessionsMessage"
+                     class="alert alert-warning"
+                     style="display:none;">
+                    No sessions are currently listed. Add a session if you
+                    want to schedule this subject.
+                </div>
+
+                <div class="d-flex justify-content-end mt-4">
+                    <a asp-action="Index"
+                       class="btn btn-outline-secondary me-2">
+                        Cancel
+                    </a>
+
+                    <button type="submit"
+                            class="btn btn-primary"
+                            id="saveScheduleButton">
+                        Save Changes
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const form = document.getElementById("editScheduleForm");
+            const tableBody = document.getElementById("sessionsTableBody");
+            const addButton = document.getElementById("addSessionButton");
+            const saveButton = document.getElementById("saveScheduleButton");
+
+            const requiredMinutes = @Model.RequiredMinutesPerWeek;
+            const subjectOfferingID = @Model.SubjectOfferingID;
+
+            const teacherBookedUrl = '@Url.Action("GetTeacherBookedSlots", "Schedule")';
+
+            const durationByPeriod = @Html.Raw(
+                            System.Text.Json.JsonSerializer.Serialize(periodDurations)
+                    );
+
+            const teacherOptions = `
+                @foreach (var teacher in Model.Teachers)
+                {
+                            <option value="@teacher.Value">@Html.Raw(System.Net.WebUtility.HtmlEncode(teacher.Text))</option>
+                }
+            `;
+
+            const dayOptions = `
+                @foreach (var day in days)
+                {
+                        <option value="@((int)day)">@day</option>
+                }
+            `;
+
+            const periodOptions = `
+                @foreach (var period in Model.TimePeriods)
+                {
+                        <option value="@period.TimePeriodId">
+                                Period @period.PeriodNumber
+                                (@period.StartTime.ToString(@"hh\:mm") - @period.EndTime.ToString(@"hh\:mm"))
+                        </option>
+                }
+            `;
+
+            let nextIndex = @Model.Sessions.Count;
+            let validationTimer;
+            let validationRequestNumber = 0;
+
+            const teacherBookedCache = new Map();
+
+            // Other subjects occupying this class section.
+            // The subject currently being edited is excluded.
+            const occupiedSectionSlots = @Html.Raw(
+                            System.Text.Json.JsonSerializer.Serialize(
+                                    Model.ScheduleEntries
+                                            .Where(e => e.SubjectOfferingID != Model.SubjectOfferingID)
+                                            .Select(e => new
+                                            {
+                                                    day = (int)Enum.Parse<DayOfWeek>(e.DayOfWeek),
+                                                    timePeriodID = e.TimePeriodID
+                                            })
+                            )
+                    );
+
+            function getActiveRows() {
+
+                return Array.from(
+                    tableBody.querySelectorAll(".session-row")
+                ).filter(row => {
+
+                    const deletedInput = row.querySelector(".is-deleted-input");
+
+                    return !deletedInput || deletedInput.value !== "true";
+                });
+            }
+
+            function updateMinuteSummary() {
+
+                let totalMinutes = 0;
+
+                getActiveRows().forEach(row => {
+
+                    const periodID = row.querySelector(".period-select").value;
+
+                    if (periodID) {
+                        totalMinutes += Number(durationByPeriod[periodID] || 0);
+                    }
+                });
+
+                const remaining = requiredMinutes - totalMinutes;
+
+                const percentage = requiredMinutes > 0
+                    ? Math.min((totalMinutes / requiredMinutes) * 100, 100)
+                    : 0;
+
+                document.getElementById("scheduledMinutes").textContent =
+                    totalMinutes;
+
+                document.getElementById("remainingMinutes").textContent =
+                    Math.max(remaining, 0);
+
+                const progress = document.getElementById("minutesProgress");
+
+                progress.style.width = percentage + "%";
+                progress.textContent = Math.round(percentage) + "%";
+
+                const status = document.getElementById("minuteStatus");
+                const warning = document.getElementById("minuteWarning");
+
+                warning.style.display =
+                    totalMinutes > requiredMinutes ? "block" : "none";
+
+                if (totalMinutes === 0) {
+                    status.textContent = "Not Scheduled";
+                    status.className = "text-secondary";
+                }
+                else if (totalMinutes < requiredMinutes) {
+                    status.textContent = "Incomplete";
+                    status.className = "text-warning";
+                }
+                else if (totalMinutes === requiredMinutes) {
+                    status.textContent = "Complete";
+                    status.className = "text-success";
+                }
+                else {
+                    status.textContent = "Over Scheduled";
+                    status.className = "text-danger";
+                }
+
+                document.getElementById("noSessionsMessage").style.display =
+                    getActiveRows().length === 0 ? "block" : "none";
+            }
+
+            function showRowValidation(row, message, type) {
+
+                const messageElement = row.querySelector(
+                    ".session-validation-message"
+                );
+
+                messageElement.textContent = message;
+
+                messageElement.className =
+                    "session-validation-message small " +
+                    (type === "error"
+                        ? "text-danger fw-bold"
+                        : type === "success"
+                            ? "text-success fw-bold"
+                            : "text-warning");
+
+                row.classList.remove(
+                    "table-danger",
+                    "table-success",
+                    "table-warning"
+                );
+
+                if (type === "error") {
+                    row.classList.add("table-danger");
+                }
+                else if (type === "success") {
+                    row.classList.add("table-success");
+                }
+                else {
+                    row.classList.add("table-warning");
+                }
+            }
+
+             async function getTeacherBookedSlots(teacherID) {
+
+                if (teacherBookedCache.has(teacherID)) {
+                    return teacherBookedCache.get(teacherID);
+                }
+
+                const url = new URL(teacherBookedUrl, window.location.origin);
+
+                url.searchParams.set("teacherID", teacherID);
+                url.searchParams.set("subjectOfferingID", subjectOfferingID);
+
+                const response = await fetch(url);
+
+                if (!response.ok) {
+                    throw new Error("Unable to retrieve teacher schedule data.");
+                }
+
+                const teacherData = await response.json();
+
+                teacherBookedCache.set(teacherID, teacherData);
+
+                return teacherData;
+            }
+
+            async function validateScheduleRows() {
+
+                const requestNumber = ++validationRequestNumber;
+
+                let hasErrors = false;
+                let hasWarnings = false;
+
+                const rows = getActiveRows();
+
+                const slotCounts = new Map();
+                const teacherDataByID = new Map();
+
+                // 1. Count duplicate day-and-period combinations.
+                rows.forEach(row => {
+
+                    const day = row.querySelector(".day-select").value;
+                    const periodID = row.querySelector(".period-select").value;
+
+                    if (day && periodID) {
+
+                        const key = `${day}-${periodID}`;
+
+                        slotCounts.set(
+                            key,
+                            (slotCounts.get(key) || 0) + 1
+                        );
+                    }
+                });
+
+                // 2. Retrieve teacher schedule data.
+                const teacherIDs = [
+                    ...new Set(
+                        rows
+                            .map(row =>
+                                row.querySelector(".teacher-select").value
+                            )
+                            .filter(Boolean)
+                    )
+                ];
+
+                try {
+
+                    for (const teacherID of teacherIDs) {
+
+                        const teacherData =
+                            await getTeacherBookedSlots(teacherID);
+
+                        if (requestNumber !== validationRequestNumber) {
+                            return {
+                                isValid: false,
+                                hasErrors: true,
+                                hasWarnings: false
+                            };
+                        }
+
+                        teacherDataByID.set(teacherID, teacherData);
+                    }
+
+                }
+                catch (error) {
+
+                    rows.forEach(row => {
+                        showRowValidation(
+                            row,
+                            "Unable to retrieve teacher schedule data. Try again.",
+                            "warning"
+                        );
+                    });
+
+                    return {
+                        isValid: false,
+                        hasErrors: false,
+                        hasWarnings: true
+                    };
+                }
+
+                // 3. Validate each session's time slot.
+                for (const row of rows) {
+
+                    const teacherID =
+                        row.querySelector(".teacher-select").value;
+
+                    const day =
+                        row.querySelector(".day-select").value;
+
+                    const periodID =
+                        row.querySelector(".period-select").value;
+
+                    if (!teacherID || !day || !periodID) {
+
+                        showRowValidation(
+                            row,
+                            "Select a teacher, day, and period.",
+                            "warning"
+                        );
+
+                        hasWarnings = true;
+                        continue;
+                    }
+
+                    const slotKey = `${day}-${periodID}`;
+
+                    // Check duplicate sessions within this subject.
+                    if (slotCounts.get(slotKey) > 1) {
+
+                        showRowValidation(
+                            row,
+                            "Duplicate session: another session uses this slot.",
+                            "error"
+                        );
+
+                        hasErrors = true;
+                        continue;
+                    }
+
+                    // Check whether another subject occupies this section.
+                    const sectionConflict = occupiedSectionSlots.some(slot =>
+                        slot.day === Number(day) &&
+                        slot.timePeriodID === Number(periodID)
+                    );
+
+                    if (sectionConflict) {
+
+                        showRowValidation(
+                            row,
+                            "Class conflict: another subject occupies this slot.",
+                            "error"
+                        );
+
+                        hasErrors = true;
+                        continue;
+                    }
+
+                    // Check whether this teacher is booked elsewhere.
+                    const teacherData = teacherDataByID.get(teacherID);
+
+                    const teacherConflict = teacherData.bookedSlots.find(slot =>
+                        slot.day === Number(day) &&
+                        slot.timePeriodID === Number(periodID)
+                    );
+
+                    if (teacherConflict) {
+                        showRowValidation(
+                            row,
+                            `Teacher conflict: This teacher is already booked by Grade ${teacherConflict.gradeLevel} - ${teacherConflict.sectionName}.`,
+                            "error"
+                        );
+                        hasErrors = true;
+                        continue;
+                    }
+
+                    showRowValidation(
+                        row,
+                        "No time conflict detected.",
+                        "success"
+                    );
+                }
+
+                // 4. Calculate the proposed weekly teaching workload
+                //    for each teacher.
+                const proposedMinutesByTeacher = new Map();
+
+                rows.forEach(row => {
+
+                    const teacherID =
+                        row.querySelector(".teacher-select").value;
+
+                    const periodID =
+                        row.querySelector(".period-select").value;
+
+                    if (!teacherID || !periodID) return;
+
+                    const minutes = Number(
+                        durationByPeriod[periodID] || 0
+                    );
+
+                    proposedMinutesByTeacher.set(
+                        teacherID,
+                        (proposedMinutesByTeacher.get(teacherID) || 0)
+                            + minutes
+                    );
+                });
+
+                // 5. Compare each teacher's proposed workload
+                //    against the 1,800-minute weekly maximum.
+                for (const [teacherID, proposedMinutes]
+                    of proposedMinutesByTeacher) {
+
+                    const teacherData = teacherDataByID.get(teacherID);
+
+                    if (!teacherData) continue;
+
+                    const currentMinutes =
+                        Number(teacherData.currentTeachingMinutes || 0);
+
+                    const totalMinutes =
+                        currentMinutes + proposedMinutes;
+
+                    const affectedRows = rows.filter(row =>
+                        row.querySelector(".teacher-select").value === teacherID
+                    );
+
+                    if (totalMinutes > 1800) {
+
+                        const excessMinutes = totalMinutes - 1800;
+
+                        affectedRows.forEach(row => {
+
+                            showRowValidation(
+                                row,
+                                `Workload exceeded: ${totalMinutes} / 1,800 minutes. ` +
+                                `Exceeds the limit by ${excessMinutes} minutes.`,
+                                "error"
+                            );
+                        });
+
+                        hasErrors = true;
+                    }
+                    else {
+
+                        affectedRows.forEach(row => {
+
+                            // Preserve any existing conflict error.
+                            if (row.classList.contains("table-danger")) {
+                                return;
+                            }
+
+                            showRowValidation(
+                                row,
+                                `No conflict. Teacher workload: ${totalMinutes} / 1,800 minutes.`,
+                                "success"
+                            );
+                        });
+                    }
+                }
+
+                return {
+                    isValid: !hasErrors && !hasWarnings,
+                    hasErrors,
+                    hasWarnings
+                };
+            }
+
+            function addSessionRow() {
+
+                const index = nextIndex++;
+
+                const row = document.createElement("tr");
+
+                row.className = "session-row";
+                row.dataset.existing = "false";
+
+                row.innerHTML = `
+                    <td>
+                        <input type="hidden"
+                               name="Sessions[${index}].ScheduleID"
+                               value="" />
+
+                        <input type="hidden"
+                               name="Sessions[${index}].IsDeleted"
+                               value="false"
+                               class="is-deleted-input" />
+
+                        <select name="Sessions[${index}].TeacherID"
+                                class="form-select teacher-select"
+                                required>
+                            <option value="">-- Select Teacher --</option>
+                            ${teacherOptions}
+                        </select>
+                    </td>
+
+                    <td>
+                        <select name="Sessions[${index}].SelectedDayOfWeek"
+                                class="form-select day-select"
+                                required>
+                            <option value="">-- Select Day --</option>
+                            ${dayOptions}
+                        </select>
+                    </td>
+
+                    <td>
+                        <select name="Sessions[${index}].SelectedTimePeriodID"
+                                class="form-select period-select"
+                                required>
+                            <option value="">-- Select Period --</option>
+                            ${periodOptions}
+                        </select>
+                    </td>
+
+                    <td>
+                        <div class="session-validation-message small text-muted">
+                            Waiting for validation...
+                        </div>
+                    </td>
+
+                    <td class="text-center">
+                        <button type="button"
+                                class="btn btn-outline-danger btn-sm remove-session">
+                            Remove
+                        </button>
+                    </td>
+                `;
+
+                tableBody.appendChild(row);
+
+                updateMinuteSummary();
+            }
+
+            // Add a new session.
+            addButton.addEventListener("click", addSessionRow);
+
+            // Remove an existing or newly added session.
+
+            tableBody.addEventListener("click", function (event) {
+
+                const button = event.target.closest(".remove-session");
+
+                if (!button) return;
+
+                const row = button.closest(".session-row");
+
+                const deletedInput = row.querySelector(".is-deleted-input");
+
+                // Mark the row as deleted instead of removing it.
+                // This preserves the sequential indexes required by model binding.
+                deletedInput.value = "true";
+
+                row.style.display = "none";
+
+                row.querySelectorAll("select").forEach(select => {
+                    select.disabled = true;
+                });
+
+                updateMinuteSummary();
+                validateScheduleRows();
+            });
+
+
+            // Update minutes and validate whenever a selection changes.
+            tableBody.addEventListener("change", function (event) {
+
+                if (
+                    event.target.matches(".teacher-select") ||
+                    event.target.matches(".day-select") ||
+                    event.target.matches(".period-select")
+                ) {
+
+                    updateMinuteSummary();
+
+                    clearTimeout(validationTimer);
+
+                    validationTimer = setTimeout(() => {
+                        validateScheduleRows();
+                    }, 300);
+                }
+            });
+
+            // Validate before submitting the form.
+            form.addEventListener("submit", async function (event) {
+
+                event.preventDefault();
+
+                const activeRows = getActiveRows();
+
+                if (activeRows.length === 0) {
+                    alert("Please add at least one session.");
+                    return;
+                }
+
+                saveButton.disabled = true;
+                saveButton.textContent = "Checking Schedule...";
+
+                const validation = await validateScheduleRows();
+
+                if (!validation.isValid) {
+
+                    saveButton.disabled = false;
+                    saveButton.textContent = "Save Changes";
+
+                    alert(
+                        "Please resolve all scheduling conflicts and incomplete " +
+                        "selections before saving."
+                    );
+
+                    return;
+                }
+
+                let totalMinutes = 0;
+
+                activeRows.forEach(row => {
+
+                    const periodID = row.querySelector(".period-select").value;
+
+                    totalMinutes += Number(durationByPeriod[periodID] || 0);
+                });
+
+                if (totalMinutes !== requiredMinutes) {
+
+                    saveButton.disabled = false;
+                    saveButton.textContent = "Save Changes";
+
+                    alert(
+                        `The subject requires ${requiredMinutes} minutes per week. ` +
+                        `Your current schedule contains ${totalMinutes} minutes.`
+                    );
+
+                    return;
+                }
+
+                saveButton.textContent = "Saving Changes...";
+
+                // Submit the form after all client-side checks pass.
+                const response = await fetch(form.action, {
+                    method: "POST",
+                    body: new FormData(form)
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    const errorElement = document.getElementById("scheduleError");
+
+                    if (errorElement) {
+                        errorElement.textContent =
+                            result.message || "Unable to save the schedule.";
+
+                        errorElement.classList.remove("d-none");
+                    } else {
+                        alert(result.message || "Unable to save the schedule.");
+                    }
+
+                    return;
+                }
+
+                if (result.success && result.redirectUrl) {
+                    window.location.href = result.redirectUrl;
+                }
+            });
+
+            // Initial display.
+            updateMinuteSummary();
+            validateScheduleRows();
+
+        });
+
+    </script>
+}
