@@ -5,6 +5,16 @@
     ViewData["Title"] = "Add Teacher";
 }
 
+<style>
+    /* SCHOOL YEAR - DISABLED APPEARANCE */
+    .school-year-readonly {
+        background-color: #e9ecef !important;
+        color: #6c757d !important;
+        cursor: not-allowed !important;
+        opacity: 1;
+    }
+</style>
+
 <div class="container mt-4">
 
     <div class="row justify-content-center">
@@ -30,8 +40,7 @@
 
                         @Html.AntiForgeryToken()
 
-                       
-
+                        <!-- SCHOOL YEAR -->
                         <div class="mb-3">
 
                             <label class="form-label fw-bold">
@@ -39,14 +48,20 @@
                             </label>
 
                             <input type="text"
-                                   class="form-control"
+                                   class="form-control school-year-readonly"
                                    value="@ViewBag.ActiveSchoolYear"
-                                   readonly />
+                                   readonly
+                                   tabindex="-1"
+                                   data-bs-toggle="tooltip"
+                                   data-bs-placement="right"
+                                   title="The active school year is automatically assigned and cannot be changed." />
 
                         </div>
 
+                        <!-- FIRST NAME AND LAST NAME -->
                         <div class="row">
 
+                            <!-- FIRST NAME -->
                             <div class="col-md-6 mb-3">
 
                                 <label asp-for="FirstName"
@@ -56,6 +71,7 @@
 
                                 <input asp-for="FirstName"
                                        class="form-control"
+                                       id="FirstName"
                                        placeholder="Enter first name"
                                        data-bs-toggle="tooltip"
                                        data-bs-placement="right"
@@ -66,6 +82,7 @@
 
                             </div>
 
+                            <!-- LAST NAME -->
                             <div class="col-md-6 mb-3">
 
                                 <label asp-for="LastName"
@@ -75,6 +92,7 @@
 
                                 <input asp-for="LastName"
                                        class="form-control"
+                                       id="LastName"
                                        placeholder="Enter last name"
                                        data-bs-toggle="tooltip"
                                        data-bs-placement="right"
@@ -87,6 +105,7 @@
 
                         </div>
 
+                        <!-- DEPARTMENT -->
                         <div class="row">
 
                             <div class="col-md-6 mb-3">
@@ -99,6 +118,7 @@
                                 <select asp-for="Department"
                                         asp-items="Model.Departments"
                                         class="form-select"
+                                        id="Department"
                                         data-bs-toggle="tooltip"
                                         data-bs-placement="right"
                                         title="Select the teacher's department">
@@ -113,18 +133,23 @@
                             </div>
 
                         </div>
-                        <!-- Subject Areas of Expertise -->
+
+                        <!-- SUBJECT AREAS OF EXPERTISE -->
                         <div class="mb-4">
+
                             <label class="form-label fw-bold">
                                 Subject Areas of Expertise
                             </label>
 
-                            <div class="row">
+                            <div class="row" id="subjectAreasContainer">
+
                                 @foreach (var area in Model.AvailableSubjectAreas)
                                 {
                                     <div class="col-md-4 col-sm-6 mb-2">
+
                                         <div class="form-check">
-                                            <input class="form-check-input"
+
+                                            <input class="form-check-input subject-area-checkbox"
                                                    type="checkbox"
                                                    name="SelectedSubjectAreaIDs"
                                                    value="@area.Value"
@@ -135,9 +160,12 @@
                                                    for="subjectArea_@area.Value">
                                                 @area.Text
                                             </label>
+
                                         </div>
+
                                     </div>
                                 }
+
                             </div>
 
                             <span asp-validation-for="SelectedSubjectAreaIDs"
@@ -147,9 +175,12 @@
                                 Select all subject areas that the teacher is qualified to teach.
                                 This field is optional.
                             </small>
+
                         </div>
+
                         <hr />
 
+                        <!-- BUTTONS -->
                         <div class="text-end">
 
                             <button type="submit"
@@ -199,6 +230,10 @@
 
         document.addEventListener("DOMContentLoaded", function() {
 
+            // ======================================
+            // INITIALIZE BOOTSTRAP TOOLTIPS
+            // ======================================
+
             var tooltipTriggerList =
                 [].slice.call(
                     document.querySelectorAll('[data-bs-toggle="tooltip"]')
@@ -206,7 +241,176 @@
 
             tooltipTriggerList.forEach(function(tooltipTriggerEl) {
 
-                new bootstrap.Tooltip(tooltipTriggerEl);
+                new bootstrap.Tooltip(tooltipTriggerEl, {
+                    trigger: 'hover'
+                });
+
+            });
+
+
+            // ======================================
+            // GET ELEMENTS
+            // ======================================
+
+            const firstNameInput =
+                document.getElementById("FirstName");
+
+            const lastNameInput =
+                document.getElementById("LastName");
+
+            const departmentDropdown =
+                document.getElementById("Department");
+
+            const subjectAreaCheckboxes =
+                document.querySelectorAll(".subject-area-checkbox");
+
+
+            // ======================================
+            // AUTOMATICALLY CAPITALIZE EACH WORD
+            // ======================================
+
+            function capitalizeWords(input) {
+
+                input.addEventListener("input", function() {
+
+                    const start = input.selectionStart;
+                    const end = input.selectionEnd;
+
+                    input.value = input.value.replace(/\b\p{L}/gu, function(letter) {
+                        return letter.toUpperCase();
+                    });
+
+                    input.setSelectionRange(start, end);
+
+                });
+
+            }
+
+            capitalizeWords(firstNameInput);
+            capitalizeWords(lastNameInput);
+
+
+            // ======================================
+            // AUTOMATICALLY OPEN DROPDOWN
+            // ======================================
+
+            function openDropdown(dropdown) {
+
+                if (!dropdown || dropdown.disabled) return;
+
+                setTimeout(function() {
+
+                    dropdown.focus();
+
+                    if (typeof dropdown.showPicker === "function") {
+
+                        try {
+                            dropdown.showPicker();
+                        }
+                        catch (error) {
+                            dropdown.focus();
+                        }
+
+                    }
+
+                }, 150);
+
+            }
+
+
+            // ======================================
+            // AUTOMATICALLY FOCUS ELEMENT
+            // ======================================
+
+            function focusElement(element) {
+
+                if (!element) return;
+
+                setTimeout(function() {
+                    element.focus();
+                }, 150);
+
+            }
+
+
+            // ======================================
+            // 1. FIRST NAME -> LAST NAME
+            // ======================================
+
+            firstNameInput.addEventListener("keydown", function(event) {
+
+                if (event.key === "Enter") {
+
+                    event.preventDefault();
+
+                    focusElement(lastNameInput);
+
+                }
+
+            });
+
+
+            // ======================================
+            // 2. LAST NAME -> DEPARTMENT
+            // ======================================
+
+            lastNameInput.addEventListener("keydown", function(event) {
+
+                if (event.key === "Enter") {
+
+                    event.preventDefault();
+
+                    openDropdown(departmentDropdown);
+
+                }
+
+            });
+
+
+            // ======================================
+            // 3. DEPARTMENT -> SUBJECT AREAS
+            // ======================================
+
+            departmentDropdown.addEventListener("change", function() {
+
+                departmentDropdown.blur();
+
+                if (subjectAreaCheckboxes.length > 0) {
+
+                    focusElement(subjectAreaCheckboxes[0]);
+
+                }
+
+            });
+
+
+            // ======================================
+            // 4. SUBJECT AREAS KEYBOARD NAVIGATION
+            // ======================================
+
+            subjectAreaCheckboxes.forEach(function(checkbox, index) {
+
+                checkbox.addEventListener("keydown", function(event) {
+
+                    if (event.key === "Enter") {
+
+                        event.preventDefault();
+
+                        checkbox.checked = !checkbox.checked;
+
+                        checkbox.dispatchEvent(
+                            new Event("change", { bubbles: true })
+                        );
+
+                        if (index < subjectAreaCheckboxes.length - 1) {
+
+                            focusElement(subjectAreaCheckboxes[index + 1]);
+
+                        }
+
+                    }
+
+                });
 
             });
 

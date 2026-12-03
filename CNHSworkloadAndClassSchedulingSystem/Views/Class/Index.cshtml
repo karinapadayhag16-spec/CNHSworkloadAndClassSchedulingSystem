@@ -1,5 +1,4 @@
-﻿
-@model IEnumerable<CNHSworkloadAndClassSchedulingSystem.Models.Domain.ClassSection>
+﻿@model IEnumerable<CNHSworkloadAndClassSchedulingSystem.Models.Domain.ClassSection>
 
 @{
     ViewData["Title"] = "Class";
@@ -340,19 +339,24 @@
                                     </a>
 
                                     <!-- ARCHIVE -->
-                                    <button type="button"
-                                            class="btn btn-danger btn-sm flex-fill archive-button"
-                                            data-bs-toggle="modal"
-                                            data-bs-target="#archiveModal"
-                                            data-class-id="@classSection.ClassSectionID"
-                                            data-class-name="@classSection.SectionName"
-                                            data-department="JHS"
-                                            title="Archive this class section">
+                                    <span data-bs-toggle="tooltip"
+                                          data-bs-placement="top"
+                                          title="Archive this class section">
 
-                                        <i class="bi bi-archive"></i>
-                                        Archive
+                                        <button type="button"
+                                                class="btn btn-danger btn-sm flex-fill archive-button"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#archiveModal"
+                                                data-class-id="@classSection.ClassSectionID"
+                                                data-class-name="@classSection.SectionName"
+                                                data-department="JHS">
 
-                                    </button>
+                                            <i class="bi bi-archive"></i>
+                                            Archive
+
+                                        </button>
+
+                                    </span>
 
                                 </div>
 
@@ -471,19 +475,24 @@
                                     </a>
 
                                     <!-- ARCHIVE -->
-                                    <button type="button"
-                                            class="btn btn-danger btn-sm flex-fill archive-button"
-                                            data-bs-toggle="modal"
-                                            data-bs-target="#archiveModal"
-                                            data-class-id="@classSection.ClassSectionID"
-                                            data-class-name="@classSection.SectionName"
-                                            data-department="SHS"
-                                            title="Archive this class section">
+                                    <span data-bs-toggle="tooltip"
+                                          data-bs-placement="top"
+                                          title="Archive this class section">
 
-                                        <i class="bi bi-archive"></i>
-                                        Archive
+                                        <button type="button"
+                                                class="btn btn-danger btn-sm flex-fill archive-button"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#archiveModal"
+                                                data-class-id="@classSection.ClassSectionID"
+                                                data-class-name="@classSection.SectionName"
+                                                data-department="SHS">
 
-                                    </button>
+                                            <i class="bi bi-archive"></i>
+                                            Archive
+
+                                        </button>
+
+                                    </span>
 
                                 </div>
 
