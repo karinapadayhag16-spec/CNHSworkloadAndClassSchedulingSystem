@@ -1,3 +1,4 @@
+
 using CNHSworkloadAndClassSchedulingSystem.Data;
 using CNHSworkloadAndClassSchedulingSystem.Models;
 using CNHSworkloadAndClassSchedulingSystem.Models.ViewModels;
@@ -18,31 +19,79 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
 
         public async Task<IActionResult> Index()
         {
-            // Classes
+            // ==============================
+            // SUBJECTS
+            // ==============================
+
+            // Count distinct JHS Subjects
+            ViewBag.JhsSubjects = await _context.SubjectOfferings
+                .Where(o => o.ClassSection.Department == Models.Enums.Department.JHS)
+                .Select(o => o.SubjectID)
+                .Distinct()
+                .CountAsync();
+
+            // Count distinct SHS Subjects
+            ViewBag.ShsSubjects = await _context.SubjectOfferings
+                .Where(o => o.ClassSection.Department == Models.Enums.Department.SHS)
+                .Select(o => o.SubjectID)
+                .Distinct()
+                .CountAsync();
+
+            // Count all registered Subjects
+            ViewBag.TotalSubjects = await _context.Subjects
+                .CountAsync();
+
+
+            // ==============================
+            // CLASSES
+            // ==============================
+
+            // Count JHS Classes
             ViewBag.JhsClasses = await _context.ClassSections
                 .CountAsync(c => c.Department == Models.Enums.Department.JHS);
 
+            // Count SHS Classes
             ViewBag.ShsClasses = await _context.ClassSections
                 .CountAsync(c => c.Department == Models.Enums.Department.SHS);
 
+            // Total Classes
             ViewBag.TotalClasses =
                 ViewBag.JhsClasses + ViewBag.ShsClasses;
 
-            // Teachers
+
+            // ==============================
+            // TEACHERS
+            // ==============================
+
             ViewBag.TotalTeachers =
                 await _context.Teachers.CountAsync();
 
-            // Users
+
+            // ==============================
+            // USERS
+            // ==============================
+
             ViewBag.TotalUsers =
                 await _context.ApplicationUsers.CountAsync();
 
+
             return View();
         }
+
+
+        // ==============================
+        // PRIVACY
+        // ==============================
 
         public IActionResult Privacy()
         {
             return View();
         }
+
+
+        // ==============================
+        // ERROR
+        // ==============================
 
         [ResponseCache(
             Duration = 0,

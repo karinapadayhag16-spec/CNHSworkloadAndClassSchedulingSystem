@@ -1,3 +1,4 @@
+
 using CNHSworkloadAndClassSchedulingSystem.Data;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -12,7 +13,7 @@ namespace CNHSworkloadAndClassSchedulingSystem
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            // Add services to the container.
+            // Add MVC with global authorization policy.
             builder.Services.AddControllersWithViews(options =>
             {
                 options.Filters.Add(new AuthorizeFilter(
@@ -21,53 +22,76 @@ namespace CNHSworkloadAndClassSchedulingSystem
                         .Build()));
             });
 
-            builder.Services.AddDbContext<Data.ApplicationDbContext>(options =>
+            // Database Connection
+            builder.Services.AddDbContext<ApplicationDbContext>(options =>
                 options.UseSqlServer(
                     builder.Configuration.GetConnectionString("DefaultConnection")));
 
-            builder.Services.AddIdentity<Models.Domain.ApplicationUser, Microsoft.AspNetCore.Identity.IdentityRole>()
-                .AddEntityFrameworkStores<Data.ApplicationDbContext>()
+            // ASP.NET Core Identity
+            builder.Services.AddIdentity<
+                Models.Domain.ApplicationUser,
+                IdentityRole>()
+                .AddEntityFrameworkStores<ApplicationDbContext>()
                 .AddDefaultTokenProviders();
 
-            builder.Services.AddControllersWithViews();
+            // REMEMBER ME COOKIE CONFIGURATION
+            builder.Services.ConfigureApplicationCookie(options =>
+            {
+                options.Cookie.Name = "CNHS.Auth";
+
+                options.LoginPath = "/Account/LogIn";
+                options.LogoutPath = "/Account/Logout";
+
+                // Persistent login duration when Remember Me is checked.
+                options.ExpireTimeSpan = TimeSpan.FromDays(14);
+
+                // Renew the cookie while the user is active.
+                options.SlidingExpiration = true;
+            });
+
             builder.Services.AddRazorPages();
 
             var app = builder.Build();
 
-            // Apply all pending EF Core migrations before Identity initialization.
-            // This also creates the database when it does not exist yet.
+            // Apply pending EF Core migrations.
             using (var scope = app.Services.CreateScope())
             {
-                var dbContext = scope.ServiceProvider.GetRequiredService<Data.ApplicationDbContext>();
+                var dbContext = scope.ServiceProvider
+                    .GetRequiredService<ApplicationDbContext>();
+
                 await dbContext.Database.MigrateAsync();
             }
 
+            // Initialize database and Identity.
             await DbInitializer.InitializeAsync(app.Services);
 
-            // Configure the HTTP request pipeline.
+            // HTTP Request Pipeline
             if (!app.Environment.IsDevelopment())
             {
                 app.UseExceptionHandler("/Home/Error");
-                // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
                 app.UseHsts();
             }
 
             app.UseHttpsRedirection();
+
             app.UseStaticFiles();
+
             app.UseRouting();
+
             app.UseAuthentication();
+
             app.UseAuthorization();
 
             app.MapStaticAssets();
+
             app.MapControllerRoute(
                 name: "default",
-                pattern: "{controller=Account}/{action=Login}/{id?}")
+                pattern: "{controller=Account}/{action=LogIn}/{id?}")
                 .WithStaticAssets();
 
             app.MapRazorPages();
 
             app.Run();
         }
-
     }
 }

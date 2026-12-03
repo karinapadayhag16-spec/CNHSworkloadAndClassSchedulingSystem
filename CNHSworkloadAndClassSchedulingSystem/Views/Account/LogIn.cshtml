@@ -1,117 +1,146 @@
-﻿@{
+﻿
+@{
     Layout = null;
 }
 
 @model CNHSworkloadAndClassSchedulingSystem.Models.ViewModels.LoginViewModel
 
-<link rel="stylesheet" href="~/css/site.css" />
-<link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-<div class="banner">
-    <h2 class="banner-title">
-        <span class="fw-bold">A</span><span class="fw-light">utomated</span>
-        <span class="fw-bold">F</span><span class="fw-light">aculty</span>
-        <span class="fw-bold">W</span><span class="fw-light">orkload</span>
-        <span class="fw-bold">S</span><span class="fw-light">cheduling</span>
-        <span class="fw-bold">S</span><span class="fw-light">ystem</span>
-    </h2>
-</div>
+    <title>Sign In - CNHS Workload Scheduling System</title>
 
-<div class="container">
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" />
+</head>
 
-    <div class="row justify-content-center align-items-center g-5">
+<body>
 
-        <div class="col-md-6 text-center">
+    <!-- BANNER -->
+    <div class="banner">
+        <h2 class="banner-title">
+            <span class="fw-bold">A</span><span class="fw-light">utomated</span>
+            <span class="fw-bold">F</span><span class="fw-light">aculty</span>
+            <span class="fw-bold">W</span><span class="fw-light">orkload</span>
+            <span class="fw-bold">S</span><span class="fw-light">cheduling</span>
+            <span class="fw-bold">S</span><span class="fw-light">ystem</span>
+        </h2>
+    </div>
 
-            <img src="~/images/logo.png"
-                 alt="Corella NHS Logo"
-                 class="school-logo" />
+    <!-- LOGIN CONTENT -->
+    <div class="container">
 
-            <p class="mt-3 fw-bold">
-                Welcome to the Automated Faculty Workload Scheduling System of Corella National High School.
-            </p>
+        <div class="row justify-content-center align-items-center g-5">
 
-        </div>
+            <!-- SCHOOL LOGO AND WELCOME -->
+            <div class="col-md-6 text-center">
 
-        <div class="col-md-6">
+                <img src="~/images/logo.png"
+                     alt="Corella NHS Logo"
+                     class="school-logo" />
 
-            <div class="login-card mt-5">
+                <p class="mt-3 fw-bold">
+                    Welcome to the Automated Faculty Workload Scheduling System of Corella National High School.
+                </p>
 
-                <form asp-action="LogIn" method="post">
+            </div>
 
-                    @Html.AntiForgeryToken()
+            <!-- LOGIN FORM -->
+            <div class="col-md-6">
 
-                    <h3 class="mb-3 fw-normal text-center">
-                        Please Sign In
-                    </h3>
+                <div class="login-card mt-5">
 
-                    <div class="form-floating mb-3">
+                    <form asp-controller="Account"
+                          asp-action="LogIn"
+                          method="post"
+                          autocomplete="on"
+                          id="loginForm">
 
-                        <input asp-for="Username"
-                               type="text"
-                               class="form-control"
-                               id="floatingUser"
-                               placeholder="Username"
-                               required />
+                        @Html.AntiForgeryToken()
 
-                        <label for="floatingUser">
-                            User Name
-                        </label>
+                        <input type="hidden" asp-for="ReturnUrl" />
 
-                        <span asp-validation-for="Username"
-                              class="text-danger">
-                        </span>
+                        <h3 class="mb-3 fw-normal text-center">
+                            Please Sign In
+                        </h3>
 
-                    </div>
+                        <!-- USERNAME -->
+                        <div class="form-floating mb-3">
 
-                    <div class="form-floating mb-3">
+                            <input asp-for="Username"
+                                   type="text"
+                                   class="form-control"
+                                   id="floatingUser"
+                                   autocomplete="username"
+                                   required />
 
-                        <input asp-for="Password"
-                               type="password"
-                               class="form-control"
-                               id="floatingPassword"
-                               placeholder="Password"
-                               required />
+                            <label for="floatingUser">
+                                User Name
+                            </label>
 
-                        <label for="floatingPassword">
-                            Password
-                        </label>
+                            <span asp-validation-for="Username"
+                                  class="text-danger">
+                            </span>
 
-                        <span asp-validation-for="Password"
-                              class="text-danger">
-                        </span>
+                        </div>
 
-                    </div>
+                        <!-- PASSWORD -->
+                        <div class="form-floating mb-3">
 
-                    <div class="form-check text-start my-3">
+                            <input asp-for="Password"
+                                   type="password"
+                                   class="form-control"
+                                   id="floatingPassword"
+                                   autocomplete="current-password"
+                                   required />
 
-                        <input asp-for="RememberMe"
-                               class="form-check-input"
-                               type="checkbox"
-                               id="checkDefault" />
+                            <label for="floatingPassword">
+                                Password
+                            </label>
 
-                        <label class="form-check-label"
-                               for="checkDefault">
-                            Remember me
-                        </label>
+                            <span asp-validation-for="Password"
+                                  class="text-danger">
+                            </span>
 
-                    </div>
+                        </div>
 
-                    <button class="btn btn-primary w-100 py-2"
-                            type="submit">
-                        Sign in
-                    </button>
+                        <!-- REMEMBER ME -->
+                        <div class="form-check text-start my-3">
 
-                    <!-- INVALID LOGIN MESSAGE -->
-                    <div asp-validation-summary="ModelOnly"
-                         class="text-danger text-center mt-3">
-                    </div>
+                            <input asp-for="RememberMe"
+                                   class="form-check-input"
+                                   type="checkbox"
+                                   id="checkDefault" />
 
-                    <p class="mt-5 mb-3 text-body-secondary text-center">
-                        © Corella NHS 2026
-                    </p>
+                            <label class="form-check-label"
+                                   for="checkDefault">
+                                Remember me
+                            </label>
 
-                </form>
+                        </div>
+
+                        <!-- SIGN IN BUTTON -->
+                        <button class="btn btn-primary w-100 py-2"
+                                type="submit">
+                            Sign in
+                        </button>
+
+                        <!-- INVALID LOGIN MESSAGE -->
+                        <div asp-validation-summary="ModelOnly"
+                             class="text-danger text-center mt-3">
+                        </div>
+
+                        <!-- COPYRIGHT -->
+                        <p class="mt-5 mb-3 text-body-secondary text-center">
+                            © Corella NHS 2026
+                        </p>
+
+                    </form>
+
+                </div>
 
             </div>
 
@@ -119,47 +148,120 @@
 
     </div>
 
-</div>
+    <!-- FOOTER LINKS -->
+    <div style="
+        position: fixed;
+        bottom: 20px;
+        left: 0;
+        width: 100%;
+        z-index: 1000;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        ">
 
-<!-- FOOTER LINKS -->
-<div style="
-    position: fixed;
-    bottom: 20px;
-    left: 0;
-    width: 100%;
-    z-index: 1000;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    ">
+        <a asp-controller="Instruction"
+           asp-action="Index"
+           class="footer-link">
+            Tutorial
+        </a>
 
-    <a asp-controller="Instruction"
-       asp-action="Index"
-       class="footer-link">
-        Tutorial
-    </a>
+        <span class="mx-2 text-muted">|</span>
 
-    <span class="mx-2 text-muted">|</span>
+        <a href="@Url.Action("Index", "Documentation")"
+           class="footer-link">
+            Documentation
+        </a>
 
-    <a href="@Url.Action("Index", "Documentation")"
-       class="footer-link">
-        Documentation
-    </a>
+    </div>
 
-</div>
+    <!-- SCRIPTS -->
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
 
-<style>
+    <partial name="_ValidationScriptsPartial" />
 
-    .footer-link {
-        color: #6c757d;
-        text-decoration: none;
-        font-size: 14px;
-        transition: .3s;
-    }
+    <!-- REMEMBER USERNAME -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const usernameInput =
+                document.getElementById("floatingUser");
+
+            const rememberCheckbox =
+                document.getElementById("checkDefault");
+
+            const loginForm =
+                document.getElementById("loginForm");
+
+            const savedUsername =
+                localStorage.getItem("CNHS_RememberedUsername");
+
+            const savedRememberMe =
+                localStorage.getItem("CNHS_RememberMe");
+
+            // Restore username if Remember Me was previously selected
+            if (savedRememberMe === "true" && savedUsername) {
+
+                usernameInput.value = savedUsername;
+                rememberCheckbox.checked = true;
+
+            }
+
+            // Save username when the login form is submitted
+            loginForm.addEventListener("submit", function () {
+
+                if (rememberCheckbox.checked) {
+
+                    localStorage.setItem(
+                        "CNHS_RememberedUsername",
+                        usernameInput.value
+                    );
+
+                    localStorage.setItem(
+                        "CNHS_RememberMe",
+                        "true"
+                    );
+
+                } else {
+
+                    localStorage.removeItem("CNHS_RememberedUsername");
+                    localStorage.removeItem("CNHS_RememberMe");
+
+                }
+
+            });
+
+            // Clear remembered username when unchecked
+            rememberCheckbox.addEventListener("change", function () {
+
+                if (!this.checked) {
+
+                    localStorage.removeItem("CNHS_RememberedUsername");
+                    localStorage.removeItem("CNHS_RememberMe");
+
+                }
+
+            });
+
+        });
+    </script>
+
+    <!-- CUSTOM STYLES -->
+    <style>
+
+        .footer-link {
+            color: #6c757d;
+            text-decoration: none;
+            font-size: 14px;
+            transition: .3s;
+        }
 
         .footer-link:hover {
             color: #8B0000;
             text-decoration: underline;
         }
 
-</style>
+    </style>
+
+</body>
+</html>
