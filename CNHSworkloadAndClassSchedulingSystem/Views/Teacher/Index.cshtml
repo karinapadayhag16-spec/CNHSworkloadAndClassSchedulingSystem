@@ -116,7 +116,7 @@
 
                             <!-- DEPARTMENT -->
                             <td>
-                                @teacher.Department
+                                @teacher.DepartmentDisplay
                             </td>
 
                             <!-- EXPERTISE -->
@@ -256,39 +256,45 @@
                             </td>
 
                             <!-- ACTIONS -->
+                            
                             <td>
-
-                                <div class="d-flex justify-content-center flex-wrap gap-2">
-
+                                @if (teacher.HasActiveSchoolYearAssignment)
+                                {
                                     <a asp-controller="Teacher"
                                        asp-action="EditTeacher"
                                        asp-route-id="@teacher.TeacherID"
-                                       class="btn btn-sm btn-primary"
-                                       data-bs-toggle="tooltip"
-                                       data-bs-placement="top"
-                                       title="Edit teacher information">
-
+                                       class="btn btn-sm btn-primary">
                                         <i class="bi bi-pencil-square"></i>
                                         Edit
-
                                     </a>
 
                                     <a asp-controller="Teacher"
                                        asp-action="AssignAncillaryDuties"
                                        asp-route-id="@teacher.TeacherID"
-                                       class="btn btn-sm btn-success"
-                                       data-bs-toggle="tooltip"
-                                       data-bs-placement="top"
-                                       title="Assign ancillary duties to this teacher">
-
+                                       asp-route-termId="@Model.SelectedTermID"
+                                       class="btn btn-sm btn-success">
                                         <i class="bi bi-list-check"></i>
                                         Assign Duties
-
                                     </a>
+                                }
+                                else
+                                {
+                                    <form asp-controller="Teacher"
+                                          asp-action="AssignTeacherToSchoolYear"
+                                          asp-route-id="@teacher.TeacherID"
+                                          method="post"
+                                          class="d-inline">
 
-                                </div>
+                                        <button type="submit"
+                                                class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-person-plus"></i>
+                                            Assign to School Year
+                                        </button>
 
+                                    </form>
+                                }
                             </td>
+
 
                         </tr>
 

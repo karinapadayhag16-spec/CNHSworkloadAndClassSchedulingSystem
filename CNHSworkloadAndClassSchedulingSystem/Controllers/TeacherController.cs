@@ -42,60 +42,22 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
         }
 
         // GET: Teacher
+
+        // GET: Teacher
         public async Task<IActionResult> Index(int? termId)
         {
+            var pageModel = new TeacherIndexPageViewModel();
+
+            // 1. Get the currently active school year.
             var activeSchoolYear = await _context.SchoolYears
                 .AsNoTracking()
                 .FirstOrDefaultAsync(sy =>
                     sy.Status == SchoolYearStatus.Active);
 
-            var pageModel = new TeacherIndexPageViewModel();
-
-            if (activeSchoolYear == null)
-            {
-                TempData["ErrorMessage"] =
-                    "There is no active school year.";
-
-                return View(pageModel);
-            }
-
-            pageModel.ActiveSchoolYear = activeSchoolYear.YearLabel;
-
-            // Retrieve the terms belonging to the active school year
-            var terms = await _context.Terms
-                .AsNoTracking()
-                .Where(t => t.SchoolYearID == activeSchoolYear.SchoolYearId)
-                .OrderBy(t => t.TermNumber)
-                .ToListAsync();
-
-            pageModel.Terms = terms.Select(t => new SelectListItem
-            {
-                Value = t.TermID.ToString(),
-                Text = $"Term {t.TermNumber}"
-            }).ToList();
-
-            if (!terms.Any())
-            {
-                TempData["ErrorMessage"] =
-                    "There are no terms configured for the active school year.";
-
-                return View(pageModel);
-            }
-
-            // Use the selected term if it belongs to the active school year.
-            // Otherwise, default to the first term.
-            var selectedTerm = terms.FirstOrDefault(t =>
-                t.TermID == termId);
-
-            selectedTerm ??= terms.First();
-
-            pageModel.SelectedTermID = selectedTerm.TermID;
-
-            // Retrieve teachers assigned to the active school year
+            // 2. Retrieve ALL master Teacher records.
+            // Each Teacher record appears only once.
             var teachers = await _context.Teachers
                 .AsNoTracking()
-                .Where(t => t.SchoolYearAssignments.Any(a =>
-                    a.SchoolYearID == activeSchoolYear.SchoolYearId))
                 .Include(t => t.SchoolYearAssignments)
                     .ThenInclude(a => a.AncillaryDuties)
                         .ThenInclude(d => d.AncillaryDuty)
@@ -105,66 +67,92 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
                 .ThenBy(t => t.FirstName)
                 .ToListAsync();
 
-            // Retrieve teaching schedules for the selected term.
-            // Break periods are excluded.
-            var schedules = await _context.Schedules
-                .AsNoTracking()
-                .Where(s =>
-                    s.SubjectOffering.TermID == selectedTerm.TermID &&
-                    !s.TimePeriod.IsBreak)
-                .Select(s => new
-                {
-                    s.TeacherID,
-                    s.TimePeriod.StartTime,
-                    s.TimePeriod.EndTime
-                })
-                .ToListAsync();
+            // 3. Retrieve terms belonging to the active school year.
+            var terms = new List<Term>();
 
-            // Calculate each teacher's weekly teaching minutes
-            var teachingMinutesByTeacher = schedules
-                .GroupBy(s => s.TeacherID)
-                .ToDictionary(
-                    group => group.Key,
-                    group => group.Sum(s =>
-                        (int)(s.EndTime - s.StartTime).TotalMinutes)
-                );
+            if (activeSchoolYear != null)
+            {
+                pageModel.ActiveSchoolYear = activeSchoolYear.YearLabel;
 
-            // Build the teacher rows for the Index page
+                terms = await _context.Terms
+                    .AsNoTracking()
+                    .Where(t =>
+                        t.SchoolYearID == activeSchoolYear.SchoolYearId)
+                    .OrderBy(t => t.TermNumber)
+                    .ToListAsync();
+            }
+            else
+            {
+                pageModel.ActiveSchoolYear = "No Active School Year";
+            }
+
+            pageModel.Terms = terms.Select(t => new SelectListItem
+            {
+                Value = t.TermID.ToString(),
+                Text = $"Term {t.TermNumber}"
+            }).ToList();
+
+            // 4. Select the requested term, or default to the first term.
+            var selectedTerm = terms.FirstOrDefault(t =>
+                t.TermID == termId);
+
+            selectedTerm ??= terms.FirstOrDefault();
+
+            if (selectedTerm != null)
+            {
+                pageModel.SelectedTermID = selectedTerm.TermID;
+            }
+
+            // 5. Retrieve teaching schedules for the active school year
+            // and selected term only. Exclude break periods.
+            var teachingMinutesByTeacher = new Dictionary<int, int>();
+
+            if (activeSchoolYear != null && selectedTerm != null)
+            {
+                var schedules = await _context.Schedules
+                    .AsNoTracking()
+                    .Where(s =>
+                        s.SubjectOffering.TermID == selectedTerm.TermID &&
+                        !s.TimePeriod.IsBreak)
+                    .Select(s => new
+                    {
+                        s.TeacherID,
+                        s.TimePeriod.StartTime,
+                        s.TimePeriod.EndTime
+                    })
+                    .ToListAsync();
+
+                teachingMinutesByTeacher = schedules
+                    .GroupBy(s => s.TeacherID)
+                    .ToDictionary(
+                        group => group.Key,
+                        group => group.Sum(s =>
+                            (int)(s.EndTime - s.StartTime).TotalMinutes)
+                    );
+            }
+
+            // 6. Build one row for each master Teacher record.
             pageModel.Teachers = teachers.Select(teacher =>
             {
-                var assignment = teacher.SchoolYearAssignments
-                    .First(a =>
-                        a.SchoolYearID == activeSchoolYear.SchoolYearId);
+                // Find the teacher's assignment for the active school year.
+                var assignment = activeSchoolYear == null
+                    ? null
+                    : teacher.SchoolYearAssignments
+                        .FirstOrDefault(a =>
+                            a.SchoolYearID == activeSchoolYear.SchoolYearId);
 
+                // Get permanent subject expertise.
                 var expertise = string.Join(", ",
                     teacher.SubjectExpertise
                         .Select(te => te.SubjectArea.SubjectAreaName)
                         .Distinct()
                         .OrderBy(name => name));
 
-                return new TeacherIndexViewModel
-                {
-                    TeacherID = teacher.TeacherID,
-                    FirstName = teacher.FirstName,
-                    LastName = teacher.LastName,
-                    Department = assignment.Department,
-                    Expertise = expertise,
-
-                    ActualTeachingMinutes =
-                    teachingMinutesByTeacher.TryGetValue(
-                        teacher.TeacherID,
-                        out var minutes)
-                        ? minutes
-                        : 0,
-
-                    AncillaryDutyMinutes = assignment.AncillaryDuties
-                        .Where(d =>
-                            d.TermID == selectedTerm.TermID &&
-                            d.IsActive &&
-                            d.CountsTowardWorkload)
-                        .Sum(d => d.WeeklyMinutes),
-
-                    AssignedAncillaryDuties = assignment.AncillaryDuties
+                // Retrieve ancillary duties only from the active-year
+                // assignment and selected term.
+                var assignedDuties = assignment == null || selectedTerm == null
+                    ? new List<AssignedAncillaryDutyViewModel>()
+                    : assignment.AncillaryDuties
                         .Where(d =>
                             d.TermID == selectedTerm.TermID &&
                             d.IsActive)
@@ -176,12 +164,42 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
                             CountsTowardWorkload = d.CountsTowardWorkload
                         })
                         .OrderBy(d => d.DutyName)
-                        .ToList()
+                        .ToList();
+
+                return new TeacherIndexViewModel
+                {
+                    TeacherID = teacher.TeacherID,
+                    FirstName = teacher.FirstName,
+                    LastName = teacher.LastName,
+
+                    Department = assignment?.Department ?? default,
+
+                    DepartmentDisplay = assignment == null
+                        ? "Not Assigned"
+                        : assignment.Department.ToString(),
+
+                    HasActiveSchoolYearAssignment = assignment != null,
+
+                    Expertise = expertise,
+
+                    ActualTeachingMinutes =
+                        teachingMinutesByTeacher.TryGetValue(
+                            teacher.TeacherID,
+                            out var minutes)
+                            ? minutes
+                            : 0,
+
+                    AncillaryDutyMinutes = assignedDuties
+                        .Where(d => d.CountsTowardWorkload)
+                        .Sum(d => d.WeeklyMinutes),
+
+                    AssignedAncillaryDuties = assignedDuties
                 };
             }).ToList();
 
             return View(pageModel);
         }
+
 
         [HttpGet]
         public async Task<IActionResult> AddTeacher()
@@ -294,6 +312,81 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
 
             return RedirectToAction(nameof(Index));
         }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AssignTeacherToSchoolYear(int id)
+        {
+            // 1. Get the currently active school year.
+            var activeSchoolYear = await _context.SchoolYears
+                .FirstOrDefaultAsync(sy =>
+                    sy.Status == SchoolYearStatus.Active);
+
+            if (activeSchoolYear == null)
+            {
+                TempData["ErrorMessage"] =
+                    "There is no active school year.";
+
+                return RedirectToAction(nameof(Index));
+            }
+
+            // 2. Retrieve the existing master Teacher record.
+            var teacher = await _context.Teachers
+                .FirstOrDefaultAsync(t => t.TeacherID == id);
+
+            if (teacher == null)
+            {
+                return NotFound();
+            }
+
+            // 3. Prevent duplicate assignment for the active school year.
+            var alreadyAssigned = await _context.TeacherSchoolYearAssignments
+                .AnyAsync(a =>
+                    a.TeacherID == id &&
+                    a.SchoolYearID == activeSchoolYear.SchoolYearId);
+
+            if (alreadyAssigned)
+            {
+                TempData["ErrorMessage"] =
+                    "This teacher is already assigned to the active school year.";
+
+                return RedirectToAction(nameof(Index));
+            }
+
+            // 4. Retrieve the teacher's most recent previous assignment.
+            var previousAssignment = await _context.TeacherSchoolYearAssignments
+                .Where(a => a.TeacherID == id)
+                .OrderByDescending(a => a.SchoolYearID)
+                .FirstOrDefaultAsync();
+
+            if (previousAssignment == null)
+            {
+                TempData["ErrorMessage"] =
+                    "This teacher has no previous department assignment. " +
+                    "A department must be assigned manually.";
+
+                return RedirectToAction(nameof(Index));
+            }
+
+            // 5. Create a new assignment using the previous department.
+            var newAssignment = new TeacherSchoolYearAssignment
+            {
+                TeacherID = teacher.TeacherID,
+                SchoolYearID = activeSchoolYear.SchoolYearId,
+                Department = previousAssignment.Department
+            };
+
+            _context.TeacherSchoolYearAssignments.Add(newAssignment);
+
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] =
+                $"{teacher.FirstName} {teacher.LastName} successfully assigned " +
+                $"to {activeSchoolYear.YearLabel}.";
+
+            return RedirectToAction(nameof(Index));
+        }
+
         [HttpGet]
         public async Task<IActionResult> EditTeacher(int id)
         {

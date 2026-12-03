@@ -11,6 +11,9 @@ namespace CNHSworkloadAndClassSchedulingSystem.Models.ViewModels
         public string LastName { get; set; } = string.Empty;
 
         public Department Department { get; set; }
+        public string DepartmentDisplay { get; set; } = "Not Assigned";
+
+        public bool HasActiveSchoolYearAssignment { get; set; }
 
         public string Expertise { get; set; } = string.Empty;
 
