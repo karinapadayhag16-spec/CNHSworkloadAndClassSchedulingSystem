@@ -1,4 +1,4 @@
-﻿namespace CNHSworkloadAndClassSchedulingSystem.Models.Enums
+﻿    namespace CNHSworkloadAndClassSchedulingSystem.Models.Enums
 {
     public enum Department
     {

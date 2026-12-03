@@ -1,22 +1,9 @@
 ﻿
-@model CNHSworkloadAndClassSchedulingSystem.Models.ViewModels.PreferredSubjectTeacherViewModel
-
-@using CNHSworkloadAndClassSchedulingSystem.Models.Enums
+@model CNHSworkloadAndClassSchedulingSystem.Models.ViewModels.SubjectViewModel
 
 @{
-    ViewData["Title"] = "Add Preferred Teacher";
+    ViewData["Title"] = "Add Subject";
 }
-
-<style>
-    /* SCHOOL YEAR */
-    .school-year-readonly {
-        background-color: #dce0e3 !important;
-        color: #6c757d !important;
-        cursor: not-allowed !important;
-        opacity: 1;
-        border-color: #ced4da;
-    }
-</style>
 
 <div class="container mt-4">
     <div class="row justify-content-center">
@@ -27,80 +14,45 @@
                 <!-- HEADER -->
                 <div class="card-header bg-primary">
                     <h3 class="mb-0 fw-bold text-white">
-                        <i class="bi bi-person-plus"></i>
-                        Add Preferred Subject Teacher
+                        <i class="bi bi-book-plus me-2"></i>
+                        Add Subject
                     </h3>
                 </div>
 
                 <div class="card-body p-4">
 
                     <p class="text-muted mb-4">
-                        Assign a preferred teacher to a subject for the active school year.
+                        Enter the subject information below to add a new subject.
                     </p>
 
-                    <form asp-action="Create"
+                    <form asp-controller="Subject"
+                          asp-action="Create"
                           method="post"
-                          id="preferredTeacherForm">
+                          id="createSubjectForm">
 
                         @Html.AntiForgeryToken()
 
+                        <!-- VALIDATION SUMMARY -->
                         <div asp-validation-summary="ModelOnly"
                              class="text-danger mb-3">
                         </div>
 
-                        <!-- SCHOOL YEAR -->
+                        <!-- SUBJECT NAME -->
                         <div class="mb-3">
 
-                            <label class="form-label fw-bold">
-                                School Year
-                            </label>
-
-                            <input type="text"
-                                   class="form-control school-year-readonly"
-                                   value="@Model.AvailableSchoolYears.FirstOrDefault()?.Text"
-                                   readonly
-                                   tabindex="-1"
-                                   data-bs-toggle="tooltip"
-                                   data-bs-placement="right"
-                                   title="Displays the active school year for this assignment." />
-
-                            <input asp-for="SchoolYearID" type="hidden" />
-
-                        </div>
-
-                        <!-- DEPARTMENT -->
-                        <div class="mb-3">
-
-                            <label asp-for="Department"
+                            <label asp-for="SubjectName"
                                    class="form-label fw-bold">
-                                Department
+                                Subject Name
                             </label>
 
-                            <select asp-for="Department"
-                                    class="form-select"
-                                    id="Department"
-                                    required
-                                    data-bs-toggle="tooltip"
-                                    data-bs-placement="right"
-                                    title="Choose JHS or SHS to determine the available grade levels.">
+                            <input asp-for="SubjectName"
+                                   class="form-control"
+                                   id="SubjectName"
+                                   placeholder="Enter subject name"
+                                   required
+                                   maxlength="100" />
 
-                                <option value=""
-                                        disabled
-                                        selected
-                                        hidden>
-                                    Select Department
-                                </option>
-
-                                @foreach (var department in Enum.GetValues<Department>())
-                                {
-                                    <option value="@((int)department)">
-                                        @department
-                                    </option>
-                                }
-
-                            </select>
-
-                            <span asp-validation-for="Department"
+                            <span asp-validation-for="SubjectName"
                                   class="text-danger"></span>
 
                         </div>
@@ -116,16 +68,16 @@
                             <select asp-for="GradeLevel"
                                     class="form-select"
                                     id="GradeLevel"
-                                    required
-                                    data-bs-toggle="tooltip"
-                                    data-bs-placement="right"
-                                    title="Choose the grade level under the selected department.">
+                                    required>
 
-                                <option value=""
-                                        disabled
-                                        selected>
-                                    Select Grade Level
-                                </option>
+                                <option value="">Select Grade Level</option>
+
+                                @for (int grade = 7; grade <= 12; grade++)
+                                {
+                                    <option value="@grade">
+                                        Grade @grade
+                                    </option>
+                                }
 
                             </select>
 
@@ -134,63 +86,54 @@
 
                         </div>
 
-                        <!-- SUBJECT -->
+                        <!-- SUBJECT AREA -->
                         <div class="mb-3">
 
-                            <label asp-for="SubjectID"
+                            <label asp-for="SubjectAreaID"
                                    class="form-label fw-bold">
-                                Subject
+                                Subject Area
                             </label>
 
-                            <select asp-for="SubjectID"
-                                    asp-items="Model.AvailableSubjects"
+                            <select asp-for="SubjectAreaID"
+                                    asp-items="Model.AvailableSubjectAreas"
                                     class="form-select"
-                                    id="SubjectID"
-                                    required
-                                    disabled
-                                    data-bs-toggle="tooltip"
-                                    data-bs-placement="right"
-                                    title="Choose the subject assigned to the selected grade level.">
+                                    id="SubjectAreaID"
+                                    required>
 
-                                <option value=""
-                                        disabled
-                                        selected>
-                                    Select Subject
-                                </option>
+                                <option value="">Select Subject Area</option>
 
                             </select>
 
-                            <span asp-validation-for="SubjectID"
+                            <span asp-validation-for="SubjectAreaID"
                                   class="text-danger"></span>
 
                         </div>
 
-                        <!-- PREFERRED TEACHER -->
+                        <!-- DIFFICULTY LEVEL -->
                         <div class="mb-3">
 
-                            <label asp-for="TeacherID"
+                            <label asp-for="DifficultyLevel"
                                    class="form-label fw-bold">
-                                Preferred Teacher
+                                Difficulty Level
                             </label>
 
-                            <select asp-for="TeacherID"
-                                    asp-items="Model.AvailableTeachers"
+                            <select asp-for="DifficultyLevel"
                                     class="form-select"
-                                    id="TeacherID"
-                                    required
-                                    data-bs-toggle="tooltip"
-                                    data-bs-placement="right"
-                                    title="Choose the teacher preferred to handle the selected subject.">
+                                    id="DifficultyLevel"
+                                    required>
 
-                                <option value=""
-                                        disabled
-                                        selected>
-                                    Select Preferred Teacher
-                                </option>
+                                <option value="">Select Difficulty Level</option>
+
+                                @foreach (var difficulty in Enum.GetValues(typeof(CNHSworkloadAndClassSchedulingSystem.Models.Enums.DifficultyLevel)))
+                                {
+                                    <option value="@difficulty">
+                                        @difficulty
+                                    </option>
+                                }
 
                             </select>
 
-                            <span asp-validation-for="TeacherID"
+                            <span asp-validation-for="DifficultyLevel"
                                   class="text-danger"></span>
 
                         </div>
@@ -201,24 +144,19 @@
                         <div class="text-end">
 
                             <button type="submit"
-                                    id="saveAssignmentButton"
                                     class="btn btn-success"
-                                    data-bs-toggle="tooltip"
-                                    data-bs-placement="top"
-                                    title="Save the preferred subject teacher assignment.">
+                                    id="saveSubjectButton">
 
-                                <i class="bi bi-save"></i>
-                                Save Assignment
+                                <i class="bi bi-save me-1"></i>
+                                Save Subject
 
                             </button>
 
-                            <a asp-action="Index"
-                               class="btn btn-secondary"
-                               data-bs-toggle="tooltip"
-                               data-bs-placement="top"
-                               title="Return to the Preferred Subject Teachers page.">
+                            <a asp-controller="Subject"
+                               asp-action="Index"
+                               class="btn btn-secondary">
 
-                                <i class="bi bi-arrow-left-circle"></i>
+                                <i class="bi bi-arrow-left-circle me-1"></i>
                                 Back
 
                             </a>
@@ -241,60 +179,51 @@
     }
 
     <script>
+        document.addEventListener("DOMContentLoaded", function () {
 
-        document.addEventListener("DOMContentLoaded", function() {
+            // GET ELEMENTS
 
-            // ======================================
-            // INITIALIZE BOOTSTRAP TOOLTIPS
-            // EXISTING HOVER-ONLY STYLE
-            // ======================================
+            const form = document.getElementById("createSubjectForm");
 
-            var tooltipTriggerList =
-                [].slice.call(
-                    document.querySelectorAll('[data-bs-toggle="tooltip"]')
-                );
+            const subjectName =
+                document.getElementById("SubjectName");
 
-            tooltipTriggerList.forEach(function(tooltipTriggerEl) {
+            const gradeLevel =
+                document.getElementById("GradeLevel");
 
-                new bootstrap.Tooltip(tooltipTriggerEl, {
-                    trigger: 'hover'
+            const subjectArea =
+                document.getElementById("SubjectAreaID");
+
+            const difficultyLevel =
+                document.getElementById("DifficultyLevel");
+
+            const saveButton =
+                document.getElementById("saveSubjectButton");
+
+
+            // AUTOMATICALLY CAPITALIZE EACH WORD
+
+            subjectName.addEventListener("input", function () {
+
+                const start = this.selectionStart;
+                const end = this.selectionEnd;
+
+                this.value = this.value.replace(/\b\p{L}/gu, function (letter) {
+                    return letter.toUpperCase();
                 });
+
+                this.setSelectionRange(start, end);
 
             });
 
 
-            // ======================================
-            // GET ELEMENTS
-            // ======================================
-
-            const departmentDropdown =
-                document.getElementById("Department");
-
-            const gradeDropdown =
-                document.getElementById("GradeLevel");
-
-            const subjectDropdown =
-                document.getElementById("SubjectID");
-
-            const teacherDropdown =
-                document.getElementById("TeacherID");
-
-            const form =
-                document.getElementById("preferredTeacherForm");
-
-            const saveButton =
-                document.getElementById("saveAssignmentButton");
-
-
-            // ======================================
-            // OPEN DROPDOWN
-            // ======================================
+            // AUTOMATICALLY OPEN DROPDOWN
 
             function openDropdown(dropdown) {
 
                 if (!dropdown || dropdown.disabled) return;
 
-                setTimeout(function() {
+                setTimeout(function () {
 
                     dropdown.focus();
 
@@ -314,235 +243,70 @@
             }
 
 
-            // ======================================
-            // FOCUS SAVE BUTTON
-            // ======================================
+            // AUTOMATICALLY FOCUS ELEMENT
 
-            function focusSaveButton() {
+            function focusElement(element) {
 
-                setTimeout(function() {
-                    saveButton.focus();
+                setTimeout(function () {
+                    element.focus();
                 }, 150);
 
             }
 
 
-            // ======================================
-            // RESET SUBJECT
-            // ======================================
+            // 1. SUBJECT NAME -> GRADE LEVEL
 
-            function resetSubject() {
+            subjectName.addEventListener("keydown", function (event) {
 
-                subjectDropdown.innerHTML =
-                    '<option value="" disabled selected>Select Subject</option>';
-
-                subjectDropdown.disabled = true;
-
-            }
-
-
-            // ======================================
-            // RESET TEACHER
-            // ======================================
-
-            function resetTeacher() {
-
-                teacherDropdown.value = "";
-
-            }
-
-
-            // ======================================
-            // DEPARTMENT -> GRADE LEVEL
-            // JHS = 7-10
-            // SHS = 11-12
-            // ======================================
-
-            departmentDropdown.addEventListener("change", function() {
-
-                const selectedDepartment =
-                    this.options[this.selectedIndex].text.trim().toUpperCase();
-
-                gradeDropdown.innerHTML =
-                    '<option value="" disabled selected>Select Grade Level</option>';
-
-                resetSubject();
-                resetTeacher();
-
-                let grades = [];
-
-                if (selectedDepartment === "JHS") {
-
-                    grades = [7, 8, 9, 10];
-
-                }
-                else if (selectedDepartment === "SHS") {
-
-                    grades = [11, 12];
-
-                }
-
-                grades.forEach(function(grade) {
-
-                    const option = document.createElement("option");
-
-                    option.value = grade;
-                    option.textContent = "Grade " + grade;
-
-                    gradeDropdown.appendChild(option);
-
-                });
-
-                if (grades.length > 0) {
-                    openDropdown(gradeDropdown);
-                }
-
-            });
-
-
-            // ======================================
-            // GRADE LEVEL -> SUBJECT
-            // LOAD SUBJECTS THROUGH AJAX
-            // ======================================
-
-            gradeDropdown.addEventListener("change", async function() {
-
-                const gradeLevel = this.value;
-
-                resetSubject();
-                resetTeacher();
-
-                if (!gradeLevel) return;
-
-                subjectDropdown.innerHTML =
-                    '<option value="" disabled selected>Loading subjects...</option>';
-
-                try {
-
-                    const url =
-                        '@Url.Action("GetSubjectsByGradeLevel", "PreferredSubjectTeacher")'
-                        + '?gradeLevel=' + encodeURIComponent(gradeLevel);
-
-                    const response = await fetch(url);
-
-                    if (!response.ok) {
-                        throw new Error("Unable to retrieve subjects.");
-                    }
-
-                    const subjects = await response.json();
-
-                    subjectDropdown.innerHTML =
-                        '<option value="" disabled selected>Select Subject</option>';
-
-                    subjects.forEach(function(subject) {
-
-                        const option = document.createElement("option");
-
-                        option.value = subject.value;
-                        option.textContent = subject.text;
-
-                        subjectDropdown.appendChild(option);
-
-                    });
-
-                    if (subjects.length > 0) {
-
-                        subjectDropdown.disabled = false;
-
-                        openDropdown(subjectDropdown);
-
-                    }
-                    else {
-
-                        subjectDropdown.innerHTML =
-                            '<option value="" disabled selected>No active subjects available</option>';
-
-                        subjectDropdown.disabled = true;
-
-                    }
-
-                }
-                catch (error) {
-
-                    subjectDropdown.innerHTML =
-                        '<option value="" disabled selected>Error loading subjects</option>';
-
-                    subjectDropdown.disabled = true;
-
-                    console.error(error);
-
-                }
-
-            });
-
-
-            // ======================================
-            // SUBJECT -> PREFERRED TEACHER
-            // ======================================
-
-            subjectDropdown.addEventListener("change", function() {
-
-                if (!this.value) return;
-
-                resetTeacher();
-
-                openDropdown(teacherDropdown);
-
-            });
-
-
-            // ======================================
-            // PREFERRED TEACHER -> SAVE BUTTON
-            // ======================================
-
-            teacherDropdown.addEventListener("change", function() {
-
-                if (!this.value) return;
-
-                focusSaveButton();
-
-            });
-
-
-            // ======================================
-            // ENTER KEY NAVIGATION AND SAVE
-            // ======================================
-
-            form.addEventListener("keydown", function(event) {
-
-                if (event.key !== "Enter") return;
-
-                const currentElement = event.target;
-
-                if (currentElement.tagName === "SELECT") {
+                if (event.key === "Enter") {
 
                     event.preventDefault();
 
-                    if (currentElement === departmentDropdown) {
-
-                        openDropdown(gradeDropdown);
-
-                    }
-                    else if (currentElement === gradeDropdown) {
-
-                        openDropdown(subjectDropdown);
-
-                    }
-                    else if (currentElement === subjectDropdown) {
-
-                        openDropdown(teacherDropdown);
-
-                    }
-                    else if (currentElement === teacherDropdown) {
-
-                        if (teacherDropdown.value) {
-                            focusSaveButton();
-                        }
-
-                    }
+                    openDropdown(gradeLevel);
 
                 }
-                else if (currentElement === saveButton) {
+
+            });
+
+
+            // 2. GRADE LEVEL -> SUBJECT AREA
+
+            gradeLevel.addEventListener("change", function () {
+
+                gradeLevel.blur();
+
+                openDropdown(subjectArea);
+
+            });
+
+
+            // 3. SUBJECT AREA -> DIFFICULTY LEVEL
+
+            subjectArea.addEventListener("change", function () {
+
+                subjectArea.blur();
+
+                openDropdown(difficultyLevel);
+
+            });
+
+
+            // 4. DIFFICULTY LEVEL -> SAVE BUTTON
+
+            difficultyLevel.addEventListener("change", function () {
+
+                difficultyLevel.blur();
+
+                focusElement(saveButton);
+
+            });
+
+
+            // 5. SAVE BUTTON -> PRESS ENTER TO SAVE
+
+            saveButton.addEventListener("keydown", function (event) {
+
+                if (event.key === "Enter") {
 
                     event.preventDefault();
 
@@ -562,6 +326,5 @@
             });
 
         });
-
     </script>
 }
