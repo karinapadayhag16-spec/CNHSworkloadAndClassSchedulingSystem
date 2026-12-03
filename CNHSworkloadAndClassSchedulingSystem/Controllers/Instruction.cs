@@ -1,8 +1,10 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 
 namespace CNHSworkloadAndClassSchedulingSystem.Controllers
 {
-    public class Instruction : Controller
+    [AllowAnonymous]
+    public class InstructionController : Controller
     {
         public IActionResult Index()
         {

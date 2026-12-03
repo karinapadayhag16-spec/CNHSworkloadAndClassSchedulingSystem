@@ -1,6 +1,7 @@
 ﻿@{
     Layout = null;
 }
+
 @model CNHSworkloadAndClassSchedulingSystem.Models.ViewModels.LoginViewModel
 
 <link rel="stylesheet" href="~/css/site.css" />
@@ -39,10 +40,6 @@
                 <form asp-action="LogIn" method="post">
 
                     @Html.AntiForgeryToken()
-
-                    <div asp-validation-summary="ModelOnly"
-                         class="text-danger">
-                    </div>
 
                     <h3 class="mb-3 fw-normal text-center">
                         Please Sign In
@@ -105,6 +102,11 @@
                         Sign in
                     </button>
 
+                    <!-- INVALID LOGIN MESSAGE -->
+                    <div asp-validation-summary="ModelOnly"
+                         class="text-danger text-center mt-3">
+                    </div>
+
                     <p class="mt-5 mb-3 text-body-secondary text-center">
                         © Corella NHS 2026
                     </p>
@@ -119,11 +121,17 @@
 
 </div>
 
+<!-- FOOTER LINKS -->
 <div style="
     position: fixed;
     bottom: 20px;
-    right: 40px;
-    z-index: 1000;">
+    left: 0;
+    width: 100%;
+    z-index: 1000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    ">
 
     <a asp-controller="Instruction"
        asp-action="Index"
@@ -133,27 +141,25 @@
 
     <span class="mx-2 text-muted">|</span>
 
-    <a asp-controller="Documentation"
-       asp-action="Index"
+    <a href="@Url.Action("Index", "Documentation")"
        class="footer-link">
         Documentation
     </a>
 
- 
 </div>
 
 <style>
 
-    .footer-link{
-        color:#6c757d;
-        text-decoration:none;
-        font-size:14px;
-        transition:.3s;
+    .footer-link {
+        color: #6c757d;
+        text-decoration: none;
+        font-size: 14px;
+        transition: .3s;
     }
 
-    .footer-link:hover{
-        color:#8B0000;
-        text-decoration:underline;
-    }
+        .footer-link:hover {
+            color: #8B0000;
+            text-decoration: underline;
+        }
 
 </style>
