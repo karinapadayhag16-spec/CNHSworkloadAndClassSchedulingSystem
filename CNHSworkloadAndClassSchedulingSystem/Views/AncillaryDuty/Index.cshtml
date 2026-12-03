@@ -1,9 +1,40 @@
-﻿
-@model IEnumerable<CNHSworkloadAndClassSchedulingSystem.Models.Domain.AncillaryDuty>
+﻿@model IEnumerable<CNHSworkloadAndClassSchedulingSystem.Models.Domain.AncillaryDuty>
 
 @{
     ViewData["Title"] = "Ancillary Duties";
 }
+
+<style>
+    .table th,
+    .table td {
+        text-align: center;
+        vertical-align: middle;
+    }
+
+    .btn-light {
+        background-color: #f8f9fa !important;
+        border-color: #f8f9fa !important;
+        color: #212529 !important;
+        opacity: 1 !important;
+    }
+
+    .btn-primary {
+        background-color: #0d6efd !important;
+        border-color: #0d6efd !important;
+        color: #fff !important;
+        opacity: 1 !important;
+    }
+
+    .btn-light:hover {
+        background-color: #e2e6ea !important;
+        border-color: #dae0e5 !important;
+    }
+
+    .btn-primary:hover {
+        background-color: #0b5ed7 !important;
+        border-color: #0a58ca !important;
+    }
+</style>
 
 <div class="container mt-4">
 
@@ -20,14 +51,20 @@
                         Ancillary Duties
                     </h3>
 
-                    <a asp-controller="AncillaryDuty"
-                       asp-action="Add"
-                       class="btn btn-light btn-sm">
+                    <span data-bs-toggle="tooltip"
+                          data-bs-placement="top"
+                          title="Add a new ancillary duty">
 
-                        <i class="bi bi-plus-circle"></i>
-                        Add Duty
+                        <a asp-controller="AncillaryDuty"
+                           asp-action="Add"
+                           class="btn btn-light btn-sm">
 
-                    </a>
+                            <i class="bi bi-plus-circle"></i>
+                            Add Duty
+
+                        </a>
+
+                    </span>
 
                 </div>
 
@@ -59,16 +96,16 @@
 
                     <div class="table-responsive">
 
-                        <table class="table table-bordered table-hover align-middle">
+                        <table class="table table-bordered table-hover text-center align-middle">
 
-                            <thead class="table-light">
+                            <thead class="table-dark">
 
                                 <tr>
                                     <th style="width: 8%;">#</th>
                                     <th>Ancillary Duty</th>
                                     <th style="width: 20%;">Weekly Minutes</th>
                                     <th style="width: 22%;">Counts Toward Workload</th>
-                                    <th style="width: 15%;" class="text-center">Actions</th>
+                                    <th style="width: 15%;">Actions</th>
                                 </tr>
 
                             </thead>
@@ -115,13 +152,14 @@
                                                 }
                                             </td>
 
-                                            <td class="text-center">
+                                            <td>
 
                                                 <a asp-controller="AncillaryDuty"
                                                    asp-action="Edit"
                                                    asp-route-id="@duty.AncillaryDutyID"
-                                                   class="btn btn-sm btn-outline-primary"
+                                                   class="btn btn-sm btn-primary"
                                                    data-bs-toggle="tooltip"
+                                                   data-bs-placement="top"
                                                    title="Edit ancillary duty">
 
                                                     <i class="bi bi-pencil-square"></i>
@@ -174,7 +212,9 @@
 
             tooltipTriggerList.forEach(function(tooltipTriggerEl) {
 
-                new bootstrap.Tooltip(tooltipTriggerEl);
+                new bootstrap.Tooltip(tooltipTriggerEl, {
+                    trigger: 'hover'
+                });
 
             });
 

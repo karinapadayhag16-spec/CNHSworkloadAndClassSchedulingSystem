@@ -1,4 +1,5 @@
-﻿@model CNHSworkloadAndClassSchedulingSystem.Models.ViewModels.SubjectAreaViewModel
+﻿
+@model CNHSworkloadAndClassSchedulingSystem.Models.ViewModels.SubjectAreaViewModel
 
 @{
     ViewData["Title"] = "Add Subject Area";
@@ -24,7 +25,7 @@
                         Create a new category for organizing school subjects.
                     </p>
 
-                    <form asp-action="Create" method="post">
+                    <form asp-action="Create" method="post" id="addSubjectAreaForm">
 
                         @Html.AntiForgeryToken()
 
@@ -40,8 +41,12 @@
                             </label>
 
                             <input asp-for="SubjectAreaName"
+                                   id="subjectAreaName"
                                    class="form-control"
-                                   placeholder="e.g. Mathematics, Science, ICT" />
+                                   placeholder="e.g. Mathematics, Science, ICT"
+                                   data-bs-toggle="tooltip"
+                                   data-bs-placement="top"
+                                   title="Enter the subject area name" />
 
                             <span asp-validation-for="SubjectAreaName"
                                   class="text-danger">
@@ -52,15 +57,28 @@
 
                         <!-- BUTTONS -->
                         <div class="d-flex justify-content-end gap-2">
-                            <a asp-action="Index" class="btn btn-secondary">
+
+                            <a asp-action="Index"
+                               class="btn btn-secondary"
+                               data-bs-toggle="tooltip"
+                               data-bs-placement="top"
+                               title="Return to Subject Area Management">
+
                                 <i class="bi bi-arrow-left-circle"></i>
                                 Back
                             </a>
 
-                            <button type="submit" class="btn btn-success">
+                            <button type="submit"
+                                    id="saveSubjectAreaButton"
+                                    class="btn btn-success"
+                                    data-bs-toggle="tooltip"
+                                    data-bs-placement="top"
+                                    title="Save Subject Area">
+
                                 <i class="bi bi-save"></i>
                                 Save Subject Area
                             </button>
+
                         </div>
 
                     </form>
@@ -76,4 +94,60 @@
     @{
         await Html.RenderPartialAsync("_ValidationScriptsPartial");
     }
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            // HOVER-ONLY TOOLTIPS
+            var tooltipTriggerList =
+                [].slice.call(
+                    document.querySelectorAll('[data-bs-toggle="tooltip"]')
+                );
+
+            tooltipTriggerList.forEach(function (tooltipTriggerEl) {
+                new bootstrap.Tooltip(tooltipTriggerEl, {
+                    trigger: 'hover'
+                });
+            });
+
+            // AUTOMATICALLY CAPITALIZE FIRST LETTER
+            var subjectAreaName =
+                document.getElementById('subjectAreaName');
+
+            subjectAreaName.addEventListener('input', function () {
+
+                var value = this.value;
+
+                if (value.length > 0) {
+                    this.value =
+                        value.charAt(0).toUpperCase() + value.slice(1);
+                }
+
+            });
+
+            // PRESS ENTER IN SUBJECT AREA NAME TO SAVE
+            subjectAreaName.addEventListener('keydown', function (event) {
+
+                if (event.key === 'Enter') {
+                    event.preventDefault();
+
+                    document.getElementById('saveSubjectAreaButton').focus();
+                }
+
+            });
+
+            // PRESS ENTER ON SAVE BUTTON TO SUBMIT
+            document.getElementById('saveSubjectAreaButton')
+                .addEventListener('keydown', function (event) {
+
+                    if (event.key === 'Enter') {
+                        event.preventDefault();
+
+                        document.getElementById('addSubjectAreaForm').requestSubmit();
+                    }
+
+                });
+
+        });
+    </script>
 }

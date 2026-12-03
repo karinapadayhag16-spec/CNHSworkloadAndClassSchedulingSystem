@@ -4,6 +4,23 @@
     ViewData["Title"] = "Edit Ancillary Duty";
 }
 
+<style>
+    .fixed-minutes-input {
+        background-color: #e9ecef !important;
+        color: #6c757d !important;
+        cursor: not-allowed !important;
+        opacity: 1 !important;
+        user-select: none;
+    }
+
+    .fixed-minutes-input:disabled {
+        background-color: #e9ecef !important;
+        color: #6c757d !important;
+        cursor: not-allowed !important;
+        opacity: 1 !important;
+    }
+</style>
+
 <div class="container mt-4">
     <div class="row justify-content-center">
         <div class="col-lg-7">
@@ -31,7 +48,8 @@
 
                     <form asp-controller="Teacher"
                           asp-action="EditAncillaryDuty"
-                          method="post">
+                          method="post"
+                          id="editTeacherAncillaryDutyForm">
 
                         @Html.AntiForgeryToken()
 
@@ -52,24 +70,37 @@
 
                             @if (Model.IsFixed)
                             {
-                                <input type="number"
-                                       class="form-control"
-                                       value="@Model.FixedWeeklyMinutes"
-                                       readonly />
+                                <span class="d-block"
+                                      data-bs-toggle="tooltip"
+                                      data-bs-placement="top"
+                                      title="This is a fixed duty. Its weekly minutes cannot be changed here.">
+
+                                    <input type="number"
+                                           class="form-control fixed-minutes-input"
+                                           value="@Model.FixedWeeklyMinutes"
+                                           readonly
+                                           tabindex="-1" />
+
+                                </span>
 
                                 <small class="text-muted">
                                     This is a fixed ancillary duty.
                                     Its minutes are configured in the
-                                    Ancillary Duty settings.
+                                    Ancillary Duty settings and cannot
+                                    be edited here.
                                 </small>
                             }
                             else
                             {
                                 <input asp-for="WeeklyMinutes"
+                                       id="WeeklyMinutes"
                                        type="number"
                                        min="0"
                                        max="1800"
-                                       class="form-control" />
+                                       class="form-control"
+                                       data-bs-toggle="tooltip"
+                                       data-bs-placement="top"
+                                       title="Enter the weekly minutes for this flexible ancillary duty." />
 
                                 <span asp-validation-for="WeeklyMinutes"
                                       class="text-danger"></span>
@@ -80,7 +111,12 @@
 
                         <div class="text-end">
                             <button type="submit"
-                                    class="btn btn-success">
+                                    id="saveChangesButton"
+                                    class="btn btn-success"
+                                    data-bs-toggle="tooltip"
+                                    data-bs-placement="top"
+                                    title="Save changes to this ancillary duty.">
+
                                 <i class="bi bi-save"></i>
                                 Save Changes
                             </button>
@@ -89,7 +125,11 @@
                                asp-action="AssignAncillaryDuties"
                                asp-route-id="@Model.TeacherID"
                                asp-route-termId="@Model.TermID"
-                               class="btn btn-secondary">
+                               class="btn btn-secondary"
+                               data-bs-toggle="tooltip"
+                               data-bs-placement="top"
+                               title="Return to the assigned ancillary duties.">
+
                                 <i class="bi bi-arrow-left-circle"></i>
                                 Cancel
                             </a>
@@ -106,4 +146,52 @@
     @{
         await Html.RenderPartialAsync("_ValidationScriptsPartial");
     }
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            // Initialize tooltips using your hover-only tooltip style.
+            var tooltipTriggerList =
+                [].slice.call(
+                    document.querySelectorAll('[data-bs-toggle="tooltip"]')
+                );
+
+            tooltipTriggerList.forEach(function (tooltipTriggerEl) {
+
+                new bootstrap.Tooltip(tooltipTriggerEl, {
+                    trigger: 'hover'
+                });
+
+            });
+
+            // Get form elements.
+            const weeklyMinutes = document.getElementById("WeeklyMinutes");
+            const saveChangesButton = document.getElementById("saveChangesButton");
+            const editForm = document.getElementById("editTeacherAncillaryDutyForm");
+
+            // Enter in Weekly Minutes -> Save Changes.
+            if (weeklyMinutes) {
+                weeklyMinutes.addEventListener("keydown", function (event) {
+
+                    if (event.key === "Enter") {
+                        event.preventDefault();
+                        saveChangesButton.focus();
+                    }
+
+                });
+            }
+
+            // Enter on Save Changes -> Submit form.
+            saveChangesButton.addEventListener("keydown", function (event) {
+
+                if (event.key === "Enter") {
+                    event.preventDefault();
+                    editForm.requestSubmit();
+                }
+
+            });
+
+        });
+    </script>
+}
 }

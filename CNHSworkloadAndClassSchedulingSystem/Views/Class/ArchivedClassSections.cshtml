@@ -1,5 +1,4 @@
-﻿
-@model IEnumerable<CNHSworkloadAndClassSchedulingSystem.Models.Domain.ClassSection>
+﻿@model IEnumerable<CNHSworkloadAndClassSchedulingSystem.Models.Domain.ClassSection>
 
 @{
     ViewData["Title"] = "Archived Class Sections";
@@ -239,18 +238,23 @@
                                         <!-- ACTIONS -->
                                         <td class="text-center">
 
-                                            <button type="button"
-                                                    class="btn btn-success btn-sm"
-                                                    data-bs-toggle="modal"
-                                                    data-bs-target="#restoreModal"
-                                                    data-class-id="@item.ClassSectionID"
-                                                    data-class-name="@item.SectionName"
-                                                    title="Restore this class section to active Class Management">
+                                            <span data-bs-toggle="tooltip"
+                                                  data-bs-placement="top"
+                                                  title="Restore this class section to active Class Management">
 
-                                                <i class="bi bi-arrow-counterclockwise"></i>
-                                                Restore
+                                                <button type="button"
+                                                        class="btn btn-success btn-sm"
+                                                        data-bs-toggle="modal"
+                                                        data-bs-target="#restoreModal"
+                                                        data-class-id="@item.ClassSectionID"
+                                                        data-class-name="@item.SectionName">
 
-                                            </button>
+                                                    <i class="bi bi-arrow-counterclockwise"></i>
+                                                    Restore
+
+                                                </button>
+
+                                            </span>
 
                                         </td>
 
@@ -315,18 +319,23 @@
                                         <!-- ACTIONS -->
                                         <td class="text-center">
 
-                                            <button type="button"
-                                                    class="btn btn-success btn-sm"
-                                                    data-bs-toggle="modal"
-                                                    data-bs-target="#restoreModal"
-                                                    data-class-id="@item.ClassSectionID"
-                                                    data-class-name="@item.SectionName"
-                                                    title="Restore this class section to active Class Management">
+                                            <span data-bs-toggle="tooltip"
+                                                  data-bs-placement="top"
+                                                  title="Restore this class section to active Class Management">
 
-                                                <i class="bi bi-arrow-counterclockwise"></i>
-                                                Restore
+                                                <button type="button"
+                                                        class="btn btn-success btn-sm"
+                                                        data-bs-toggle="modal"
+                                                        data-bs-target="#restoreModal"
+                                                        data-class-id="@item.ClassSectionID"
+                                                        data-class-name="@item.SectionName">
 
-                                            </button>
+                                                    <i class="bi bi-arrow-counterclockwise"></i>
+                                                    Restore
+
+                                                </button>
+
+                                            </span>
 
                                         </td>
 

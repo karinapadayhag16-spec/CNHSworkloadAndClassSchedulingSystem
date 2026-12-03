@@ -1,5 +1,4 @@
-﻿
-@model CNHSworkloadAndClassSchedulingSystem.Models.Domain.AncillaryDuty
+﻿@model CNHSworkloadAndClassSchedulingSystem.Models.Domain.AncillaryDuty
 
 @{
     ViewData["Title"] = "Add Ancillary Duty";
@@ -24,7 +23,8 @@
 
                     <form asp-controller="AncillaryDuty"
                           asp-action="Add"
-                          method="post">
+                          method="post"
+                          id="addAncillaryDutyForm">
 
                         @Html.AntiForgeryToken()
 
@@ -36,8 +36,12 @@
                             </label>
 
                             <input asp-for="DutyName"
+                                   id="DutyName"
                                    class="form-control"
-                                   placeholder="e.g., ICT Coordinator" />
+                                   placeholder="e.g., ICT Coordinator"
+                                   data-bs-toggle="tooltip"
+                                   data-bs-placement="top"
+                                   title="Enter the name of the ancillary duty." />
 
                             <span asp-validation-for="DutyName"
                                   class="text-danger"></span>
@@ -52,11 +56,15 @@
                             </label>
 
                             <input asp-for="FixedWeeklyMinutes"
+                                   id="FixedWeeklyMinutes"
                                    type="number"
                                    min="0"
                                    max="1800"
                                    class="form-control"
-                                   placeholder="Leave blank for flexible minutes" />
+                                   placeholder="Leave blank for flexible minutes"
+                                   data-bs-toggle="tooltip"
+                                   data-bs-placement="top"
+                                   title="Enter fixed weekly minutes or leave blank for flexible minutes." />
 
                             <span asp-validation-for="FixedWeeklyMinutes"
                                   class="text-danger"></span>
@@ -75,7 +83,11 @@
                             <div class="form-check">
 
                                 <input asp-for="CountsTowardWorkload"
-                                       class="form-check-input" />
+                                       id="CountsTowardWorkload"
+                                       class="form-check-input"
+                                       data-bs-toggle="tooltip"
+                                       data-bs-placement="top"
+                                       title="Select whether this duty's minutes count toward the teacher's workload." />
 
                                 <label asp-for="CountsTowardWorkload"
                                        class="form-check-label fw-bold">
@@ -97,16 +109,27 @@
                         <div class="text-end">
 
                             <button type="submit"
-                                    class="btn btn-success">
+                                    id="saveDutyButton"
+                                    class="btn btn-success"
+                                    data-bs-toggle="tooltip"
+                                    data-bs-placement="top"
+                                    title="Save the new ancillary duty.">
+
                                 <i class="bi bi-save"></i>
                                 Save Duty
+
                             </button>
 
                             <a asp-controller="AncillaryDuty"
                                asp-action="Index"
-                               class="btn btn-secondary">
+                               class="btn btn-secondary"
+                               data-bs-toggle="tooltip"
+                               data-bs-placement="top"
+                               title="Return to the Ancillary Duties list.">
+
                                 <i class="bi bi-arrow-left-circle"></i>
                                 Cancel
+
                             </a>
 
                         </div>
@@ -124,7 +147,78 @@
 </div>
 
 @section Scripts {
+
     @{
         await Html.RenderPartialAsync("_ValidationScriptsPartial");
     }
+
+    <script>
+
+        document.addEventListener("DOMContentLoaded", function () {
+
+            // Initialize tooltips using your hover-only tooltip style.
+            var tooltipTriggerList =
+                [].slice.call(
+                    document.querySelectorAll('[data-bs-toggle="tooltip"]')
+                );
+
+            tooltipTriggerList.forEach(function (tooltipTriggerEl) {
+
+                new bootstrap.Tooltip(tooltipTriggerEl, {
+                    trigger: 'hover'
+                });
+
+            });
+
+            // Get form elements.
+            const dutyName = document.getElementById("DutyName");
+            const fixedWeeklyMinutes = document.getElementById("FixedWeeklyMinutes");
+            const countsTowardWorkload = document.getElementById("CountsTowardWorkload");
+            const saveDutyButton = document.getElementById("saveDutyButton");
+            const addAncillaryDutyForm = document.getElementById("addAncillaryDutyForm");
+
+            // Duty Name -> Fixed Weekly Minutes.
+            dutyName.addEventListener("keydown", function (event) {
+
+                if (event.key === "Enter") {
+                    event.preventDefault();
+                    fixedWeeklyMinutes.focus();
+                }
+
+            });
+
+            // Fixed Weekly Minutes -> Counts Toward Workload.
+            fixedWeeklyMinutes.addEventListener("keydown", function (event) {
+
+                if (event.key === "Enter") {
+                    event.preventDefault();
+                    countsTowardWorkload.focus();
+                }
+
+            });
+
+            // Counts Toward Workload -> Save Duty.
+            countsTowardWorkload.addEventListener("keydown", function (event) {
+
+                if (event.key === "Enter") {
+                    event.preventDefault();
+                    saveDutyButton.focus();
+                }
+
+            });
+
+            // Save Duty -> Submit form.
+            saveDutyButton.addEventListener("keydown", function (event) {
+
+                if (event.key === "Enter") {
+                    event.preventDefault();
+                    addAncillaryDutyForm.requestSubmit();
+                }
+
+            });
+
+        });
+
+    </script>
+
 }
