@@ -17,22 +17,165 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
             _context = context;
         }
 
+        // ==========================================
+        // INDEX
+        // ==========================================
+
         public async Task<IActionResult> Index()
         {
             var schoolYears = await _context.SchoolYears
                 .OrderByDescending(s => s.SchoolYearId)
                 .ToListAsync();
 
+            var blockedIds = new List<int>();
+
+            foreach (var schoolYear in schoolYears)
+            {
+                if (schoolYear.Status != SchoolYearStatus.Setup)
+                    continue;
+
+                if (!TryParseSchoolYear(
+                    schoolYear.YearLabel,
+                    out int startYear,
+                    out int endYear))
+                {
+                    blockedIds.Add(schoolYear.SchoolYearId);
+                    continue;
+                }
+
+                // Find the earliest valid school year.
+                var allStartYears = schoolYears
+                    .Select(sy => GetStartYear(sy.YearLabel))
+                    .Where(y => y.HasValue)
+                    .Select(y => y!.Value)
+                    .ToList();
+
+                int earliestYear = allStartYears.Min();
+
+                // Every preceding school year must exist
+                // and be Completed.
+                bool sequenceValid = true;
+
+                for (int year = earliestYear; year < startYear; year++)
+                {
+                    string requiredLabel = $"{year}-{year + 1}";
+
+                    var requiredYear = schoolYears.FirstOrDefault(sy =>
+                        sy.YearLabel == requiredLabel);
+
+                    if (requiredYear == null ||
+                        requiredYear.Status != SchoolYearStatus.Completed)
+                    {
+                        sequenceValid = false;
+                        break;
+                    }
+                }
+
+                if (!sequenceValid)
+                {
+                    blockedIds.Add(schoolYear.SchoolYearId);
+                    continue;
+                }
+
+                // Only one school year can be Active.
+                bool anotherActiveYearExists = schoolYears.Any(sy =>
+                    sy.Status == SchoolYearStatus.Active);
+
+                if (anotherActiveYearExists)
+                {
+                    blockedIds.Add(schoolYear.SchoolYearId);
+                }
+            }
+
+            ViewBag.ActivationBlockedIds = blockedIds;
+
             return View(schoolYears);
         }
+
+        // ==========================================
+        // HELPER METHODS
+        // ==========================================
+
+        private int? GetStartYear(string? yearLabel)
+        {
+            if (TryParseSchoolYear(
+                yearLabel,
+                out int startYear,
+                out int endYear))
+            {
+                return startYear;
+            }
+
+            return null;
+        }
+
+        private bool TryParseSchoolYear(
+            string? yearLabel,
+            out int startYear,
+            out int endYear)
+        {
+            startYear = 0;
+            endYear = 0;
+
+            if (string.IsNullOrWhiteSpace(yearLabel))
+                return false;
+
+            string[] years = yearLabel.Split('-');
+
+            if (years.Length != 2)
+                return false;
+
+            if (!int.TryParse(years[0], out startYear))
+                return false;
+
+            if (!int.TryParse(years[1], out endYear))
+                return false;
+
+            return endYear == startYear + 1;
+        }
+
+        // ==========================================
+        // ADD SCHOOL YEAR
+        // ==========================================
 
         [HttpGet]
         public IActionResult AddSchoolYear()
         {
+            // Get all existing school year labels.
+            var existingSchoolYears = _context.SchoolYears
+                .Select(sy => sy.YearLabel)
+                .ToList();
+
+            // Default starting year if no school year exists yet.
+            int nextStartYear = DateTime.Now.Year;
+
+            // Extract the starting year from valid school year labels.
+            var existingStartYears = existingSchoolYears
+                .Select(label =>
+                {
+                    if (TryParseSchoolYear(
+                        label,
+                        out int startYear,
+                        out int endYear))
+                    {
+                        return startYear;
+                    }
+
+                    return 0;
+                })
+                .Where(year => year > 0)
+                .ToList();
+
+            // Get the year after the latest existing school year.
+            if (existingStartYears.Any())
+            {
+                nextStartYear = existingStartYears.Max() + 1;
+            }
+
             var viewModel = new AddSchoolYearViewModel
             {
-                StartYear = DateTime.Now.Year,
-                EndYear = DateTime.Now.Year + 1,
+                StartYear = nextStartYear,
+                EndYear = nextStartYear + 1,
                 Status = SchoolYearStatus.Setup
             };
 
@@ -63,9 +206,7 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
             }
 
             if (!ModelState.IsValid)
-            {
                 return View(viewModel);
-            }
 
             var schoolYear = new SchoolYear
             {
@@ -81,19 +222,19 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
         }
 
 
+        // ==========================================
+        // SET UP CLASS SECTIONS
+        // ==========================================
+
         [HttpGet]
         public async Task<IActionResult> SetupClassSections(int id)
         {
-            // Retrieve the school year being prepared
             var schoolYear = await _context.SchoolYears
                 .FirstOrDefaultAsync(sy => sy.SchoolYearId == id);
 
             if (schoolYear == null)
-            {
                 return NotFound();
-            }
 
-            // Only Setup school years can undergo section preparation
             if (schoolYear.Status != SchoolYearStatus.Setup)
             {
                 TempData["ErrorMessage"] =
@@ -102,16 +243,16 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            // Determine the immediately preceding school year
             int? previousSchoolYearID = null;
             string? previousSchoolYearLabel = null;
 
-            var previousSections = new List<PreviousClassSectionOptionViewModel>();
+            var previousSections =
+                new List<PreviousClassSectionOptionViewModel>();
 
-            string[] years = schoolYear.YearLabel!.Split('-');
-
-            if (years.Length == 2 &&
-                int.TryParse(years[0], out int startYear))
+            if (TryParseSchoolYear(
+                schoolYear.YearLabel,
+                out int startYear,
+                out int endYear))
             {
                 string previousYearLabel =
                     $"{startYear - 1}-{startYear}";
@@ -122,23 +263,28 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
 
                 if (previousSchoolYear != null)
                 {
-                    previousSchoolYearID = previousSchoolYear.SchoolYearId;
-                    previousSchoolYearLabel = previousSchoolYear.YearLabel;
+                    previousSchoolYearID =
+                        previousSchoolYear.SchoolYearId;
+
+                    previousSchoolYearLabel =
+                        previousSchoolYear.YearLabel;
 
                     previousSections = await _context.ClassSections
                         .Where(cs =>
-                            cs.SchoolYearID == previousSchoolYear.SchoolYearId)
+                            cs.SchoolYearID ==
+                            previousSchoolYear.SchoolYearId)
                         .OrderBy(cs => cs.Department)
                         .ThenBy(cs => cs.GradeLevel)
                         .ThenBy(cs => cs.SectionName)
-                        .Select(cs => new PreviousClassSectionOptionViewModel
-                        {
-                            ClassSectionID = cs.ClassSectionID,
-                            Department = cs.Department,
-                            GradeLevel = cs.GradeLevel,
-                            SectionName = cs.SectionName,
-                            IsSelected = false
-                        })
+                        .Select(cs =>
+                            new PreviousClassSectionOptionViewModel
+                            {
+                                ClassSectionID = cs.ClassSectionID,
+                                Department = cs.Department,
+                                GradeLevel = cs.GradeLevel,
+                                SectionName = cs.SectionName,
+                                IsSelected = false
+                            })
                         .ToListAsync();
                 }
             }
@@ -160,17 +306,13 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
         public async Task<IActionResult> SaveClassSections(
             SchoolYearClassSectionSetupViewModel model)
         {
-            // Retrieve the target school year
             var schoolYear = await _context.SchoolYears
                 .FirstOrDefaultAsync(sy =>
                     sy.SchoolYearId == model.SchoolYearID);
 
             if (schoolYear == null)
-            {
                 return NotFound();
-            }
 
-            // Only Setup school years can prepare class sections
             if (schoolYear.Status != SchoolYearStatus.Setup)
             {
                 TempData["ErrorMessage"] =
@@ -179,9 +321,9 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            // Prevent duplicate creation if sections already exist
             bool hasExistingSections = await _context.ClassSections
-                .AnyAsync(cs => cs.SchoolYearID == schoolYear.SchoolYearId);
+                .AnyAsync(cs =>
+                    cs.SchoolYearID == schoolYear.SchoolYearId);
 
             if (hasExistingSections)
             {
@@ -193,11 +335,10 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
                     new { id = schoolYear.SchoolYearId });
             }
 
-            // Determine the immediately preceding school year
-            string[] years = (schoolYear.YearLabel ?? string.Empty).Split('-');
-
-            if (years.Length != 2 ||
-                !int.TryParse(years[0], out int startYear))
+            if (!TryParseSchoolYear(
+                schoolYear.YearLabel,
+                out int startYear,
+                out int endYear))
             {
                 TempData["ErrorMessage"] =
                     "The school year label is invalid.";
@@ -205,18 +346,18 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            string previousYearLabel = $"{startYear - 1}-{startYear}";
+            string previousYearLabel =
+                $"{startYear - 1}-{startYear}";
 
             var previousSchoolYear = await _context.SchoolYears
                 .FirstOrDefaultAsync(sy =>
                     sy.YearLabel == previousYearLabel);
 
-            // Get only the sections explicitly selected by the admin
-            var selectedIDs = model.PreviousClassSections
+            var selectedIDs = model.PreviousClassSections?
                 .Where(s => s.IsSelected)
                 .Select(s => s.ClassSectionID)
                 .Distinct()
-                .ToList();
+                .ToList() ?? new List<int>();
 
             var sourceSections = new List<ClassSection>();
 
@@ -234,11 +375,11 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
 
                 sourceSections = await _context.ClassSections
                     .Where(cs =>
-                        cs.SchoolYearID == previousSchoolYear.SchoolYearId &&
+                        cs.SchoolYearID ==
+                        previousSchoolYear.SchoolYearId &&
                         selectedIDs.Contains(cs.ClassSectionID))
                     .ToListAsync();
 
-                // Ensure every selected section belongs to the previous year
                 if (sourceSections.Count != selectedIDs.Count)
                 {
                     TempData["ErrorMessage"] =
@@ -250,9 +391,8 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
                 }
             }
 
-            // Create new section records
-            using var transaction = await _context.Database
-                .BeginTransactionAsync();
+            await using var transaction =
+                await _context.Database.BeginTransactionAsync();
 
             try
             {
@@ -263,13 +403,8 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
                         Department = source.Department,
                         GradeLevel = source.GradeLevel,
                         SectionName = source.SectionName,
-
                         SchoolYearID = schoolYear.SchoolYearId,
-
-                        // Link to the source section
                         PreviousClassSectionID = source.ClassSectionID,
-
-                        // These are intentionally not copied
                         AdviserID = null
                     };
 
@@ -277,6 +412,7 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
                 }
 
                 await _context.SaveChangesAsync();
+
                 await transaction.CommitAsync();
 
                 TempData["SuccessMessage"] =
@@ -297,6 +433,9 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        // ==========================================
+        // EDIT SCHOOL YEAR
+        // ==========================================
 
         [HttpGet]
         public async Task<IActionResult> EditSchoolYear(int id)
@@ -305,16 +444,20 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
                 .FirstOrDefaultAsync(s => s.SchoolYearId == id);
 
             if (schoolYear == null)
-            {
                 return NotFound();
-            }
 
-            var years = schoolYear.YearLabel!.Split('-');
+            if (!TryParseSchoolYear(
+                schoolYear.YearLabel,
+                out int startYear,
+                out int endYear))
+            {
+                return BadRequest("Invalid school year label.");
+            }
 
             var viewModel = new AddSchoolYearViewModel
             {
-                StartYear = int.Parse(years[0]),
-                EndYear = int.Parse(years[1]),
+                StartYear = startYear,
+                EndYear = endYear,
                 Status = schoolYear.Status
             };
 
@@ -339,10 +482,9 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
             string yearLabel =
                 $"{viewModel.StartYear}-{viewModel.EndYear}";
 
-            if (await _context.SchoolYears
-                .AnyAsync(s =>
-                    s.YearLabel == yearLabel &&
-                    s.SchoolYearId != id))
+            if (await _context.SchoolYears.AnyAsync(s =>
+                s.YearLabel == yearLabel &&
+                s.SchoolYearId != id))
             {
                 ModelState.AddModelError(
                     nameof(viewModel.StartYear),
@@ -359,9 +501,7 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
                 .FirstOrDefaultAsync(s => s.SchoolYearId == id);
 
             if (schoolYear == null)
-            {
                 return NotFound();
-            }
 
             schoolYear.YearLabel = yearLabel;
 
@@ -369,21 +509,27 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
 
             return RedirectToAction(nameof(Index));
         }
-        // POST: SchoolYear/ActivateSchoolYear/5
+
+        // ==========================================
+        // ACTIVATE SCHOOL YEAR
+        // ==========================================
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ActivateSchoolYear(int id)
         {
             var schoolYear = await _context.SchoolYears
-                .FirstOrDefaultAsync(sy => sy.SchoolYearId == id);
+                .FirstOrDefaultAsync(sy =>
+                    sy.SchoolYearId == id);
 
             if (schoolYear == null)
             {
-                TempData["ErrorMessage"] = "School year not found.";
+                TempData["ErrorMessage"] =
+                    "School year not found.";
+
                 return RedirectToAction(nameof(Index));
             }
 
-            // Only Setup school years can be activated.
             if (schoolYear.Status != SchoolYearStatus.Setup)
             {
                 TempData["ErrorMessage"] =
@@ -392,9 +538,64 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            // Prevent activation if another school year is already Active.
-            bool anotherActiveYearExists = await _context.SchoolYears
-                .AnyAsync(sy => sy.Status == SchoolYearStatus.Active);
+            if (!TryParseSchoolYear(
+                schoolYear.YearLabel,
+                out int startYear,
+                out int endYear))
+            {
+                TempData["ErrorMessage"] =
+                    "The school year label is invalid.";
+
+                return RedirectToAction(nameof(Index));
+            }
+
+            // Get all school years.
+            var allSchoolYears = await _context.SchoolYears
+                .Where(sy => sy.SchoolYearId != id)
+                .ToListAsync();
+
+            // Find the earliest valid school year.
+            var validStartYears = allSchoolYears
+                .Select(sy => GetStartYear(sy.YearLabel))
+                .Where(y => y.HasValue)
+                .Select(y => y!.Value)
+                .ToList();
+
+            int earliestYear = validStartYears.Any()
+                ? Math.Min(startYear, validStartYears.Min())
+                : startYear;
+
+            // Every preceding year must exist and be Completed.
+            for (int year = earliestYear; year < startYear; year++)
+            {
+                string requiredLabel = $"{year}-{year + 1}";
+
+                var requiredYear = allSchoolYears
+                    .FirstOrDefault(sy =>
+                        sy.YearLabel == requiredLabel);
+
+                if (requiredYear == null)
+                {
+                    TempData["ErrorMessage"] =
+                        $"Activation not allowed! The preceding school year " +
+                        $"{requiredLabel} must be created first.";
+
+                    return RedirectToAction(nameof(Index));
+                }
+
+                if (requiredYear.Status != SchoolYearStatus.Completed)
+                {
+                    TempData["ErrorMessage"] =
+                        $"Activation not allowed! {requiredLabel} " +
+                        "must be marked as Completed first.";
+
+                    return RedirectToAction(nameof(Index));
+                }
+            }
+
+            // Prevent another active school year.
+            bool anotherActiveYearExists = allSchoolYears.Any(sy =>
+                sy.Status == SchoolYearStatus.Active);
 
             if (anotherActiveYearExists)
             {
@@ -404,68 +605,14 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            // Validate the school year label.
-            string[] years = (schoolYear.YearLabel ?? string.Empty).Split('-');
-
-            if (years.Length != 2 ||
-                !int.TryParse(years[0], out int startYear) ||
-                !int.TryParse(years[1], out int endYear) ||
-                endYear != startYear + 1)
-            {
-                TempData["ErrorMessage"] =
-                    "The school year label is invalid.";
-
-                return RedirectToAction(nameof(Index));
-            }
-
-            // Find the immediately preceding school year.
-            string previousYearLabel = $"{startYear - 1}-{startYear}";
-
-            var previousSchoolYear = await _context.SchoolYears
-                .FirstOrDefaultAsync(sy =>
-                    sy.YearLabel == previousYearLabel);
-
-            if (previousSchoolYear != null)
-            {
-                // The previous school year must be Completed.
-                if (previousSchoolYear.Status != SchoolYearStatus.Completed)
-                {
-                    TempData["ErrorMessage"] =
-                        $"Cannot activate {schoolYear.YearLabel}. " +
-                        $"{previousSchoolYear.YearLabel} must be marked Completed first.";
-
-                    return RedirectToAction(nameof(Index));
-                }
-            }
-            else
-            {
-                // If an earlier school year exists but the immediately
-                // preceding year is missing, do not allow skipping it.
-                var earlierSchoolYearExists = await _context.SchoolYears
-                    .AnyAsync(sy =>
-                        sy.SchoolYearId != schoolYear.SchoolYearId &&
-                        sy.YearLabel != null &&
-                        sy.YearLabel.CompareTo(previousYearLabel) < 0);
-
-                if (earlierSchoolYearExists)
-                {
-                    TempData["ErrorMessage"] =
-                        $"Cannot activate {schoolYear.YearLabel}. " +
-                        $"The preceding school year ({previousYearLabel}) must be created first.";
-
-                    return RedirectToAction(nameof(Index));
-                }
-            }
-
-            // Activate the selected school year.
             await using var transaction =
                 await _context.Database.BeginTransactionAsync();
 
             try
             {
-                // Recheck inside the transaction.
                 bool activeYearExists = await _context.SchoolYears
-                    .AnyAsync(sy => sy.Status == SchoolYearStatus.Active);
+                    .AnyAsync(sy =>
+                        sy.Status == SchoolYearStatus.Active);
 
                 if (activeYearExists)
                 {
@@ -480,6 +627,7 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
                 schoolYear.Status = SchoolYearStatus.Active;
 
                 await _context.SaveChangesAsync();
+
                 await transaction.CommitAsync();
 
                 TempData["SuccessMessage"] =
@@ -495,21 +643,27 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
 
             return RedirectToAction(nameof(Index));
         }
-        // POST: SchoolYear/CompleteSchoolYear/5
+
+        // ==========================================
+        // COMPLETE SCHOOL YEAR
+        // ==========================================
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> CompleteSchoolYear(int id)
         {
             var schoolYear = await _context.SchoolYears
-                .FirstOrDefaultAsync(sy => sy.SchoolYearId == id);
+                .FirstOrDefaultAsync(sy =>
+                    sy.SchoolYearId == id);
 
             if (schoolYear == null)
             {
-                TempData["ErrorMessage"] = "School year not found.";
+                TempData["ErrorMessage"] =
+                    "School year not found.";
+
                 return RedirectToAction(nameof(Index));
             }
 
-            // Only Active school years can be completed.
             if (schoolYear.Status != SchoolYearStatus.Active)
             {
                 TempData["ErrorMessage"] =
@@ -526,6 +680,7 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
                 schoolYear.Status = SchoolYearStatus.Completed;
 
                 await _context.SaveChangesAsync();
+
                 await transaction.CommitAsync();
 
                 TempData["SuccessMessage"] =
@@ -541,33 +696,39 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
 
             return RedirectToAction(nameof(Index));
         }
+
+        // ==========================================
+        // SCHEDULE HISTORY
+        // ==========================================
+
         [HttpGet]
         public async Task<IActionResult> ScheduleHistory()
         {
             var completedSchoolYears = await _context.SchoolYears
-                .Where(sy => sy.Status == SchoolYearStatus.Completed)
+                .Where(sy =>
+                    sy.Status == SchoolYearStatus.Completed)
                 .OrderByDescending(sy => sy.SchoolYearId)
                 .ToListAsync();
 
             return View(completedSchoolYears);
         }
 
+        // ==========================================
+        // VIEW SCHEDULE HISTORY
+        // ==========================================
 
         [HttpGet]
-        public async Task<IActionResult> ViewScheduleHistory(int schoolYearId)
+        public async Task<IActionResult> ViewScheduleHistory(
+            int schoolYearId)
         {
-            // Retrieve the completed school year
             var schoolYear = await _context.SchoolYears
                 .FirstOrDefaultAsync(sy =>
                     sy.SchoolYearId == schoolYearId &&
                     sy.Status == SchoolYearStatus.Completed);
 
             if (schoolYear == null)
-            {
                 return NotFound();
-            }
 
-            // Retrieve the terms for this school year
             var terms = await _context.Terms
                 .Where(t => t.SchoolYearID == schoolYearId)
                 .OrderBy(t => t.TermNumber)
@@ -578,74 +739,84 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
                 })
                 .ToListAsync();
 
-            // Get the term IDs
             var termIDs = terms
                 .Select(t => t.TermID)
                 .ToList();
 
-            // Retrieve all class section schedule assignments separately
-            var sectionAssignments = await _context.ClassSectionSchedules
-                .Where(a => termIDs.Contains(a.TermID))
-                .Select(a => new
-                {
-                    a.TermID,
-                    ClassSectionID = a.ClassSection.ClassSectionID,
-                    Department = a.ClassSection.Department,
-                    GradeLevel = a.ClassSection.GradeLevel,
-                    SectionName = a.ClassSection.SectionName
-                })
-                .ToListAsync();
+            var sectionAssignments =
+                await _context.ClassSectionSchedules
+                    .Where(a => termIDs.Contains(a.TermID))
+                    .Select(a => new
+                    {
+                        a.TermID,
+                        ClassSectionID =
+                            a.ClassSection.ClassSectionID,
+                        Department =
+                            a.ClassSection.Department,
+                        GradeLevel =
+                            a.ClassSection.GradeLevel,
+                        SectionName =
+                            a.ClassSection.SectionName
+                    })
+                    .ToListAsync();
 
-            // Build the ViewModel in memory
             var viewModel = new ScheduleHistoryViewModel
             {
                 SchoolYearID = schoolYear.SchoolYearId,
-                SchoolYearLabel = schoolYear.YearLabel ?? string.Empty,
+                SchoolYearLabel =
+                    schoolYear.YearLabel ?? string.Empty,
 
-                Terms = terms.Select(t => new TermScheduleHistoryViewModel
-                {
-                    TermID = t.TermID,
-                    TermNumber = t.TermNumber,
+                Terms = terms.Select(t =>
+                    new TermScheduleHistoryViewModel
+                    {
+                        TermID = t.TermID,
+                        TermNumber = t.TermNumber,
 
-                    ClassSections = sectionAssignments
-                        .Where(a => a.TermID == t.TermID)
-                        .GroupBy(a => a.ClassSectionID)
-                        .Select(g => g.First())
-                        .Select(a => new ClassSectionHistoryViewModel
-                        {
-                            ClassSectionID = a.ClassSectionID,
-                            Department = a.Department.ToString(),
-                            GradeLevel = a.GradeLevel,
-                            SectionName = a.SectionName
-                        })
-                        .OrderBy(s => s.Department)
-                        .ThenBy(s => s.GradeLevel)
-                        .ThenBy(s => s.SectionName)
-                        .ToList()
-
-                }).ToList()
+                        ClassSections = sectionAssignments
+                            .Where(a => a.TermID == t.TermID)
+                            .GroupBy(a => a.ClassSectionID)
+                            .Select(g => g.First())
+                            .Select(a =>
+                                new ClassSectionHistoryViewModel
+                                {
+                                    ClassSectionID =
+                                        a.ClassSectionID,
+                                    Department =
+                                        a.Department.ToString(),
+                                    GradeLevel =
+                                        a.GradeLevel,
+                                    SectionName =
+                                        a.SectionName
+                                })
+                            .OrderBy(s => s.Department)
+                            .ThenBy(s => s.GradeLevel)
+                            .ThenBy(s => s.SectionName)
+                            .ToList()
+                    }).ToList()
             };
 
             return View(viewModel);
         }
+
+        // ==========================================
+        // VIEW HISTORICAL TIMETABLE
+        // ==========================================
+
         [HttpGet]
         public async Task<IActionResult> ViewHistoricalTimetable(
-    int classSectionId,
-    int termId)
+            int classSectionId,
+            int termId)
         {
-            // 1. Retrieve the class section and verify that it
-            // belongs to a Completed school year.
             var classSection = await _context.ClassSections
                 .Include(cs => cs.SchoolYear)
                 .FirstOrDefaultAsync(cs =>
                     cs.ClassSectionID == classSectionId &&
-                    cs.SchoolYear.Status == SchoolYearStatus.Completed);
+                    cs.SchoolYear.Status ==
+                    SchoolYearStatus.Completed);
 
             if (classSection == null)
                 return NotFound("Historical class section not found.");
 
-            // 2. Verify that the selected term belongs to
-            // the same school year as the class section.
             var term = await _context.Terms
                 .FirstOrDefaultAsync(t =>
                     t.TermID == termId &&
@@ -654,8 +825,6 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
             if (term == null)
                 return NotFound("Historical term not found.");
 
-            // 3. Retrieve the exact time schedule assigned
-            // to this class section and term.
             var assignment = await _context.ClassSectionSchedules
                 .Include(css => css.TimeSchedule)
                     .ThenInclude(ts => ts.TimePeriods)
@@ -664,10 +833,11 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
                     css.TermID == termId);
 
             if (assignment == null)
+            {
                 return NotFound(
                     "No time schedule was assigned to this class section for the selected term.");
+            }
 
-            // 4. Retrieve periods from the assigned time schedule version.
             var timePeriods = assignment.TimeSchedule.TimePeriods
                 .OrderBy(tp => tp.PeriodNumber)
                 .ToList();
@@ -676,43 +846,52 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
                 .Select(tp => tp.TimePeriodId)
                 .ToList();
 
-            // 5. Retrieve historical schedule entries.
-            // Do not filter archived teachers or archived sections.
             var schedules = await _context.Schedules
                 .Where(s =>
-                    s.SubjectOffering.ClassSectionID == classSectionId &&
+                    s.SubjectOffering.ClassSectionID ==
+                        classSectionId &&
                     s.SubjectOffering.TermID == termId &&
                     periodIDs.Contains(s.TimePeriodID))
                 .Select(s => new
                 {
                     s.TimePeriodID,
                     s.DayOfWeek,
-                    SubjectName = s.SubjectOffering.Subject.SubjectName,
-                    TeacherName = s.Teacher.FirstName + " " + s.Teacher.LastName
+                    SubjectName =
+                        s.SubjectOffering.Subject.SubjectName,
+                    TeacherName =
+                        s.Teacher.FirstName + " " +
+                        s.Teacher.LastName
                 })
                 .ToListAsync();
 
-            // 6. Build the historical timetable.
             var days = new[]
             {
-        DayOfWeek.Monday,
-        DayOfWeek.Tuesday,
-        DayOfWeek.Wednesday,
-        DayOfWeek.Thursday,
-        DayOfWeek.Friday
-    };
+                DayOfWeek.Monday,
+                DayOfWeek.Tuesday,
+                DayOfWeek.Wednesday,
+                DayOfWeek.Thursday,
+                DayOfWeek.Friday
+            };
 
             var viewModel = new HistoricalTimetableViewModel
             {
-                SchoolYearLabel = classSection.SchoolYear.YearLabel ?? string.Empty,
+                SchoolYearLabel =
+                    classSection.SchoolYear.YearLabel ?? string.Empty,
+
                 TermNumber = term.TermNumber,
 
-                Department = classSection.Department.ToString(),
+                Department =
+                    classSection.Department.ToString(),
+
                 GradeLevel = classSection.GradeLevel,
                 SectionName = classSection.SectionName,
                 SchoolYearID = classSection.SchoolYearID,
-                TimeScheduleName = assignment.TimeSchedule.ScheduleName,
-                TimeScheduleVersion = assignment.TimeSchedule.VersionNumber,
+
+                TimeScheduleName =
+                    assignment.TimeSchedule.ScheduleName,
+
+                TimeScheduleVersion =
+                    assignment.TimeSchedule.VersionNumber,
 
                 Periods = timePeriods.Select(period =>
                     new HistoricalTimetablePeriodViewModel
@@ -730,13 +909,16 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
 
                                 Entries = schedules
                                     .Where(s =>
-                                        s.TimePeriodID == period.TimePeriodId &&
+                                        s.TimePeriodID ==
+                                            period.TimePeriodId &&
                                         s.DayOfWeek == day)
                                     .Select(s =>
                                         new HistoricalTimetableEntryViewModel
                                         {
-                                            SubjectName = s.SubjectName,
-                                            TeacherName = s.TeacherName
+                                            SubjectName =
+                                                s.SubjectName,
+                                            TeacherName =
+                                                s.TeacherName
                                         })
                                     .ToList()
                             })
@@ -747,6 +929,5 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
 
             return View(viewModel);
         }
-
     }
 }

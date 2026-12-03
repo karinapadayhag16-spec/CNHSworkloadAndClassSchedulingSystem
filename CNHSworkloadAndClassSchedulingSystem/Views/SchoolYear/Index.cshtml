@@ -3,6 +3,18 @@
 
 @{
     ViewData["Title"] = "School Year";
+
+    var blockedIds = ViewBag.ActivationBlockedIds as IEnumerable<int>
+        ?? Enumerable.Empty<int>();
+
+    // SORT SCHOOL YEARS: NEWEST FIRST
+    var schoolYears = Model?
+        .OrderByDescending(sy =>
+            int.TryParse(sy.YearLabel?.Split('-')[0].Trim(), out int year)
+                ? year
+                : 0)
+        .ToList()
+        ?? new List<CNHSworkloadAndClassSchedulingSystem.Models.Domain.SchoolYear>();
 }
 
 <div class="container mt-4">
@@ -12,38 +24,50 @@
         <h2 class="fw-bold">
             School Year Management
         </h2>
-        <a asp-controller="SchoolYear"
-           asp-action="ScheduleHistory"
-           class="btn btn-outline-primary">
-            <i class="bi bi-clock-history"></i>
-            Schedule History
-        </a>
 
-        <a asp-controller="SchoolYear"
-           asp-action="AddSchoolYear"
-           class="btn btn-primary"
-           data-bs-toggle="tooltip"
-           data-bs-placement="top"
-           title="Add a new School Year to the system">
+        <div class="d-flex gap-2">
 
-            <i class="bi bi-plus-circle"></i>
-            Add School Year
+            <!-- SCHEDULE HISTORY BUTTON -->
+            <a asp-controller="SchoolYear"
+               asp-action="ScheduleHistory"
+               class="btn btn-secondary"
+               data-bs-toggle="tooltip"
+               data-bs-placement="top"
+               title="View Schedule History">
 
-        </a>
+                <i class="bi bi-clock-history"></i>
+                Schedule History
+
+            </a>
+
+            <!-- ADD SCHOOL YEAR BUTTON -->
+            <a asp-controller="SchoolYear"
+               asp-action="AddSchoolYear"
+               class="btn btn-primary"
+               data-bs-toggle="tooltip"
+               data-bs-placement="top"
+               title="Add a new School Year to the system">
+
+                <i class="bi bi-plus-circle"></i>
+                Add School Year
+
+            </a>
+
+        </div>
 
     </div>
 
+
+    <!-- SCHOOL YEAR TABLE -->
     <table class="table table-bordered table-hover text-center">
 
         <thead class="table-dark">
-
             <tr>
                 <th width="80">#</th>
                 <th>School Year</th>
                 <th>Status</th>
                 <th width="230">Actions</th>
             </tr>
-
         </thead>
 
         <tbody>
@@ -52,10 +76,12 @@
                 int count = 1;
             }
 
-            @if (Model != null && Model.Any())
+            @if (schoolYears.Any())
             {
-                @foreach (var schoolYear in Model)
+                @foreach (var schoolYear in schoolYears)
                 {
+                    var isBlocked = blockedIds.Contains(schoolYear.SchoolYearId);
+
                     <tr>
 
                         <td>@count</td>
@@ -66,36 +92,29 @@
                             @switch (schoolYear.Status)
                             {
                                 case SchoolYearStatus.Setup:
-                                    <span class="badge bg-secondary">
-                                        Setup
-                                    </span>
+                                    <span class="badge bg-secondary">Setup</span>
                                     break;
 
                                 case SchoolYearStatus.Active:
-                                    <span class="badge bg-success">
-                                        Current
-                                    </span>
+                                    <span class="badge bg-success">Current</span>
                                     break;
 
                                 case SchoolYearStatus.Completed:
-                                    <span class="badge bg-primary">
-                                        Completed
-                                    </span>
+                                    <span class="badge bg-primary">Completed</span>
                                     break;
 
                                 default:
-                                    <span class="badge bg-dark">
-                                        Unknown
-                                    </span>
+                                    <span class="badge bg-dark">Unknown</span>
                                     break;
                             }
                         </td>
 
                         <!-- ACTION BUTTONS -->
                         <td>
+
                             <div class="d-flex justify-content-center align-items-center gap-2 flex-nowrap">
 
-                                <!-- Edit Button -->
+                                <!-- EDIT BUTTON -->
                                 <a asp-controller="SchoolYear"
                                    asp-action="EditSchoolYear"
                                    asp-route-id="@schoolYear.SchoolYearId"
@@ -109,7 +128,8 @@
 
                                 </a>
 
-                                <!-- Set Up Sections Button -->
+
+                                <!-- SET UP SECTIONS BUTTON -->
                                 @if (schoolYear.Status == SchoolYearStatus.Setup)
                                 {
                                     <a asp-controller="SchoolYear"
@@ -125,37 +145,54 @@
 
                                     </a>
                                 }
+
+
+                                <!-- ACTIVATE BUTTON -->
                                 @if (schoolYear.Status == SchoolYearStatus.Setup)
-                                    {
-                                        <form asp-action="ActivateSchoolYear"
-                                              asp-route-id="@schoolYear.SchoolYearId"
-                                              method="post"
-                                              class="d-inline"
-                                              onsubmit="return confirm('Are you sure you want to activate this school year?');">
+                                {
+                                    <button type="button"
+                                            class="btn btn-success btn-sm text-nowrap"
+                                            data-bs-toggle="tooltip"
+                                            data-bs-placement="top"
+                                            title="Activate this School Year"
+                                            onclick="showActivationWarning(
+                                        '@schoolYear.SchoolYearId',
+                                        '@schoolYear.YearLabel',
+                                        @(isBlocked ? "true" : "false")
+                                        )">
 
-                                            @Html.AntiForgeryToken()
+                                        <i class="bi bi-check-circle"></i>
+                                        Activate
 
-                                            <button type="submit" class="btn btn-success btn-sm">
-                                                Activate
-                                            </button>
-                                        </form>
-                                    }
+                                    </button>
+                                }
+
+
+                                <!-- COMPLETE SCHOOL YEAR BUTTON -->
                                 @if (schoolYear.Status == SchoolYearStatus.Active)
-                                    {
-                                        <form asp-action="CompleteSchoolYear"
-                                              asp-route-id="@schoolYear.SchoolYearId"
-                                              method="post"
-                                              class="d-inline"
-                                              onsubmit="return confirm('Are you sure you want to mark this school year as Completed?');">
+                                {
+                                    <span class="d-inline-block"
+                                          data-bs-toggle="tooltip"
+                                          data-bs-placement="top"
+                                          title="Complete this School Year">
 
-                                            @Html.AntiForgeryToken()
+                                        <button type="button"
+                                                class="btn btn-primary btn-sm text-nowrap"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#completeSchoolYearModal"
+                                                data-school-year-id="@schoolYear.SchoolYearId"
+                                                data-school-year-label="@schoolYear.YearLabel">
 
-                                            <button type="submit" class="btn btn-primary btn-sm">
-                                                Complete School Year
-                                            </button>
-                                        </form>
-                                    }
+                                            <i class="bi bi-check-circle-fill"></i>
+                                            Complete School Year
+
+                                        </button>
+
+                                    </span>
+                                }
+
                             </div>
+
                         </td>
 
                     </tr>
@@ -176,7 +213,320 @@
 
     </table>
 
+
+    <!-- ====================================== -->
+    <!-- ACTIVATE SCHOOL YEAR WARNING MODAL -->
+    <!-- ====================================== -->
+
+    <div class="modal fade"
+         id="activationWarningModal"
+         tabindex="-1"
+         aria-labelledby="activationWarningModalLabel"
+         aria-hidden="true">
+
+        <div class="modal-dialog modal-dialog-centered">
+
+            <div class="modal-content border-0 shadow-lg">
+
+                <div class="modal-header bg-success text-white">
+
+                    <h5 class="modal-title fw-bold"
+                        id="activationWarningModalLabel">
+
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                        Activate School Year
+
+                    </h5>
+
+                    <button type="button"
+                            class="btn-close btn-close-white"
+                            data-bs-dismiss="modal"
+                            aria-label="Close">
+                    </button>
+
+                </div>
+
+                <div class="modal-body text-center p-4">
+
+                    <div class="mb-3">
+                        <i class="bi bi-calendar-check-fill text-success"
+                           style="font-size: 55px;">
+                        </i>
+                    </div>
+
+                    <h5 class="fw-bold">
+                        Are you sure?
+                    </h5>
+
+                    <p class="text-muted mb-2">
+                        You are about to activate this school year:
+                    </p>
+
+                    <h5 class="fw-bold text-success"
+                        id="activationYearLabel">
+                    </h5>
+
+                    <div class="alert alert-warning text-start mt-3 mb-0">
+
+                        <i class="bi bi-info-circle-fill me-2"></i>
+
+                        Activating this school year will make it the
+                        current school year. Make sure that the necessary
+                        setup has been completed before proceeding.
+
+                    </div>
+
+                </div>
+
+                <div class="modal-footer justify-content-center">
+
+                    <button type="button"
+                            class="btn btn-secondary px-4"
+                            data-bs-dismiss="modal">
+
+                        <i class="bi bi-x-circle me-1"></i>
+                        Cancel
+
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-success px-4"
+                            onclick="confirmActivation()">
+
+                        <i class="bi bi-check-circle me-1"></i>
+                        Yes, Activate
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ====================================== -->
+    <!-- INVALID SCHOOL YEAR SEQUENCE MODAL -->
+    <!-- ====================================== -->
+
+    <div class="modal fade"
+         id="sequenceWarningModal"
+         tabindex="-1"
+         aria-labelledby="sequenceWarningModalLabel"
+         aria-hidden="true">
+
+        <div class="modal-dialog modal-dialog-centered">
+
+            <div class="modal-content border-0 shadow-lg">
+
+                <div class="modal-header bg-danger text-white">
+
+                    <h5 class="modal-title fw-bold"
+                        id="sequenceWarningModalLabel">
+
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                        Invalid School Year Sequence
+
+                    </h5>
+
+                    <button type="button"
+                            class="btn-close btn-close-white"
+                            data-bs-dismiss="modal"
+                            aria-label="Close">
+                    </button>
+
+                </div>
+
+                <div class="modal-body text-center p-4">
+
+                    <div class="mb-3">
+                        <i class="bi bi-calendar-x-fill text-danger"
+                           style="font-size: 55px;">
+                        </i>
+                    </div>
+
+                    <h5 class="fw-bold">
+                        Cannot Activate School Year
+                    </h5>
+
+                    <p class="text-muted mb-2">
+                        The school year sequence is incomplete.
+                    </p>
+
+                    <div class="alert alert-warning text-start mt-3 mb-0">
+
+                        <i class="bi bi-info-circle-fill me-2"></i>
+
+                        School years must follow a consecutive sequence.
+
+                        <hr />
+
+                        <strong>Example:</strong>
+
+                        <ul class="mb-0 mt-2">
+                            <li>2021-2022</li>
+                            <li>2022-2023</li>
+                            <li>2023-2024</li>
+                        </ul>
+
+                        <p class="mb-0 mt-2">
+                            Create and complete the missing preceding
+                            school year before activating the next one.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="modal-footer justify-content-center">
+
+                    <button type="button"
+                            class="btn btn-secondary px-4"
+                            data-bs-dismiss="modal">
+
+                        <i class="bi bi-x-circle me-1"></i>
+                        Close
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ====================================== -->
+    <!-- COMPLETE SCHOOL YEAR WARNING MODAL -->
+    <!-- ====================================== -->
+
+    <div class="modal fade"
+         id="completeSchoolYearModal"
+         tabindex="-1"
+         aria-labelledby="completeSchoolYearModalLabel"
+         aria-hidden="true">
+
+        <div class="modal-dialog modal-dialog-centered">
+
+            <div class="modal-content border-0 shadow-lg">
+
+                <!-- YELLOW MODAL HEADER -->
+                <div class="modal-header bg-warning text-dark">
+
+                    <h5 class="modal-title fw-bold"
+                        id="completeSchoolYearModalLabel">
+
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                        Complete School Year
+
+                    </h5>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                            aria-label="Close">
+                    </button>
+
+                </div>
+
+                <div class="modal-body text-center p-4">
+
+                    <div class="mb-3">
+
+                        <i class="bi bi-calendar-check-fill text-warning"
+                           style="font-size: 55px;">
+                        </i>
+
+                    </div>
+
+                    <h5 class="fw-bold">
+                        Are you sure?
+                    </h5>
+
+                    <p class="text-muted mb-2">
+                        You are about to mark this school year as Completed:
+                    </p>
+
+                    <h5 class="fw-bold text-warning"
+                        id="completeSchoolYearLabel">
+                    </h5>
+
+                    <div class="alert alert-warning text-start mt-3 mb-0">
+
+                        <i class="bi bi-info-circle-fill me-2"></i>
+
+                        Completing this school year will change its status
+                        to Completed. Make sure all necessary schedules
+                        and records have been finalized before proceeding.
+
+                    </div>
+
+                </div>
+
+                <div class="modal-footer justify-content-center">
+
+                    <button type="button"
+                            class="btn btn-secondary px-4"
+                            data-bs-dismiss="modal">
+
+                        <i class="bi bi-x-circle me-1"></i>
+                        Cancel
+
+                    </button>
+
+                    <!-- CONFIRM COMPLETE FORM -->
+                    <form asp-action="CompleteSchoolYear"
+                          method="post"
+                          id="completeSchoolYearForm">
+
+                        @Html.AntiForgeryToken()
+
+                        <input type="hidden"
+                               name="id"
+                               id="completeSchoolYearId" />
+
+                        <button type="submit"
+                                class="btn btn-warning px-4">
+
+                            <i class="bi bi-check-circle-fill me-1"></i>
+                            Yes, Complete
+
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ====================================== -->
+    <!-- HIDDEN ACTIVATE SCHOOL YEAR FORM -->
+    <!-- ====================================== -->
+
+    <form asp-action="ActivateSchoolYear"
+          method="post"
+          id="activationForm"
+          class="d-none">
+
+        @Html.AntiForgeryToken()
+
+        <input type="hidden"
+               name="id"
+               id="activationSchoolYearId" />
+
+    </form>
+
 </div>
+
 
 @section Scripts {
 
@@ -184,7 +534,10 @@
 
         document.addEventListener("DOMContentLoaded", function() {
 
-            // Enable Bootstrap Tooltips
+            // ======================================
+            // EXISTING BOOTSTRAP TOOLTIP INITIALIZATION
+            // ======================================
+
             var tooltipTriggerList =
                 [].slice.call(
                     document.querySelectorAll('[data-bs-toggle="tooltip"]')
@@ -197,6 +550,89 @@
                 });
 
             });
+
+
+            // ======================================
+            // MODAL INSTANCES
+            // ======================================
+
+            const activationModal =
+                new bootstrap.Modal(
+                    document.getElementById("activationWarningModal")
+                );
+
+            const sequenceModal =
+                new bootstrap.Modal(
+                    document.getElementById("sequenceWarningModal")
+                );
+
+
+            // ======================================
+            // ACTIVATE SCHOOL YEAR WARNING
+            // ======================================
+
+            window.showActivationWarning = function(id, yearLabel, isBlocked) {
+
+                if (isBlocked) {
+
+                    sequenceModal.show();
+                    return;
+
+                }
+
+                document.getElementById("activationSchoolYearId").value = id;
+
+                document.getElementById("activationYearLabel").textContent =
+                    yearLabel;
+
+                activationModal.show();
+
+            };
+
+
+            // ======================================
+            // CONFIRM ACTIVATION
+            // ======================================
+
+            window.confirmActivation = function() {
+
+                document.getElementById("activationForm").submit();
+
+            };
+
+
+            // ======================================
+            // COMPLETE SCHOOL YEAR WARNING
+            // ======================================
+
+            const completeModal =
+                document.getElementById("completeSchoolYearModal");
+
+            if (completeModal) {
+
+                completeModal.addEventListener("show.bs.modal", function(event) {
+
+                    const button = event.relatedTarget;
+
+                    const schoolYearId =
+                        button.getAttribute("data-school-year-id");
+
+                    const schoolYearLabel =
+                        button.getAttribute("data-school-year-label");
+
+
+                    // SET SCHOOL YEAR ID
+                    document.getElementById("completeSchoolYearId").value =
+                        schoolYearId;
+
+
+                    // DISPLAY SCHOOL YEAR LABEL
+                    document.getElementById("completeSchoolYearLabel").textContent =
+                        schoolYearLabel;
+
+                });
+
+            }
 
         });
 

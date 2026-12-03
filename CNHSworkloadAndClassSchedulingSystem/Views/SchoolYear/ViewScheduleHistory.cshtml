@@ -1,4 +1,5 @@
-﻿@model CNHSworkloadAndClassSchedulingSystem.Models.ViewModels.ScheduleHistoryViewModel
+﻿
+@model CNHSworkloadAndClassSchedulingSystem.Models.ViewModels.ScheduleHistoryViewModel
 
 @{
     ViewData["Title"] = "School Year Schedule History";
@@ -6,28 +7,49 @@
 
 <div class="container mt-4">
 
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <!-- PAGE HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+
         <div>
-            <h2>Schedule History</h2>
-            <h5 class="text-muted">School Year: @Model.SchoolYearLabel</h5>
+            <h2 class="fw-bold">
+                Schedule History
+            </h2>
+
+            <h5 class="text-muted mb-0">
+                School Year: @Model.SchoolYearLabel
+            </h5>
         </div>
 
+        <!-- BACK BUTTON -->
         <a asp-controller="SchoolYear"
            asp-action="ScheduleHistory"
-           class="btn btn-outline-secondary">
-            <i class="bi bi-arrow-left"></i>
+           class="btn btn-secondary"
+           data-bs-toggle="tooltip"
+           data-bs-placement="top"
+           title="Return to Schedule History">
+
+            <i class="bi bi-arrow-left-circle"></i>
             Back to History
+
         </a>
+
     </div>
+
 
     @if (Model.Terms.Any())
     {
         @foreach (var term in Model.Terms)
         {
-            <div class="card shadow-sm mb-4">
+            <div class="card shadow-sm border-0 mb-4">
 
-                <div class="card-header bg-primary text-white">
-                    <h5 class="mb-0">Term @term.TermNumber</h5>
+                <!-- TERM HEADER -->
+                <div class="card-header bg-primary text-white py-3">
+
+                    <h5 class="mb-0 fw-bold">
+                        <i class="bi bi-calendar-range me-2"></i>
+                        Term @term.TermNumber
+                    </h5>
+
                 </div>
 
                 <div class="card-body">
@@ -38,7 +60,9 @@
                             .GroupBy(s => s.Department)
                             .OrderBy(g => g.Key))
                         {
-                            <h5 class="mt-3 mb-3">
+                            <!-- DEPARTMENT -->
+                            <h5 class="fw-bold mt-3 mb-3">
+                                <i class="bi bi-building me-2"></i>
                                 @departmentGroup.Key Department
                             </h5>
 
@@ -46,53 +70,102 @@
                                 .GroupBy(s => s.GradeLevel)
                                 .OrderBy(g => g.Key))
                             {
-                                <div class="mb-3">
-                                    <h6 class="text-secondary">
+                                <div class="mb-4">
+
+                                    <!-- GRADE LEVEL -->
+                                    <h6 class="text-secondary fw-bold mb-2">
                                         Grade @gradeGroup.Key
                                     </h6>
 
                                     <div class="list-group">
+
                                         @foreach (var classSection in gradeGroup
                                             .OrderBy(s => s.SectionName))
                                         {
-                                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                            <div class="list-group-item d-flex justify-content-between align-items-center py-3">
 
-                                                <span>
+                                                <span class="fw-semibold">
+                                                    <i class="bi bi-door-open me-2 text-secondary"></i>
                                                     @classSection.SectionName
                                                 </span>
 
+                                                <!-- VIEW TIMETABLE BUTTON -->
                                                 <a asp-controller="SchoolYear"
                                                    asp-action="ViewHistoricalTimetable"
                                                    asp-route-classSectionId="@classSection.ClassSectionID"
                                                    asp-route-termId="@term.TermID"
-                                                   class="btn btn-outline-primary btn-sm">
+                                                   class="btn btn-primary btn-sm text-nowrap"
+                                                   data-bs-toggle="tooltip"
+                                                   data-bs-placement="top"
+                                                   title="View the historical timetable for this class">
+
                                                     <i class="bi bi-calendar-week"></i>
                                                     View Timetable
+
                                                 </a>
 
                                             </div>
                                         }
+
                                     </div>
+
                                 </div>
                             }
                         }
                     }
                     else
                     {
-                        <div class="alert alert-light mb-0">
+                        <div class="alert alert-light border mb-0">
+                            <i class="bi bi-info-circle me-2"></i>
                             No class sections with schedule assignments were found for this term.
                         </div>
                     }
 
                 </div>
+
             </div>
         }
     }
     else
     {
         <div class="alert alert-info">
-            No terms were found for this school year.
+            <h5 class="fw-bold">
+                <i class="bi bi-calendar-x me-2"></i>
+                No Terms Available
+            </h5>
+
+            <p class="mb-0">
+                No terms were found for this school year.
+            </p>
         </div>
     }
 
 </div>
+
+
+@section Scripts {
+
+    <script>
+
+        document.addEventListener("DOMContentLoaded", function() {
+
+            // EXISTING BOOTSTRAP TOOLTIP INITIALIZATION
+
+            var tooltipTriggerList =
+                [].slice.call(
+                    document.querySelectorAll('[data-bs-toggle="tooltip"]')
+                );
+
+            tooltipTriggerList.forEach(function(tooltipTriggerEl) {
+
+                new bootstrap.Tooltip(tooltipTriggerEl, {
+                    trigger: 'hover'
+                });
+
+            });
+
+        });
+
+    </script>
+
+}

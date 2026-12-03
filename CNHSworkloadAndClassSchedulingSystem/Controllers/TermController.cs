@@ -26,6 +26,9 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
                 .ThenBy(t => t.TermNumber)
                 .ToListAsync();
 
+            ViewBag.HasActiveSchoolYear = await _context.SchoolYears
+                .AnyAsync(sy => sy.Status == SchoolYearStatus.Active);
+
             return View(terms);
         }
 

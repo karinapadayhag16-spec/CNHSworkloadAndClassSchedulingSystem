@@ -1,4 +1,5 @@
-﻿@model CNHSworkloadAndClassSchedulingSystem.Models.ViewModels.AddSchoolYearViewModel
+﻿
+@model CNHSworkloadAndClassSchedulingSystem.Models.ViewModels.AddSchoolYearViewModel
 
 @{
     ViewData["Title"] = "Add School Year";
@@ -38,7 +39,7 @@
                                    style="width:70%;"
                                    data-bs-toggle="tooltip"
                                    data-bs-placement="right"
-                                   title="Enter the starting year of the School Year" />
+                                   title="Automatically generated based on the latest School Year" />
 
                             <span asp-validation-for="StartYear"
                                   class="text-danger">
@@ -57,7 +58,7 @@
                                    style="width:70%;"
                                    data-bs-toggle="tooltip"
                                    data-bs-placement="right"
-                                   title="Enter the ending year of the School Year" />
+                                   title="Automatically generated as the following year" />
 
                             <span asp-validation-for="EndYear"
                                   class="text-danger">
@@ -144,17 +145,14 @@
                     trigger: 'manual'
                 });
 
-                // Show hint when selected
                 element.addEventListener("focus", function() {
                     tooltip.show();
                 });
 
-                // Hide hint when no longer selected
                 element.addEventListener("blur", function() {
                     tooltip.hide();
                 });
 
-                // Hide hint when clicking elsewhere
                 element.addEventListener("click", function() {
                     tooltip.show();
                 });

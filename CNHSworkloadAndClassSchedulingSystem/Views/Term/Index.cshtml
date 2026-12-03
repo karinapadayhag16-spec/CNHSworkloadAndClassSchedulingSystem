@@ -14,6 +14,7 @@
 
         <a asp-controller="Term"
            asp-action="AddTerm"
+           id="addTermButton"
            class="btn btn-primary"
            data-bs-toggle="tooltip"
            data-bs-placement="top"
@@ -110,11 +111,101 @@
 
 </div>
 
+
+<!-- ====================================== -->
+<!-- NO ACTIVE SCHOOL YEAR WARNING MODAL -->
+<!-- ====================================== -->
+
+<div class="modal fade"
+     id="noActiveSchoolYearModal"
+     tabindex="-1"
+     aria-labelledby="noActiveSchoolYearModalLabel"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content border-0 shadow-lg">
+
+            <!-- YELLOW MODAL HEADER -->
+            <div class="modal-header bg-warning text-dark">
+
+                <h5 class="modal-title fw-bold"
+                    id="noActiveSchoolYearModalLabel">
+
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    School Year Required
+
+                </h5>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Close">
+                </button>
+
+            </div>
+
+            <div class="modal-body text-center p-4">
+
+                <div class="mb-3">
+
+                    <i class="bi bi-calendar-x-fill text-warning"
+                       style="font-size: 55px;">
+                    </i>
+
+                </div>
+
+                <h5 class="fw-bold">
+                    No Active School Year
+                </h5>
+
+                <p class="text-muted mb-0">
+                    You must activate a School Year first before making a Term.
+                    Please go to School Year Management and activate a school year.
+                </p>
+
+            </div>
+
+            <div class="modal-footer justify-content-center">
+
+                <!-- CLOSE BUTTON -->
+                <button type="button"
+                        class="btn btn-secondary px-4"
+                        data-bs-dismiss="modal">
+
+                    <i class="bi bi-x-circle me-1"></i>
+                    Close
+
+                </button>
+
+                <!-- GO TO SCHOOL YEARS BUTTON -->
+                <a asp-controller="SchoolYear"
+                   asp-action="Index"
+                   class="btn btn-primary px-4">
+
+                    <i class="bi bi-calendar-check me-1"></i>
+                    Go to School Years
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
 @section Scripts {
 
     <script>
 
         document.addEventListener("DOMContentLoaded", function() {
+
+            // ======================================
+            // EXISTING BOOTSTRAP TOOLTIP INITIALIZATION
+            // ======================================
 
             var tooltipTriggerList =
                 [].slice.call(
@@ -123,9 +214,43 @@
 
             tooltipTriggerList.forEach(function(tooltipTriggerEl) {
 
-                new bootstrap.Tooltip(tooltipTriggerEl);
+                new bootstrap.Tooltip(tooltipTriggerEl, {
+                    trigger: 'hover'
+                });
 
             });
+
+
+            // ======================================
+            // CHECK ACTIVE SCHOOL YEAR
+            // ======================================
+
+            const hasActiveSchoolYear =
+                @(ViewBag.HasActiveSchoolYear == true ? "true" : "false");
+
+            const addTermButton =
+                document.getElementById("addTermButton");
+
+            if (addTermButton && !hasActiveSchoolYear) {
+
+                addTermButton.addEventListener("click", function(event) {
+
+                    // PREVENT NAVIGATION TO ADD TERM PAGE
+                    event.preventDefault();
+
+                    // GET WARNING MODAL
+                    const modalElement =
+                        document.getElementById("noActiveSchoolYearModal");
+
+                    // SHOW WARNING MODAL
+                    const warningModal =
+                        bootstrap.Modal.getOrCreateInstance(modalElement);
+
+                    warningModal.show();
+
+                });
+
+            }
 
         });
 

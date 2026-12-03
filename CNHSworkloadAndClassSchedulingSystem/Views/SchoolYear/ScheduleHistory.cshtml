@@ -1,82 +1,153 @@
-﻿
-@model IEnumerable<CNHSworkloadAndClassSchedulingSystem.Models.Domain.SchoolYear>
+﻿@model IEnumerable<CNHSworkloadAndClassSchedulingSystem.Models.Domain.SchoolYear>
 
 @{
     ViewData["Title"] = "Schedule History";
+
+    // SORT SCHOOL YEARS: NEWEST FIRST
+    var schoolYears = Model?
+        .OrderByDescending(sy =>
+            int.TryParse(sy.YearLabel?.Split('-')[0].Trim(), out int year)
+                ? year
+                : 0)
+        .ToList()
+        ?? new List<CNHSworkloadAndClassSchedulingSystem.Models.Domain.SchoolYear>();
 }
 
 <div class="container mt-4">
 
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+
         <div>
-            <h2>Schedule History</h2>
+            <h2 class="fw-bold">
+                Schedule History
+            </h2>
+
             <p class="text-muted mb-0">
                 View class schedules from previous school years.
             </p>
         </div>
 
-        <a asp-controller="SchoolYear"
-           asp-action="Index"
-           class="btn btn-outline-secondary">
-            Back to School Years
-        </a>
+        <div class="d-flex gap-2">
+
+            <!-- BACK TO SCHOOL YEARS BUTTON -->
+            <a asp-controller="SchoolYear"
+               asp-action="Index"
+               class="btn btn-secondary"
+               data-bs-toggle="tooltip"
+               data-bs-placement="top"
+               title="Return to School Year Management">
+
+                <i class="bi bi-arrow-left-circle"></i>
+                Back to School Years
+
+            </a>
+
+        </div>
+
     </div>
 
-    @if (Model != null && Model.Any())
-    {
-        <div class="card shadow-sm">
-            <div class="card-body">
 
-                <div class="table-responsive">
-                    <table class="table table-hover align-middle">
-                        <thead class="table-light">
-                            <tr>
-                                <th>School Year</th>
-                                <th>Status</th>
-                                <th class="text-end">Action</th>
-                            </tr>
-                        </thead>
+    <!-- SCHEDULE HISTORY TABLE -->
+    <table class="table table-bordered table-hover text-center">
 
-                        <tbody>
-                            @foreach (var schoolYear in Model)
-                            {
-                                <tr>
-                                    <td class="fw-semibold">
-                                        @schoolYear.YearLabel
-                                    </td>
+        <thead class="table-dark">
+            <tr>
+                <th width="80">#</th>
+                <th>School Year</th>
+                <th>Status</th>
+                <th width="230">Actions</th>
+            </tr>
+        </thead>
 
-                                    <td>
-                                        <span class="badge bg-secondary">
-                                            @schoolYear.Status
-                                        </span>
-                                    </td>
+        <tbody>
 
-                                    <td class="text-end">
-                                        <a asp-controller="SchoolYear"
-                                           asp-action="ViewScheduleHistory"
-                                           asp-route-schoolYearId="@schoolYear.SchoolYearId"
-                                           class="btn btn-primary btn-sm">
-                                            <i class="bi bi-calendar-week"></i>
-                                            View Schedules
-                                        </a>
-                                    </td>
-                                </tr>
-                            }
-                        </tbody>
-                    </table>
-                </div>
+            @{
+                int count = 1;
+            }
 
-            </div>
-        </div>
-    }
-    else
-    {
-        <div class="alert alert-info">
-            <h5>No Schedule History Available</h5>
-            <p class="mb-0">
-                There are currently no completed school years to display.
-            </p>
-        </div>
-    }
+            @if (schoolYears.Any())
+            {
+                @foreach (var schoolYear in schoolYears)
+                {
+                    <tr>
+
+                        <td>@count</td>
+
+                        <td>@schoolYear.YearLabel</td>
+
+                        <td>
+                            <span class="badge bg-secondary">
+                                @schoolYear.Status
+                            </span>
+                        </td>
+
+                        <!-- ACTION BUTTON -->
+                        <td>
+
+                            <div class="d-flex justify-content-center align-items-center gap-2 flex-nowrap">
+
+                                <!-- VIEW SCHEDULES BUTTON -->
+                                <a asp-controller="SchoolYear"
+                                   asp-action="ViewScheduleHistory"
+                                   asp-route-schoolYearId="@schoolYear.SchoolYearId"
+                                   class="btn btn-primary btn-sm text-nowrap"
+                                   data-bs-toggle="tooltip"
+                                   data-bs-placement="top"
+                                   title="View schedules from this School Year">
+
+                                    <i class="bi bi-calendar-week"></i>
+                                    View Schedules
+
+                                </a>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    count++;
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="4" class="text-muted py-4">
+                        No schedule history is available.
+                    </td>
+                </tr>
+            }
+
+        </tbody>
+
+    </table>
 
 </div>
+
+
+@section Scripts {
+
+    <script>
+
+        document.addEventListener("DOMContentLoaded", function() {
+
+            // EXISTING BOOTSTRAP TOOLTIP INITIALIZATION
+
+            var tooltipTriggerList =
+                [].slice.call(
+                    document.querySelectorAll('[data-bs-toggle="tooltip"]')
+                );
+
+            tooltipTriggerList.forEach(function(tooltipTriggerEl) {
+
+                new bootstrap.Tooltip(tooltipTriggerEl, {
+                    trigger: 'hover'
+                });
+
+            });
+
+        });
+
+    </script>
+
+}
