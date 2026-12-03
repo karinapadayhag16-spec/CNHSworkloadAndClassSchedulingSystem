@@ -1,8 +1,11 @@
-﻿@model CNHSworkloadAndClassSchedulingSystem.Models.ViewModels.ScheduleManagementViewModel
+﻿
+@model CNHSworkloadAndClassSchedulingSystem.Models.ViewModels.ScheduleManagementViewModel
 
 @{
     ViewData["Title"] = "Schedule";
 }
+
+
 
 <style>
     .print-header {
@@ -10,19 +13,20 @@
     }
 
     @@media print {
-
+        /* Automatically use the paper size selected in Edge */
         @@page {
-            size: A4 landscape;
-            margin: 6mm;
+            size: auto;
+            margin: 0.25in;
         }
 
-        html, body {
+        html,
+        body {
             width: 100% !important;
-            height: 100% !important;
+            height: auto !important;
             margin: 0 !important;
             padding: 0 !important;
             background: white !important;
-            font-family: Arial, sans-serif;
+            font-family: Arial, sans-serif !important;
         }
 
             body * {
@@ -33,152 +37,196 @@
         #timetableContainer * {
             visibility: visible !important;
         }
-
-        #timetableContainer {
-            position: absolute !important;
-            left: 0 !important;
-            top: 0 !important;
+        /* Remove unnecessary page spacing */
+        .container-fluid {
             width: 100% !important;
+            max-width: none !important;
             margin: 0 !important;
             padding: 0 !important;
         }
-
+        /* Timetable uses the full available width */
+        #timetableContainer {
+            position: static !important;
+            width: 100% !important;
+            max-width: none !important;
+            height: auto !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border: none !important;
+            box-shadow: none !important;
+            overflow: visible !important;
+            box-sizing: border-box !important;
+        }
+        /* School header */
         .print-header {
             display: block !important;
-            visibility: visible !important;
-            text-align: center;
-            margin-bottom: 8px !important;
+            width: 100% !important;
+            text-align: center !important;
+            margin: 0 0 15px 0 !important;
+            padding: 0 !important;
+            color: black !important;
         }
 
-            .print-header * {
-                visibility: visible !important;
+            .print-header h2 {
+                font-size: 22px !important;
+                font-weight: bold !important;
+                margin: 3px 0 !important;
             }
 
-            .print-header h5 {
-                font-size: 12px !important;
-                margin-bottom: 2px !important;
-            }
-
-            .print-header h6 {
-                font-size: 10px !important;
-                margin-bottom: 2px !important;
-            }
-
-            .print-header h4 {
-                font-size: 14px !important;
-                margin-bottom: 6px !important;
-            }
-
-            .print-header hr {
-                margin: 5px 0 !important;
+            .print-header h3 {
+                font-size: 18px !important;
+                font-weight: bold !important;
+                margin: 3px 0 !important;
             }
 
             .print-header p {
-                font-size: 10px !important;
-                margin-bottom: 2px !important;
+                font-size: 14px !important;
+                margin: 3px 0 !important;
             }
 
-        #timeScheduleInfo,
-        #timetableContainer > .d-flex {
+            .print-header .school-info {
+                margin-bottom: 12px !important;
+            }
+
+            .print-header .schedule-info {
+                display: flex !important;
+                justify-content: space-between !important;
+                align-items: center !important;
+                width: 100% !important;
+                text-align: left !important;
+                margin: 14px 0 12px 0 !important;
+                font-size: 14px !important;
+                font-weight: bold !important;
+            }
+
+            .print-header .timetable-title {
+                font-size: 19px !important;
+                font-weight: bold !important;
+                text-align: center !important;
+                margin: 12px 0 !important;
+            }
+        /* Hide unnecessary headings */
+        #timetableContainer h4,
+        #timetableContainer h5,
+        #timetableContainer .card-header,
+        #timetableContainer .no-print {
             display: none !important;
         }
 
+        #timetableContainer .card {
+            width: 100% !important;
+            height: auto !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border: none !important;
+            box-shadow: none !important;
+        }
+
+        #timetableContainer .card-body {
+            width: 100% !important;
+            height: auto !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+        /* Full printable width */
         #timetableContainer .table-responsive {
+            display: block !important;
+            width: 100% !important;
+            max-width: none !important;
+            margin: 0 !important;
+            padding: 0 !important;
             overflow: visible !important;
         }
 
         #timetableContainer table {
             width: 100% !important;
+            max-width: none !important;
             table-layout: fixed !important;
             border-collapse: collapse !important;
             margin: 0 !important;
+            padding: 0 !important;
+            font-size: 13px !important;
             page-break-inside: avoid !important;
         }
 
-        #timetableContainer thead {
-            display: table-header-group;
+            #timetableContainer table th,
+            #timetableContainer table td {
+                border: 1px solid black !important;
+                padding: 8px 6px !important;
+                text-align: center !important;
+                vertical-align: middle !important;
+                color: black !important;
+                overflow-wrap: break-word !important;
+                box-sizing: border-box !important;
+            }
+
+            #timetableContainer table thead th {
+                background-color: #e9ecef !important;
+                font-size: 14px !important;
+                font-weight: bold !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            /* Time column */
+            #timetableContainer table th:first-child,
+            #timetableContainer table td:first-child {
+                width: 13% !important;
+                font-weight: bold !important;
+            }
+            /* Monday to Friday */
+            #timetableContainer table th:not(:first-child),
+            #timetableContainer table td:not(:first-child) {
+                width: 17.4% !important;
+            }
+        /* Subject and teacher cards */
+        #timetableContainer .schedule-entry,
+        #timetableContainer .subject-card {
+            width: 100% !important;
+            border: 1px solid #777 !important;
+            border-radius: 3px !important;
+            padding: 6px !important;
+            margin: 3px 0 !important;
+            font-size: 12px !important;
+            color: black !important;
+            background: white !important;
+            overflow-wrap: break-word !important;
+            box-sizing: border-box !important;
         }
 
-        #timetableContainer tbody {
-            page-break-inside: avoid !important;
+            #timetableContainer .schedule-entry strong,
+            #timetableContainer .subject-card strong {
+                font-size: 13px !important;
+            }
+
+        #timetableContainer .badge {
+            color: black !important;
+            background: #e9ecef !important;
+            border: 1px solid #777 !important;
+            font-size: 11px !important;
         }
 
         #timetableContainer tr {
             page-break-inside: avoid !important;
-            page-break-after: auto !important;
         }
-
-        #timetableContainer th,
-        #timetableContainer td {
-            border: 1px solid black !important;
-            color: black !important;
-            padding: 4px !important;
-            font-size: 9px !important;
-            vertical-align: middle !important;
-            overflow-wrap: break-word !important;
-        }
-
-            #timetableContainer th:first-child,
-            #timetableContainer td:first-child {
-                width: 13% !important;
-            }
-
-        #timetableContainer thead th {
-            background-color: #e9ecef !important;
-            color: black !important;
-            -webkit-print-color-adjust: exact;
-            print-color-adjust: exact;
-        }
-
-        #timetableContainer .bg-primary,
-        #timetableContainer .bg-light {
-            background-color: #f1f1f1 !important;
-            color: black !important;
-            -webkit-print-color-adjust: exact;
-            print-color-adjust: exact;
-        }
-
-        #timetableContainer .text-muted {
-            color: black !important;
-        }
-
-        #timetableContainer .border-primary {
-            border-color: black !important;
-        }
-
-        #timetableContainer .rounded {
-            border-radius: 0 !important;
-        }
-
-        #timetableContainer .small {
-            font-size: 8px !important;
-        }
-
-        #timetableContainer .p-2 {
-            padding: 3px !important;
-        }
-
-        #timetableContainer .mb-1 {
-            margin-bottom: 2px !important;
-        }
-
-        #timetableContainer .fw-bold {
-            font-weight: bold !important;
-        }
-
-        #timetableContainer .table {
-            margin-bottom: 0 !important;
-        }
-
-        .table-responsive {
-            overflow: visible !important;
+        /* Hide screen-only controls */
+        button,
+        a,
+        input,
+        select,
+        .btn,
+        .tooltip,
+        .modal {
+            display: none !important;
         }
     }
 </style>
 
 
+    }
+</style>
 <div class="container mt-4">
 
+    <!-- PAGE HEADER -->
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h2 class="fw-bold">
             Schedule Management
@@ -188,6 +236,7 @@
     <div class="card shadow-sm border-0">
         <div class="card-body">
 
+            <!-- SCHEDULE FILTER FORM -->
             <form id="scheduleFilterForm">
 
                 <div class="row mb-4">
@@ -262,16 +311,6 @@
                 <div class="row mb-4">
 
                     <div class="col-md-3 ms-auto">
-                        <a asp-controller="Schedule"
-                           asp-action="TeacherProgram"
-                           class="btn btn-outline-primary w-100">
-
-                            <i class="bi bi-person-lines-fill"></i>
-                            Teacher's Program
-                        </a>
-                    </div>
-
-                    <div class="col-md-3">
                         <button type="button"
                                 id="setScheduleButton"
                                 class="btn btn-primary w-100"
@@ -287,7 +326,6 @@
                 </div>
 
             </form>
-
 
             <!-- SUBJECT OFFERINGS -->
             <div class="mt-4 mb-4"
@@ -330,7 +368,6 @@
                 </div>
 
             </div>
-
 
             <!-- CLASS TIMETABLE -->
             <div id="timetableContainer" class="mt-4">
@@ -388,7 +425,6 @@
 
                 </div>
 
-
                 <!-- NORMAL TIMETABLE HEADING -->
                 <div class="d-flex justify-content-between align-items-center mb-3">
 
@@ -404,7 +440,6 @@
                     </div>
 
                 </div>
-
 
                 <!-- TIMETABLE TABLE -->
                 <div class="table-responsive">
@@ -439,7 +474,6 @@
 
             </div>
 
-
             <!-- PRINT BUTTON -->
             <div class="text-end mt-3">
 
@@ -460,7 +494,6 @@
     </div>
 
 </div>
-
 
 @section Scripts {
 
@@ -1128,7 +1161,6 @@
                     '?' + params.toString();
 
             });
-
 
         });
 
