@@ -1,50 +1,412 @@
 ﻿@{
     Layout = null;
-    ViewData["Title"] = "Instruction";
+    ViewData["Title"] = "System Developers";
 }
 
 <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
 
 <div class="container mt-5">
 
-    <a asp-controller="Account"
-       asp-action="Login"
-       class="btn btn-secondary mb-4">
 
-        <i class="bi bi-arrow-left"></i>
-        Back
+    @{
+        Layout = null;
+        ViewData["Title"] = "System Developers";
+    }
 
-    </a>
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <title>System Developers</title>
+        <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
 
-    <div class="card shadow">
+        <style>
 
-        <div class="card-header bg-danger text-white">
+                    /* =========================
+                               MAIN OUTER CONTAINER
+                               ========================= */
 
-            <h3 class="mb-0">
-                Documentation
-            </h3>
+                    .developers-wrapper {
+                        background: white;
+                        border: 1px solid #d5d5d5;
+                        border-radius: 8px;
+                        box-shadow: 0 3px 12px rgba(0,0,0,.10);
+                        overflow: hidden;
+                        margin-top: 30px;
+                        margin-bottom: 40px;
+                    }
 
-        </div>
+                    .developers-content {
+                        padding: 25px;
+                    }
 
-        <div class="card-body">
+                    /* =========================
+                               PAGE HEADER
+                               ========================= */
 
-            <div class="row">
+                    .developers-header {
+                        background-color: #dc3545;
+                        padding: 15px 20px;
+                        border-bottom: 1px solid #c82333;
+                    }
 
-                <div class="col-md-5">
+                        .developers-header h1 {
+                            color: white;
+                            font-size: 32px;
+                            font-weight: bold;
+                            margin: 0;
+                        }
 
-                    <img src="~/images/documentation.png"
-                         class="img-fluid rounded"
-                         alt="Documentation Image" />
+                    /* =========================
+                               GROUP PHOTO SECTION
+                               ========================= */
 
+                    .group-section {
+                        border: 1px solid #d5d5d5;
+                        border-radius: 7px;
+                        padding: 15px;
+                        margin-bottom: 30px;
+                        background-color: #fff;
+                        box-shadow: 0 2px 6px rgba(0,0,0,.05);
+                    }
+
+                    .group-photo {
+                        width: 100%;
+                        height: 300px;
+                        object-fit: cover;
+                        border-radius: 5px;
+                        border: 1px solid #ddd;
+                    }
+
+                    .group-caption {
+                        margin-top: 12px;
+                        padding: 12px 18px;
+                        background-color: #cff4fc;
+                        border: 1px solid #b6effb;
+                        border-radius: 5px;
+                        color: #055160;
+                        font-size: 15px;
+                        text-align: center;
+                        margin-bottom: 0;
+                    }
+
+                    /* =========================
+                               DEVELOPERS SECTION
+                               ========================= */
+
+                    .developers-list-section {
+                        border: 1px solid #d5d5d5;
+                        border-radius: 7px;
+                        padding: 18px;
+                        background-color: #fff;
+                        box-shadow: 0 2px 6px rgba(0,0,0,.05);
+                    }
+
+                    .developer-section-title {
+                        background-color: #0d6efd;
+                        color: white;
+                        padding: 13px 18px;
+                        font-size: 23px;
+                        font-weight: bold;
+                        border-radius: 5px;
+                        margin-bottom: 22px;
+                    }
+
+                    /* =========================
+                               DEVELOPER GRID
+                               ========================= */
+
+                    .developer-grid {
+                        display: grid;
+                        grid-template-columns: repeat(5, minmax(0, 1fr));
+                        gap: 18px;
+                    }
+
+                    .developer-card {
+                        background: white;
+                        border: 1px solid #d5d5d5;
+                        border-radius: 7px;
+                        overflow: hidden;
+                        text-align: center;
+                        height: 100%;
+                        box-shadow: 0 2px 6px rgba(0,0,0,.07);
+                        transition: transform 0.3s ease, box-shadow 0.3s ease;
+                    }
+
+                        .developer-card:hover {
+                            transform: translateY(-5px);
+                            box-shadow: 0 5px 15px rgba(0,0,0,.15);
+                        }
+
+                    .developer-photo {
+                        width: 100%;
+                        height: 240px;
+                        object-fit: cover;
+                        display: block;
+                        border-bottom: 1px solid #ddd;
+                    }
+
+                    .developer-info {
+                        padding: 18px 13px;
+                    }
+
+                        .developer-info h5 {
+                            color: maroon;
+                            font-weight: bold;
+                            font-size: 17px;
+                            margin-bottom: 5px;
+                        }
+
+                    .developer-age {
+                        color: #777;
+                        font-size: 14px;
+                        margin-bottom: 12px;
+                    }
+
+                    .developer-intro {
+                        color: #444;
+                        font-size: 14px;
+                        line-height: 1.5;
+                        min-height: 85px;
+                    }
+
+                    .developer-quote {
+                        color: maroon;
+                        font-size: 13px;
+                        font-style: italic;
+                        border-top: 1px solid #ddd;
+                        padding-top: 13px;
+                        margin-top: 12px;
+                        margin-bottom: 0;
+                    }
+
+                    /* =========================
+                               RESPONSIVE DESIGN
+                               ========================= */
+
+                    @@media (max-width: 1100px) {
+                        .developer-grid {
+                            grid-template-columns: repeat(3, minmax(0, 1fr));
+                        }
+                    }
+
+                    @@media (max-width: 768px) {
+                        .developers-content {
+                            padding: 15px;
+                        }
+
+                        .developer-grid {
+                            grid-template-columns: repeat(2, minmax(0, 1fr));
+                        }
+
+                        .group-photo {
+                            height: 220px;
+                        }
+
+                        .developer-photo {
+                            height: 210px;
+                        }
+                    }
+
+                    @@media (max-width: 480px) {
+                        .developer-grid {
+                            grid-template-columns: 1fr;
+                        }
+
+                        .developers-header h1 {
+                            font-size: 25px;
+                        }
+                    }
+
+        </style>
+    </head>
+
+    <body>
+
+        <div class="container">
+
+            <!-- BACK BUTTON -->
+
+            <a asp-controller="Account"
+               asp-action="Login"
+               class="btn btn-secondary mt-4">
+                <i class="bi bi-arrow-left"></i>
+                Back
+            </a>
+
+            <!-- MAIN OUTER CONTAINER -->
+
+            <div class="developers-wrapper">
+
+                <!-- PAGE HEADER -->
+
+                <div class="developers-header">
+                    <h1>System Developers</h1>
                 </div>
 
-                <div class="col-md-7">
+                <div class="developers-content">
 
-                    <h4>System Documentation</h4>
+                    <!-- GROUP PHOTO SECTION -->
 
-                    <p>
-                        Complete guide for using the Automated Faculty Workload Scheduling System.
-                    </p>
+                    <div class="group-section">
+
+                        <img src="~/images/developers-group.jpg"
+                             class="group-photo"
+                             alt="System Developers and Teacher" />
+
+                        <div class="group-caption">
+                            Meet the team
+                        </div>
+
+                    </div>
+
+                    <!-- DEVELOPERS SECTION -->
+
+                    <div class="developers-list-section">
+
+                        <h3 class="developer-section-title">
+                            Meet the System Developers
+                        </h3>
+
+                        <div class="developer-grid">
+
+                            <!-- DEVELOPER 1 -->
+
+                            <div class="developer-card">
+
+                                <img src="~/images/developer1.jpg"
+                                     class="developer-photo"
+                                     alt="James Clloyd Baer" />
+
+                                <div class="developer-info">
+
+                                    <h5>James Clloyd Baer</h5>
+
+                                    <p class="developer-age">
+                                        Age: 18
+                                    </p>
+
+                                    <p class="developer-intro">
+                                        Intro
+                                    </p>
+
+                                    <p class="developer-quote">
+                                        "Quote"
+                                    </p>
+
+                                </div>
+                            </div>
+
+                            <!-- DEVELOPER 2 -->
+
+                            <div class="developer-card">
+
+                                <img src="~/images/developer2.jpg"
+                                     class="developer-photo"
+                                     alt="Marion Niño Ray Daohog" />
+
+                                <div class="developer-info">
+
+                                    <h5>Marion Niño Ray Daohog</h5>
+
+                                    <p class="developer-age">
+                                        Age: 17
+                                    </p>
+
+                                    <p class="developer-intro">
+                                        Intro
+                                    </p>
+
+                                    <p class="developer-quote">
+                                        "Quote"
+                                    </p>
+
+                                </div>
+                            </div>
+
+                            <!-- DEVELOPER 3 -->
+
+                            <div class="developer-card">
+
+                                <img src="~/images/developer3.jpg"
+                                     class="developer-photo"
+                                     alt="Vince Bernard Penales" />
+
+                                <div class="developer-info">
+
+                                    <h5>Vince Bernard Penales</h5>
+
+                                    <p class="developer-age">
+                                        Age: 17
+                                    </p>
+
+                                    <p class="developer-intro">
+                                        Intro
+                                    </p>
+
+                                    <p class="developer-quote">
+                                        "Quote"
+                                    </p>
+
+                                </div>
+                            </div>
+
+                            <!-- DEVELOPER 4 -->
+
+                            <div class="developer-card">
+
+                                <img src="~/images/developer4.jpg"
+                                     class="developer-photo"
+                                     alt="Vincent Penaso" />
+
+                                <div class="developer-info">
+
+                                    <h5>Vincent Penaso</h5>
+
+                                    <p class="developer-age">
+                                        Age: 17
+                                    </p>
+
+                                    <p class="developer-intro">
+                                        Intro
+                                    </p>
+
+                                    <p class="developer-quote">
+                                        "Quote"
+                                    </p>
+
+                                </div>
+                            </div>
+
+                            <!-- DEVELOPER 5 -->
+
+                            <div class="developer-card">
+
+                                <img src="~/images/developer5.jpg"
+                                     class="developer-photo"
+                                     alt="James Lawrence Malanog" />
+
+                                <div class="developer-info">
+
+                                    <h5>James Lawrence Malanog</h5>
+
+                                    <p class="developer-age">
+                                        Age: 17
+                                    </p>
+
+                                    <p class="developer-intro">
+                                        Intro
+                                    </p>
+
+                                    <p class="developer-quote">
+                                        "Quote"
+                                    </p>
+
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
 
                 </div>
 
@@ -52,6 +414,5 @@
 
         </div>
 
-    </div>
-
-</div>
+    </body>
+</html>
