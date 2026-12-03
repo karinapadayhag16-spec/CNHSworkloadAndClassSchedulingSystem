@@ -58,12 +58,12 @@
         <!-- SIDEBAR -->
         <nav class="sidebar bg-light border-end thin-border d-flex flex-column"
              style="width:250px;
-            height:calc(100vh - 60px);
-            position:fixed;
-            top:60px;
-            left:0;
-            overflow-y:auto;
-            padding:20px 15px;">
+                    height:calc(100vh - 60px);
+                    position:fixed;
+                    top:60px;
+                    left:0;
+                    overflow-y:auto;
+                    padding:20px 15px;">
 
             <ul class="nav flex-column flex-grow-1">
 
@@ -176,14 +176,14 @@
 
                     <a class="nav-link fw-semibold d-flex justify-content-between align-items-center
                         @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Class" ||
-                        ViewContext.RouteData.Values["Controller"]?.ToString() == "SubjectOffering"
-                        ? "active" : "")"
+                          ViewContext.RouteData.Values["Controller"]?.ToString() == "SubjectOffering"
+                          ? "active" : "")"
                        data-bs-toggle="collapse"
                        href="#classMenu"
                        role="button"
                        aria-expanded="@(ViewContext.RouteData.Values["Controller"]?.ToString() == "Class" ||
-                                                               ViewContext.RouteData.Values["Controller"]?.ToString() == "SubjectOffering"
-                                                               ? "true" : "false")"
+                                        ViewContext.RouteData.Values["Controller"]?.ToString() == "SubjectOffering"
+                                        ? "true" : "false")"
                        aria-controls="classMenu">
 
                         <span>
@@ -243,14 +243,14 @@
 
                     <a class="nav-link fw-semibold d-flex justify-content-between align-items-center
                         @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Teacher" ||
-                        ViewContext.RouteData.Values["Controller"]?.ToString() == "AncillaryDuty"
-                        ? "active" : "")"
+                          ViewContext.RouteData.Values["Controller"]?.ToString() == "AncillaryDuty"
+                          ? "active" : "")"
                        data-bs-toggle="collapse"
                        href="#teacherMenu"
                        role="button"
                        aria-expanded="@(ViewContext.RouteData.Values["Controller"]?.ToString() == "Teacher" ||
-                                                               ViewContext.RouteData.Values["Controller"]?.ToString() == "AncillaryDuty"
-                                                               ? "true" : "false")"
+                                        ViewContext.RouteData.Values["Controller"]?.ToString() == "AncillaryDuty"
+                                        ? "true" : "false")"
                        aria-controls="teacherMenu">
 
                         <span>
@@ -314,16 +314,16 @@
 
                     <a class="nav-link fw-semibold d-flex justify-content-between align-items-center
                         @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Subject" ||
-                        ViewContext.RouteData.Values["Controller"]?.ToString() == "SubjectArea" ||
-                        ViewContext.RouteData.Values["Controller"]?.ToString() == "PreferredSubjectTeacher"
-                        ? "active" : "")"
+                          ViewContext.RouteData.Values["Controller"]?.ToString() == "SubjectArea" ||
+                          ViewContext.RouteData.Values["Controller"]?.ToString() == "PreferredSubjectTeacher"
+                          ? "active" : "")"
                        data-bs-toggle="collapse"
                        href="#subjectMenu"
                        role="button"
                        aria-expanded="@(ViewContext.RouteData.Values["Controller"]?.ToString() == "Subject" ||
-                                                               ViewContext.RouteData.Values["Controller"]?.ToString() == "SubjectArea" ||
-                                                               ViewContext.RouteData.Values["Controller"]?.ToString() == "PreferredSubjectTeacher"
-                                                               ? "true" : "false")"
+                                        ViewContext.RouteData.Values["Controller"]?.ToString() == "SubjectArea" ||
+                                        ViewContext.RouteData.Values["Controller"]?.ToString() == "PreferredSubjectTeacher"
+                                        ? "true" : "false")"
                        aria-controls="subjectMenu">
 
                         <span>
@@ -437,7 +437,7 @@
 
 
             <!-- LOGOUT -->
-            <div class="mb-xl-5">
+            <div class="mt-auto pt-4 mb-xl-5">
 
                 <form asp-controller="Account"
                       asp-action="Logout"
@@ -490,18 +490,18 @@
     <script src="~/js/site.js" asp-append-version="true"></script>
 
     <script>
-            document.addEventListener("DOMContentLoaded", function () {
+        document.addEventListener("DOMContentLoaded", function () {
 
-                var tooltipTriggerList =
-                    [].slice.call(
-                        document.querySelectorAll('[data-bs-toggle="tooltip"]')
-                    );
+            var tooltipTriggerList =
+                [].slice.call(
+                    document.querySelectorAll('[data-bs-toggle="tooltip"]')
+                );
 
-                tooltipTriggerList.forEach(function (tooltipTriggerEl) {
-                    new bootstrap.Tooltip(tooltipTriggerEl);
-                });
-
+            tooltipTriggerList.forEach(function (tooltipTriggerEl) {
+                new bootstrap.Tooltip(tooltipTriggerEl);
             });
+
+        });
     </script>
 
     @await RenderSectionAsync("Scripts", required: false)

@@ -1,5 +1,4 @@
-﻿
-@model CNHSworkloadAndClassSchedulingSystem.Models.ViewModels.ScheduleManagementViewModel
+﻿@model CNHSworkloadAndClassSchedulingSystem.Models.ViewModels.ScheduleManagementViewModel
 
 @{
     ViewData["Title"] = "Schedule";
@@ -13,18 +12,22 @@
     @@media print {
 
         @@page {
-            size: landscape;
-            margin: 12mm;
+            size: A4 landscape;
+            margin: 6mm;
         }
 
-        body {
+        html, body {
+            width: 100% !important;
+            height: 100% !important;
+            margin: 0 !important;
+            padding: 0 !important;
             background: white !important;
             font-family: Arial, sans-serif;
         }
 
-        body * {
-            visibility: hidden !important;
-        }
+            body * {
+                visibility: hidden !important;
+            }
 
         #timetableContainer,
         #timetableContainer * {
@@ -44,12 +47,36 @@
             display: block !important;
             visibility: visible !important;
             text-align: center;
-            margin-bottom: 20px;
+            margin-bottom: 8px !important;
         }
 
-        .print-header * {
-            visibility: visible !important;
-        }
+            .print-header * {
+                visibility: visible !important;
+            }
+
+            .print-header h5 {
+                font-size: 12px !important;
+                margin-bottom: 2px !important;
+            }
+
+            .print-header h6 {
+                font-size: 10px !important;
+                margin-bottom: 2px !important;
+            }
+
+            .print-header h4 {
+                font-size: 14px !important;
+                margin-bottom: 6px !important;
+            }
+
+            .print-header hr {
+                margin: 5px 0 !important;
+            }
+
+            .print-header p {
+                font-size: 10px !important;
+                margin-bottom: 2px !important;
+            }
 
         #timeScheduleInfo,
         #timetableContainer > .d-flex {
@@ -62,25 +89,39 @@
 
         #timetableContainer table {
             width: 100% !important;
+            table-layout: fixed !important;
             border-collapse: collapse !important;
-            page-break-inside: auto;
+            margin: 0 !important;
+            page-break-inside: avoid !important;
         }
 
         #timetableContainer thead {
             display: table-header-group;
         }
 
+        #timetableContainer tbody {
+            page-break-inside: avoid !important;
+        }
+
         #timetableContainer tr {
-            page-break-inside: avoid;
+            page-break-inside: avoid !important;
+            page-break-after: auto !important;
         }
 
         #timetableContainer th,
         #timetableContainer td {
             border: 1px solid black !important;
             color: black !important;
-            padding: 8px !important;
+            padding: 4px !important;
+            font-size: 9px !important;
             vertical-align: middle !important;
+            overflow-wrap: break-word !important;
         }
+
+            #timetableContainer th:first-child,
+            #timetableContainer td:first-child {
+                width: 13% !important;
+            }
 
         #timetableContainer thead th {
             background-color: #e9ecef !important;
@@ -110,7 +151,27 @@
         }
 
         #timetableContainer .small {
-            font-size: 10px !important;
+            font-size: 8px !important;
+        }
+
+        #timetableContainer .p-2 {
+            padding: 3px !important;
+        }
+
+        #timetableContainer .mb-1 {
+            margin-bottom: 2px !important;
+        }
+
+        #timetableContainer .fw-bold {
+            font-weight: bold !important;
+        }
+
+        #timetableContainer .table {
+            margin-bottom: 0 !important;
+        }
+
+        .table-responsive {
+            overflow: visible !important;
         }
     }
 </style>
@@ -508,7 +569,7 @@
 
                 subjectOfferingsBody.innerHTML = `
                     <tr>
-                        <td colspan="4" class="text-center text-muted">
+                        <td colspan="5" class="text-center text-muted">
                             Select a section and term.
                         </td>
                     </tr>
@@ -618,7 +679,7 @@
 
                 subjectOfferingsBody.innerHTML = `
                     <tr>
-                        <td colspan="4" class="text-center">
+                        <td colspan="5" class="text-center">
                             <div class="spinner-border spinner-border-sm text-primary"
                                  role="status"></div>
                             Loading subject offerings...
@@ -647,7 +708,7 @@
 
                         subjectOfferingsBody.innerHTML = `
                             <tr>
-                                <td colspan="4" class="text-center text-muted py-3">
+                                <td colspan="5" class="text-center text-muted py-3">
                                     No subject offerings found for this section and term.
                                 </td>
                             </tr>
@@ -657,67 +718,65 @@
 
                     }
 
-                    
-                offerings.forEach(function (item) {
+                    offerings.forEach(function (item) {
 
-                    const row = document.createElement("tr");
+                        const row = document.createElement("tr");
 
-                    row.innerHTML = `
-                        <td>${escapeHtml(item.subjectName)}</td>
+                        row.innerHTML = `
+                            <td>${escapeHtml(item.subjectName)}</td>
 
-                        <td class="text-center">
-                            ${item.requiredMinutesPerWeek}
-                        </td>
+                            <td class="text-center">
+                                ${item.requiredMinutesPerWeek}
+                            </td>
 
-                        <td class="text-center">
-                            ${item.scheduledMinutes}
-                        </td>
+                            <td class="text-center">
+                                ${item.scheduledMinutes}
+                            </td>
 
-                        <td class="text-center">
-                            <span class="badge bg-secondary">
-                                ${escapeHtml(item.schedulingStatus)}
-                            </span>
-                        </td>
+                            <td class="text-center">
+                                <span class="badge bg-secondary">
+                                    ${escapeHtml(item.schedulingStatus)}
+                                </span>
+                            </td>
 
-                        <td class="text-center"></td>
-                    `;
+                            <td class="text-center"></td>
+                        `;
 
-                    const actionCell = row.querySelector("td:last-child");
+                        const actionCell = row.querySelector("td:last-child");
 
-                    if (item.scheduledMinutes > 0) {
+                        if (item.scheduledMinutes > 0) {
 
-                        const editButton = document.createElement("a");
+                            const editButton = document.createElement("a");
 
-                        editButton.className = "btn btn-sm btn-outline-primary";
+                            editButton.className = "btn btn-sm btn-outline-primary";
 
-                        editButton.innerHTML =
-                            '<i class="bi bi-pencil-square"></i> Edit Schedule';
+                            editButton.innerHTML =
+                                '<i class="bi bi-pencil-square"></i> Edit Schedule';
 
-                        const editUrl =
-                            '@Url.Action("EditSchedule", "Schedule")' +
-                            '?subjectOfferingID=' +
-                            encodeURIComponent(item.subjectOfferingID);
+                            const editUrl =
+                                '@Url.Action("EditSchedule", "Schedule")' +
+                                '?subjectOfferingID=' +
+                                encodeURIComponent(item.subjectOfferingID);
 
-                        editButton.href = editUrl;
+                            editButton.href = editUrl;
 
-                        actionCell.appendChild(editButton);
+                            actionCell.appendChild(editButton);
 
-                    }
-                    else {
+                        }
+                        else {
 
-                        const label = document.createElement("span");
+                            const label = document.createElement("span");
 
-                        label.className = "text-muted small";
-                        label.textContent = "Not yet scheduled";
+                            label.className = "text-muted small";
+                            label.textContent = "Not yet scheduled";
 
-                        actionCell.appendChild(label);
+                            actionCell.appendChild(label);
 
-                    }
+                        }
 
-                    subjectOfferingsBody.appendChild(row);
+                        subjectOfferingsBody.appendChild(row);
 
-                });
-
+                    });
 
                     subjectOfferingsMessage.textContent =
                         offerings.length + " subject offering(s) found.";
@@ -729,7 +788,7 @@
 
                     subjectOfferingsBody.innerHTML = `
                         <tr>
-                            <td colspan="4" class="text-center text-danger">
+                            <td colspan="5" class="text-center text-danger">
                                 Unable to load subject offerings.
                             </td>
                         </tr>
@@ -975,7 +1034,6 @@
                         card.className =
                             "bg-primary bg-opacity-10 border border-primary rounded p-2 mb-1 text-start";
 
-                        
                         card.innerHTML = `
                             <div class="fw-bold small">
                                 ${escapeHtml(entry.subjectName)}
