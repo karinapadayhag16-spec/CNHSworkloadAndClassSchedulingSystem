@@ -1,5 +1,4 @@
-﻿
-@model CNHSworkloadAndClassSchedulingSystem.Models.ViewModels.TeacherIndexPageViewModel
+﻿@model CNHSworkloadAndClassSchedulingSystem.Models.ViewModels.TeacherIndexPageViewModel
 
 @{
     ViewData["Title"] = "Teachers";
@@ -13,23 +12,24 @@
         <h2 class="fw-bold mb-0">
             Teacher Management
         </h2>
-                           
-                @if (User.Identity != null &&
-                     User.Identity.IsAuthenticated &&
-                     User.IsInRole("Admin"))
-                {
-        <a asp-controller="Teacher"
-           asp-action="AddTeacher"
-           class="btn btn-primary"
-           data-bs-toggle="tooltip"
-           data-bs-placement="top"
-           title="Add a new teacher">
 
-            <i class="bi bi-plus-circle"></i>
-            Add Teacher
+        @if (User.Identity != null &&
+             User.Identity.IsAuthenticated &&
+             User.IsInRole("Admin"))
+        {
+            <a asp-controller="Teacher"
+               asp-action="AddTeacher"
+               class="btn btn-primary"
+               data-bs-toggle="tooltip"
+               data-bs-placement="top"
+               title="Add a new teacher">
 
-        </a>
-                }
+                <i class="bi bi-plus-circle"></i>
+                Add Teacher
+
+            </a>
+        }
+
     </div>
 
     <!-- ACTIVE SCHOOL YEAR -->
@@ -256,25 +256,34 @@
                             </td>
 
                             <!-- ACTIONS -->
-                            
                             <td>
                                 @if (teacher.HasActiveSchoolYearAssignment)
                                 {
                                     <a asp-controller="Teacher"
                                        asp-action="EditTeacher"
                                        asp-route-id="@teacher.TeacherID"
-                                       class="btn btn-sm btn-primary">
+                                       class="btn btn-sm btn-primary"
+                                       data-bs-toggle="tooltip"
+                                       data-bs-placement="top"
+                                       title="Edit teacher information">
+
                                         <i class="bi bi-pencil-square"></i>
                                         Edit
+
                                     </a>
 
                                     <a asp-controller="Teacher"
                                        asp-action="AssignAncillaryDuties"
                                        asp-route-id="@teacher.TeacherID"
                                        asp-route-termId="@Model.SelectedTermID"
-                                       class="btn btn-sm btn-success">
+                                       class="btn btn-sm btn-success"
+                                       data-bs-toggle="tooltip"
+                                       data-bs-placement="top"
+                                       title="Assign or manage this teacher's ancillary duties">
+
                                         <i class="bi bi-list-check"></i>
                                         Assign Duties
+
                                     </a>
                                 }
                                 else
@@ -286,15 +295,19 @@
                                           class="d-inline">
 
                                         <button type="submit"
-                                                class="btn btn-sm btn-outline-primary">
+                                                class="btn btn-sm btn-primary"
+                                                data-bs-toggle="tooltip"
+                                                data-bs-placement="top"
+                                                title="Assign this teacher to the active school year">
+
                                             <i class="bi bi-person-plus"></i>
                                             Assign to School Year
+
                                         </button>
 
                                     </form>
                                 }
                             </td>
-
 
                         </tr>
 
@@ -350,7 +363,9 @@
 
             tooltipTriggerList.forEach(function (tooltipTriggerEl) {
 
-                new bootstrap.Tooltip(tooltipTriggerEl);
+                new bootstrap.Tooltip(tooltipTriggerEl, {
+                    trigger: 'hover'
+                });
 
             });
 

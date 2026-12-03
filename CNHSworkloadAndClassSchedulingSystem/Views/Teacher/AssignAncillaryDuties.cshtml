@@ -5,43 +5,61 @@
 }
 
 <div class="container mt-4">
+
     <div class="row justify-content-center">
+
         <div class="col-lg-9">
+
             <div class="card shadow-lg border-0">
+
                 <div class="card-header bg-primary">
+
                     <h3 class="mb-0 fw-bold text-white">
                         <i class="bi bi-person-plus"></i>
                         Assign Ancillary Duties
                     </h3>
+
                 </div>
 
                 <div class="card-body p-4">
 
+                    <!-- TEACHER INFORMATION -->
                     <div class="mb-4">
-                        <h5 class="fw-bold">@Model.TeacherName</h5>
+
+                        <h5 class="fw-bold">
+                            @Model.TeacherName
+                        </h5>
+
                         <p class="text-muted mb-0">
                             School Year: @Model.SchoolYearLabel
                         </p>
+
                     </div>
 
                     <hr />
 
-                    <!-- GET FORM: Select Term -->
+                    <!-- GET FORM: SELECT TERM -->
                     <form asp-controller="Teacher"
                           asp-action="AssignAncillaryDuties"
-                          method="get">
+                          method="get"
+                          id="selectTermForm">
 
                         <input type="hidden"
                                name="id"
                                value="@Model.TeacherID" />
 
                         <div class="mb-3">
+
                             <label class="form-label fw-bold">
                                 Select Term
                             </label>
 
                             <select name="termId"
+                                    id="termDropdown"
                                     class="form-select"
+                                    data-bs-toggle="tooltip"
+                                    data-bs-placement="right"
+                                    title="Select a term to view and manage the teacher's ancillary duties."
                                     onchange="this.form.submit()">
 
                                 @foreach (var term in Model.AvailableTerms)
@@ -51,13 +69,16 @@
                                         @term.Text
                                     </option>
                                 }
+
                             </select>
+
                         </div>
+
                     </form>
 
                     <hr />
 
-                    <!-- Assigned Ancillary Duties -->
+                    <!-- ASSIGNED ANCILLARY DUTIES -->
                     <h5 class="fw-bold mb-3">
                         Assigned Ancillary Duties
                     </h5>
@@ -65,25 +86,36 @@
                     @if (Model.AssignedDuties.Any())
                     {
                         <div class="table-responsive mb-4">
-                            <table class="table table-bordered table-hover align-middle">
-                                <thead class="table-light">
+
+                            <table class="table table-bordered table-hover text-center align-middle">
+
+                                <thead class="table-dark">
+
                                     <tr>
                                         <th>Ancillary Duty</th>
                                         <th>Weekly Minutes</th>
                                         <th>Workload</th>
                                         <th>Actions</th>
                                     </tr>
+
                                 </thead>
 
                                 <tbody>
+
                                     @foreach (var duty in Model.AssignedDuties)
                                     {
                                         <tr>
-                                            <td>@duty.DutyName</td>
-
-                                            <td>@duty.WeeklyMinutes minutes</td>
 
                                             <td>
+                                                @duty.DutyName
+                                            </td>
+
+                                            <td>
+                                                @duty.WeeklyMinutes minutes
+                                            </td>
+
+                                            <td>
+
                                                 @if (duty.CountsTowardWorkload)
                                                 {
                                                     <span class="badge bg-success">
@@ -96,62 +128,94 @@
                                                         Does not count
                                                     </span>
                                                 }
+
                                             </td>
 
+                                            <!-- ACTION BUTTONS -->
                                             <td>
-                                                <a asp-controller="Teacher"
-                                                   asp-action="EditAncillaryDuty"
-                                                   asp-route-id="@duty.TeacherAncillaryDutyID"
-                                                   class="btn btn-sm btn-warning">
-                                                    <i class="bi bi-pencil-square"></i>
-                                                    Edit
-                                                </a>
-                                                <form asp-controller="Teacher"
-                                                      asp-action="RemoveAncillaryDuty"
-                                                      asp-route-id="@duty.TeacherAncillaryDutyID"
-                                                      method="post"
-                                                      class="d-inline"
-                                                      onsubmit="return confirm('Are you sure you want to remove this ancillary duty from this teacher for the selected term?');">
 
-                                                    @Html.AntiForgeryToken()
+                                                <div class="d-flex justify-content-center align-items-center gap-2 flex-nowrap">
 
-                                                    <button type="submit" class="btn btn-sm btn-danger">
-                                                        <i class="bi bi-trash"></i>
-                                                        Remove
-                                                    </button>
-                                                </form>
+                                                    <!-- EDIT BUTTON -->
+                                                    <a asp-controller="Teacher"
+                                                       asp-action="EditAncillaryDuty"
+                                                       asp-route-id="@duty.TeacherAncillaryDutyID"
+                                                       class="btn btn-warning btn-sm action-btn"
+                                                       data-bs-toggle="tooltip"
+                                                       data-bs-placement="top"
+                                                       title="Edit this assigned ancillary duty">
+
+                                                        <i class="bi bi-pencil-square"></i>
+                                                        Edit
+
+                                                    </a>
+
+                                                    <!-- REMOVE BUTTON -->
+                                                    <span data-bs-toggle="tooltip"
+                                                          data-bs-placement="top"
+                                                          title="Remove this assigned ancillary duty">
+
+                                                        <button type="button"
+                                                                class="btn btn-danger btn-sm action-btn"
+                                                                data-bs-toggle="modal"
+                                                                data-bs-target="#removeDutyModal"
+                                                                data-duty-id="@duty.TeacherAncillaryDutyID"
+                                                                data-duty-name="@duty.DutyName">
+
+                                                            <i class="bi bi-trash"></i>
+                                                            Remove
+
+                                                        </button>
+
+                                                    </span>
+
+                                                </div>
+
                                             </td>
+
                                         </tr>
                                     }
+
                                 </tbody>
+
                             </table>
+
                         </div>
                     }
                     else
                     {
                         <div class="alert alert-info">
+
+                            <i class="bi bi-info-circle me-2"></i>
+
                             No ancillary duties have been assigned for this term.
+
                         </div>
                     }
 
                     <hr />
 
-                    <!-- POST FORM: Assign Ancillary Duty -->
+                    <!-- POST FORM: ASSIGN ANCILLARY DUTY -->
                     <h5 class="fw-bold mb-3">
                         Assign New Ancillary Duty
                     </h5>
 
                     <form asp-controller="Teacher"
                           asp-action="AssignAncillaryDuties"
-                          method="post">
+                          method="post"
+                          id="assignDutyForm">
 
                         @Html.AntiForgeryToken()
 
                         <input type="hidden" asp-for="TeacherID" />
+
                         <input type="hidden" asp-for="TeacherAssignmentID" />
+
                         <input type="hidden" asp-for="TermID" />
 
+                        <!-- ANCILLARY DUTY -->
                         <div class="mb-3">
+
                             <label asp-for="AncillaryDutyID"
                                    class="form-label fw-bold">
                                 Ancillary Duty
@@ -159,15 +223,26 @@
 
                             <select asp-for="AncillaryDutyID"
                                     asp-items="Model.AvailableDuties"
-                                    class="form-select">
-                                <option value="">Select Ancillary Duty</option>
+                                    class="form-select"
+                                    id="AncillaryDutyID"
+                                    data-bs-toggle="tooltip"
+                                    data-bs-placement="right"
+                                    title="Select the ancillary duty to assign to this teacher.">
+
+                                <option value="">
+                                    Select Ancillary Duty
+                                </option>
+
                             </select>
 
                             <span asp-validation-for="AncillaryDutyID"
                                   class="text-danger"></span>
+
                         </div>
 
+                        <!-- WEEKLY MINUTES -->
                         <div class="mb-3">
+
                             <label asp-for="WeeklyMinutes"
                                    class="form-label fw-bold">
                                 Weekly Minutes
@@ -178,44 +253,396 @@
                                    min="0"
                                    max="1800"
                                    class="form-control"
-                                   placeholder="Enter weekly minutes" />
+                                   id="WeeklyMinutes"
+                                   placeholder="Enter weekly minutes"
+                                   data-bs-toggle="tooltip"
+                                   data-bs-placement="right"
+                                   title="Enter the number of minutes required for this duty each week." />
 
                             <span asp-validation-for="WeeklyMinutes"
                                   class="text-danger"></span>
 
                             <small class="text-muted">
+
                                 For flexible duties, enter the required
                                 weekly minutes. Fixed duties will use
                                 their configured minutes automatically
                                 when the assignment is saved.
+
                             </small>
+
                         </div>
 
                         <hr />
 
+                        <!-- BUTTONS -->
                         <div class="text-end">
-                            <button type="submit" class="btn btn-success">
+
+                            <button type="submit"
+                                    class="btn btn-success"
+                                    id="assignDutyButton"
+                                    data-bs-toggle="tooltip"
+                                    data-bs-placement="top"
+                                    title="Assign the selected ancillary duty to this teacher">
+
                                 <i class="bi bi-save"></i>
                                 Assign Duty
+
                             </button>
 
                             <a asp-controller="Teacher"
                                asp-action="Index"
-                               class="btn btn-secondary">
+                               class="btn btn-secondary"
+                               data-bs-toggle="tooltip"
+                               data-bs-placement="top"
+                               title="Return to the teacher list">
+
                                 <i class="bi bi-arrow-left-circle"></i>
                                 Back to Teachers
+
                             </a>
+
                         </div>
+
                     </form>
 
                 </div>
+
             </div>
+
         </div>
+
     </div>
+
 </div>
 
+
+<!-- REMOVE ANCILLARY DUTY WARNING MODAL -->
+<div class="modal fade"
+     id="removeDutyModal"
+     tabindex="-1"
+     aria-labelledby="removeDutyModalLabel"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content border-0 shadow-lg">
+
+            <!-- MODAL HEADER -->
+            <div class="modal-header bg-danger text-white">
+
+                <h5 class="modal-title fw-bold"
+                    id="removeDutyModalLabel">
+
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    Remove Ancillary Duty
+
+                </h5>
+
+                <button type="button"
+                        class="btn-close btn-close-white"
+                        data-bs-dismiss="modal"
+                        aria-label="Close">
+                </button>
+
+            </div>
+
+            <!-- MODAL BODY -->
+            <div class="modal-body text-center p-4">
+
+                <div class="mb-3">
+
+                    <i class="bi bi-trash3-fill text-danger"
+                       style="font-size: 55px;">
+                    </i>
+
+                </div>
+
+                <h5 class="fw-bold">
+                    Are you sure?
+                </h5>
+
+                <p class="text-muted mb-2">
+                    You are about to remove this ancillary duty:
+                </p>
+
+                <h5 class="fw-bold text-danger"
+                    id="removeDutyName">
+                </h5>
+
+                <div class="alert alert-warning text-start mt-3 mb-0">
+
+                    <i class="bi bi-info-circle-fill me-2"></i>
+
+                    This will remove the selected ancillary duty
+                    from this teacher for the selected term.
+
+                    This action cannot be undone.
+
+                </div>
+
+            </div>
+
+            <!-- MODAL FOOTER -->
+            <div class="modal-footer justify-content-center">
+
+                <!-- CANCEL BUTTON -->
+                <button type="button"
+                        class="btn btn-secondary px-4"
+                        data-bs-dismiss="modal">
+
+                    <i class="bi bi-x-circle me-1"></i>
+                    Cancel
+
+                </button>
+
+                <!-- CONFIRM REMOVE FORM -->
+                <form asp-controller="Teacher"
+                      asp-action="RemoveAncillaryDuty"
+                      method="post"
+                      id="removeDutyForm">
+
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden"
+                           name="id"
+                           id="removeDutyId" />
+
+                    <button type="submit"
+                            class="btn btn-danger px-4">
+
+                        <i class="bi bi-trash me-1"></i>
+                        Yes, Remove
+
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- CUSTOM CSS -->
+<style>
+
+    /* SYMMETRICAL ACTION BUTTONS */
+    .action-btn {
+        width: 90px;
+        height: 34px;
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        gap: 5px;
+        padding: 5px 8px;
+        white-space: nowrap;
+    }
+
+    /* TABLE ALIGNMENT */
+    .table td {
+        vertical-align: middle;
+    }
+
+</style>
+
+
 @section Scripts {
+
     @{
         await Html.RenderPartialAsync("_ValidationScriptsPartial");
     }
+
+    <script>
+
+        document.addEventListener("DOMContentLoaded", function() {
+
+            // INITIALIZE BOOTSTRAP TOOLTIPS
+            var tooltipTriggerList =
+                [].slice.call(
+                    document.querySelectorAll('[data-bs-toggle="tooltip"]')
+                );
+
+            tooltipTriggerList.forEach(function(tooltipTriggerEl) {
+
+                new bootstrap.Tooltip(tooltipTriggerEl, {
+                    trigger: 'hover'
+                });
+
+            });
+
+
+            // REMOVE ANCILLARY DUTY WARNING MODAL
+            const removeModal =
+                document.getElementById("removeDutyModal");
+
+            if (removeModal) {
+
+                removeModal.addEventListener("show.bs.modal", function(event) {
+
+                    const button = event.relatedTarget;
+
+                    const dutyId =
+                        button.getAttribute("data-duty-id");
+
+                    const dutyName =
+                        button.getAttribute("data-duty-name");
+
+                    // SET SELECTED DUTY ID
+                    document.getElementById("removeDutyId").value =
+                        dutyId;
+
+                    // DISPLAY SELECTED DUTY NAME
+                    document.getElementById("removeDutyName").textContent =
+                        dutyName;
+
+                });
+
+            }
+
+
+            // GET FORM ELEMENTS
+            const termDropdown =
+                document.getElementById("termDropdown");
+
+            const ancillaryDutyDropdown =
+                document.getElementById("AncillaryDutyID");
+
+            const weeklyMinutesInput =
+                document.getElementById("WeeklyMinutes");
+
+            const assignDutyButton =
+                document.getElementById("assignDutyButton");
+
+            const assignDutyForm =
+                document.getElementById("assignDutyForm");
+
+
+            // OPEN DROPDOWN
+            function openDropdown(dropdown) {
+
+                if (!dropdown || dropdown.disabled) return;
+
+                setTimeout(function() {
+
+                    dropdown.focus();
+
+                    if (typeof dropdown.showPicker === "function") {
+
+                        try {
+
+                            dropdown.showPicker();
+
+                        }
+                        catch (error) {
+
+                            dropdown.focus();
+
+                        }
+
+                    }
+
+                }, 150);
+
+            }
+
+
+            // FOCUS ELEMENT
+            function focusElement(element) {
+
+                if (!element) return;
+
+                setTimeout(function() {
+
+                    element.focus();
+
+                }, 150);
+
+            }
+
+
+            // AFTER SELECTING TERM, OPEN ANCILLARY DUTY DROPDOWN
+            const urlParams =
+                new URLSearchParams(window.location.search);
+
+            if (urlParams.has("termId")) {
+
+                openDropdown(ancillaryDutyDropdown);
+
+            }
+
+
+            // AFTER SELECTING ANCILLARY DUTY, MOVE TO WEEKLY MINUTES
+            ancillaryDutyDropdown.addEventListener("change", function() {
+
+                focusElement(weeklyMinutesInput);
+
+            });
+
+
+            // AFTER ENTER IN WEEKLY MINUTES, MOVE TO ASSIGN DUTY BUTTON
+            weeklyMinutesInput.addEventListener("keydown", function(event) {
+
+                if (event.key === "Enter") {
+
+                    event.preventDefault();
+
+                    focusElement(assignDutyButton);
+
+                }
+
+            });
+
+
+            // PRESS ENTER ON ASSIGN DUTY TO SUBMIT FORM
+            assignDutyButton.addEventListener("keydown", function(event) {
+
+                if (event.key === "Enter") {
+
+                    event.preventDefault();
+
+                    assignDutyForm.requestSubmit();
+
+                }
+
+            });
+
+
+            // TRACK ASSIGNMENT SUBMISSION
+            assignDutyForm.addEventListener("submit", function() {
+
+                sessionStorage.setItem(
+                    "ancillaryDutySubmitted",
+                    "true"
+                );
+
+            });
+
+
+            // CLEAR FIELDS AFTER SUCCESSFUL RETURN
+            if (sessionStorage.getItem("ancillaryDutySubmitted") === "true") {
+
+                sessionStorage.removeItem("ancillaryDutySubmitted");
+
+                const hasValidationErrors =
+                    document.querySelector(".field-validation-error") !== null ||
+                    document.querySelector(".validation-summary-errors") !== null;
+
+                if (!hasValidationErrors) {
+
+                    ancillaryDutyDropdown.selectedIndex = 0;
+
+                    weeklyMinutesInput.value = "";
+
+                }
+
+            }
+
+        });
+
+    </script>
+
 }

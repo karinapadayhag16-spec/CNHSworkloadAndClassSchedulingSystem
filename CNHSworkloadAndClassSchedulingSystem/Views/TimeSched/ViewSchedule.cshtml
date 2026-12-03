@@ -1,5 +1,4 @@
-﻿
-@model CNHSworkloadAndClassSchedulingSystem.Models.Domain.TimeSchedule
+﻿@model CNHSworkloadAndClassSchedulingSystem.Models.Domain.TimeSchedule
 
 @{
     ViewData["Title"] = "View Time Schedule";
@@ -129,12 +128,10 @@
 
                                     <td>
                                         @DateTime.Today.Add(period.StartTime).ToString("hh:mm tt")
-                                           
                                     </td>
 
                                     <td>
                                         @DateTime.Today.Add(period.EndTime).ToString("hh:mm tt")
-                                           
                                     </td>
 
                                     <td>
@@ -177,7 +174,10 @@
 
                 <a asp-controller="TimeSched"
                    asp-action="Index"
-                   class="btn btn-secondary">
+                   class="btn btn-secondary"
+                   data-bs-toggle="tooltip"
+                   data-bs-placement="top"
+                   title="Return to the active schedules">
 
                     <i class="bi bi-arrow-left-circle"></i>
                     Back to Schedules
@@ -189,7 +189,10 @@
                     <a asp-controller="TimeSched"
                        asp-action="EditSchedule"
                        asp-route-id="@Model.TimeScheduleId"
-                       class="btn btn-warning">
+                       class="btn btn-warning"
+                       data-bs-toggle="tooltip"
+                       data-bs-placement="top"
+                       title="Create a new version of this schedule">
 
                         <i class="bi bi-pencil-square"></i>
                         Create New Version
@@ -204,3 +207,28 @@
     </div>
 
 </div>
+
+@section Scripts {
+
+    <script>
+
+        document.addEventListener("DOMContentLoaded", function() {
+
+            var tooltipTriggerList =
+                [].slice.call(
+                    document.querySelectorAll('[data-bs-toggle="tooltip"]')
+                );
+
+            tooltipTriggerList.forEach(function(tooltipTriggerEl) {
+
+                new bootstrap.Tooltip(tooltipTriggerEl, {
+                    trigger: 'hover'
+                });
+
+            });
+
+        });
+
+    </script>
+
+}

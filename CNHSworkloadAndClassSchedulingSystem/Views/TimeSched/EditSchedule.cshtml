@@ -1,4 +1,5 @@
-﻿@model CNHSworkloadAndClassSchedulingSystem.Models.ViewModels.TimeScheduleViewModel
+﻿
+@model CNHSworkloadAndClassSchedulingSystem.Models.ViewModels.TimeScheduleViewModel
 
 @{
     ViewData["Title"] = "Create New Schedule Version";
@@ -33,7 +34,10 @@
                         <!-- SCHEDULE NAME -->
                         <div class="mb-4">
                             <label asp-for="ScheduleName"
-                                   class="form-label fw-bold">
+                                   class="form-label fw-bold"
+                                   data-bs-toggle="tooltip"
+                                   data-bs-placement="top"
+                                   title="Enter the name for this new schedule version.">
                                 Schedule Name
                             </label>
 
@@ -41,11 +45,10 @@
                                    id="ScheduleName"
                                    class="form-control"
                                    style="max-width:500px;"
-                                   readonly
-                                   tabindex="0"
+                                   placeholder="Enter schedule name"
                                    data-bs-toggle="tooltip"
                                    data-bs-placement="top"
-                                   title="This is the existing schedule name. Press Enter to continue to Description." />
+                                   title="Edit the schedule name for the new version. Press Enter to continue to Description." />
 
                             <span asp-validation-for="ScheduleName"
                                   class="text-danger"></span>
@@ -54,7 +57,10 @@
                         <!-- DESCRIPTION -->
                         <div class="mb-4">
                             <label asp-for="Description"
-                                   class="form-label fw-bold">
+                                   class="form-label fw-bold"
+                                   data-bs-toggle="tooltip"
+                                   data-bs-placement="top"
+                                   title="Provide details about this schedule version.">
                                 Description
                             </label>
 
@@ -63,11 +69,10 @@
                                       class="form-control"
                                       style="max-width:500px;"
                                       rows="2"
-                                      readonly
-                                      tabindex="0"
+                                      placeholder="Enter schedule description"
                                       data-bs-toggle="tooltip"
                                       data-bs-placement="top"
-                                      title="This is the existing schedule description. Press Enter to continue to Reason for Changes."></textarea>
+                                      title="Edit the schedule description for the new version. Press Enter to continue to Reason for Changes."></textarea>
 
                             <span asp-validation-for="Description"
                                   class="text-danger"></span>
@@ -76,7 +81,10 @@
                         <!-- REASON FOR CHANGES -->
                         <div class="mb-4">
                             <label asp-for="ChangeReason"
-                                   class="form-label fw-bold">
+                                   class="form-label fw-bold"
+                                   data-bs-toggle="tooltip"
+                                   data-bs-placement="top"
+                                   title="Explain why you are creating a new schedule version.">
                                 Reason for Changes
                             </label>
 
@@ -147,7 +155,10 @@
 
                                         <!-- PERIOD NUMBER -->
                                         <div class="col-md-1 text-center">
-                                            <label class="form-label d-block">
+                                            <label class="form-label d-block"
+                                                   data-bs-toggle="tooltip"
+                                                   data-bs-placement="top"
+                                                   title="Displays the period number in the schedule.">
                                                 Period
                                             </label>
 
@@ -158,7 +169,10 @@
 
                                         <!-- START TIME -->
                                         <div class="col-md-5">
-                                            <label class="form-label fw-semibold">
+                                            <label class="form-label fw-semibold"
+                                                   data-bs-toggle="tooltip"
+                                                   data-bs-placement="top"
+                                                   title="Set the starting time of this period.">
                                                 Start Time
                                             </label>
 
@@ -167,7 +181,7 @@
                                                 <select class="form-select start-hour"
                                                         data-bs-toggle="tooltip"
                                                         data-bs-placement="top"
-                                                        title="Select the starting hour. Selecting an hour automatically moves to Start Minute.">
+                                                        title="Select the starting hour. Selecting an hour moves to Start Minute.">
 
                                                     @for (int h = 1; h <= 12; h++)
                                                     {
@@ -190,7 +204,7 @@
                                                 <select class="form-select start-minute"
                                                         data-bs-toggle="tooltip"
                                                         data-bs-placement="top"
-                                                        title="Select the starting minute. Selecting a minute automatically moves to Start AM/PM.">
+                                                        title="Select the starting minute. Selecting a minute moves to Start AM/PM.">
 
                                                     @for (int m = 0; m < 60; m += 5)
                                                     {
@@ -213,7 +227,7 @@
                                                 <select class="form-select start-period"
                                                         data-bs-toggle="tooltip"
                                                         data-bs-placement="top"
-                                                        title="Select AM or PM. Selecting it automatically moves to End Hour.">
+                                                        title="Select AM or PM. Selecting it moves to End Hour.">
 
                                                     @if (startHour24 < 12)
                                                     {
@@ -233,7 +247,10 @@
 
                                         <!-- END TIME -->
                                         <div class="col-md-6">
-                                            <label class="form-label fw-semibold">
+                                            <label class="form-label fw-semibold"
+                                                   data-bs-toggle="tooltip"
+                                                   data-bs-placement="top"
+                                                   title="Set the ending time of this period.">
                                                 End Time
                                             </label>
 
@@ -242,7 +259,7 @@
                                                 <select class="form-select end-hour"
                                                         data-bs-toggle="tooltip"
                                                         data-bs-placement="top"
-                                                        title="Select the ending hour. Selecting an hour automatically moves to End Minute.">
+                                                        title="Select the ending hour. Selecting an hour moves to End Minute.">
 
                                                     @for (int h = 1; h <= 12; h++)
                                                     {
@@ -265,7 +282,7 @@
                                                 <select class="form-select end-minute"
                                                         data-bs-toggle="tooltip"
                                                         data-bs-placement="top"
-                                                        title="Select the ending minute. Selecting a minute automatically moves to End AM/PM.">
+                                                        title="Select the ending minute. Selecting a minute moves to End AM/PM.">
 
                                                     @for (int m = 0; m < 60; m += 5)
                                                     {
@@ -308,7 +325,7 @@
                                                         class="btn btn-danger btn-sm remove-row flex-shrink-0"
                                                         data-bs-toggle="tooltip"
                                                         data-bs-placement="top"
-                                                        title="Remove this period.">
+                                                        title="Remove this period from the new schedule version.">
 
                                                     <i class="bi bi-x-lg"></i>
 
@@ -336,7 +353,10 @@
                                                    name="TimePeriods[@i].IsBreak"
                                                    value="false" />
 
-                                            <label class="form-check-label fw-semibold">
+                                            <label class="form-check-label fw-semibold"
+                                                   data-bs-toggle="tooltip"
+                                                   data-bs-placement="top"
+                                                   title="Identifies this period as a break instead of a regular class period.">
                                                 Break Period (e.g. Recess or Lunch)
                                             </label>
 
@@ -359,7 +379,7 @@
                                     class="btn btn-primary"
                                     data-bs-toggle="tooltip"
                                     data-bs-placement="top"
-                                    title="Click to add another schedule period. Pressing Enter while focused here will not add a period.">
+                                    title="Add another time period to this schedule.">
 
                                 <i class="bi bi-plus-circle"></i>
                                 Add Period
@@ -421,7 +441,7 @@
 
             <div class="modal-header bg-danger">
 
-                <h5 class="modal-title fw-bold"
+                <h5 class="modal-title fw-bold text-white"
                     id="createVersionModalLabel">
 
                     <i class="bi bi-exclamation-triangle-fill"></i>
@@ -469,7 +489,10 @@
 
                 <button type="button"
                         class="btn btn-secondary"
-                        data-bs-dismiss="modal">
+                        data-bs-dismiss="modal"
+                        data-bs-toggle="tooltip"
+                        data-bs-placement="top"
+                        title="Close this warning and return to editing.">
 
                     Exit
 
@@ -477,7 +500,10 @@
 
                 <button type="button"
                         id="confirmCreateVersion"
-                        class="btn btn-success">
+                        class="btn btn-success"
+                        data-bs-toggle="tooltip"
+                        data-bs-placement="top"
+                        title="Confirm and submit the new schedule version.">
 
                     <i class="bi bi-check-circle"></i>
                     Continue
@@ -541,19 +567,22 @@
             // INITIALIZE TOOLTIPS
             function initializeTooltips() {
 
-                document.querySelectorAll('[data-bs-toggle="tooltip"]')
-                    .forEach(function(element) {
+                var tooltipTriggerList =
+                    [].slice.call(
+                        document.querySelectorAll('[data-bs-toggle="tooltip"]')
+                    );
 
-                        if (bootstrap.Tooltip.getInstance(element)) {
-                            return;
-                        }
+                tooltipTriggerList.forEach(function(tooltipTriggerEl) {
 
-                        new bootstrap.Tooltip(element, {
-                            trigger: "hover focus",
-                            placement: "top"
-                        });
+                    if (bootstrap.Tooltip.getInstance(tooltipTriggerEl)) {
+                        return;
+                    }
 
+                    new bootstrap.Tooltip(tooltipTriggerEl, {
+                        trigger: 'hover'
                     });
+
+                });
 
             }
 
@@ -590,7 +619,7 @@
                             element.showPicker();
                         }
                         catch (error) {
-                            // Browser may not allow opening the picker.
+                            element.focus();
                         }
 
                     }
@@ -637,11 +666,8 @@
                     row.querySelector(".end-period").value
                 );
 
-                row.querySelector(".start-time-value").value =
-                    startTime;
-
-                row.querySelector(".end-time-value").value =
-                    endTime;
+                row.querySelector(".start-time-value").value = startTime;
+                row.querySelector(".end-time-value").value = endTime;
 
             }
 
@@ -743,20 +769,17 @@
 
                 const target = event.target;
 
-                // ENTER ON ADD PERIOD DOES NOTHING
                 if (target === addRowButton) {
                     event.preventDefault();
                     event.stopPropagation();
                     return;
                 }
 
-                // ENTER ON CREATE BUTTON IS HANDLED BY ITS CLICK EVENT
                 if (target === createVersionButton) {
                     event.preventDefault();
                     return;
                 }
 
-                // ENTER ON TEXT FIELDS
                 if (
                     target.id === "ScheduleName" ||
                     target.id === "Description" ||
@@ -771,7 +794,6 @@
 
                 }
 
-                // ENTER ON TIME DROPDOWNS
                 if (target.matches(timeSelectors)) {
 
                     event.preventDefault();
@@ -1023,7 +1045,9 @@
                     <div class="row align-items-end">
 
                         <div class="col-md-1 text-center">
-                            <label class="form-label d-block">
+                            <label class="form-label d-block"
+                                   data-bs-toggle="tooltip"
+                                   title="Displays the period number.">
                                 Period
                             </label>
 
@@ -1033,7 +1057,9 @@
                         </div>
 
                         <div class="col-md-5">
-                            <label class="form-label fw-semibold">
+                            <label class="form-label fw-semibold"
+                                   data-bs-toggle="tooltip"
+                                   title="Set the starting time of this period.">
                                 Start Time
                             </label>
 
@@ -1042,7 +1068,7 @@
                                 <select class="form-select start-hour"
                                         data-bs-toggle="tooltip"
                                         data-bs-placement="top"
-                                        title="Select the starting hour. Selecting an hour automatically moves to Start Minute.">
+                                        title="Select the starting hour.">
 
                                     ${generateHours()}
 
@@ -1051,7 +1077,7 @@
                                 <select class="form-select start-minute"
                                         data-bs-toggle="tooltip"
                                         data-bs-placement="top"
-                                        title="Select the starting minute. Selecting a minute automatically moves to Start AM/PM.">
+                                        title="Select the starting minute.">
 
                                     ${generateMinutes()}
 
@@ -1060,7 +1086,7 @@
                                 <select class="form-select start-period"
                                         data-bs-toggle="tooltip"
                                         data-bs-placement="top"
-                                        title="Select AM or PM. Selecting it automatically moves to End Hour.">
+                                        title="Select AM or PM.">
 
                                     <option>AM</option>
                                     <option>PM</option>
@@ -1071,7 +1097,9 @@
                         </div>
 
                         <div class="col-md-6">
-                            <label class="form-label fw-semibold">
+                            <label class="form-label fw-semibold"
+                                   data-bs-toggle="tooltip"
+                                   title="Set the ending time of this period.">
                                 End Time
                             </label>
 
@@ -1080,7 +1108,7 @@
                                 <select class="form-select end-hour"
                                         data-bs-toggle="tooltip"
                                         data-bs-placement="top"
-                                        title="Select the ending hour. Selecting an hour automatically moves to End Minute.">
+                                        title="Select the ending hour.">
 
                                     ${generateHours()}
 
@@ -1089,7 +1117,7 @@
                                 <select class="form-select end-minute"
                                         data-bs-toggle="tooltip"
                                         data-bs-placement="top"
-                                        title="Select the ending minute. Selecting a minute automatically moves to End AM/PM.">
+                                        title="Select the ending minute.">
 
                                     ${generateMinutes()}
 
@@ -1098,7 +1126,7 @@
                                 <select class="form-select end-period"
                                         data-bs-toggle="tooltip"
                                         data-bs-placement="top"
-                                        title="Select AM or PM. Selecting it moves to the next period or Add Period.">
+                                        title="Select AM or PM.">
 
                                     <option>AM</option>
                                     <option>PM</option>
@@ -1135,7 +1163,10 @@
                                    name="TimePeriods[${index}].IsBreak"
                                    value="false" />
 
-                            <label class="form-check-label fw-semibold">
+                            <label class="form-check-label fw-semibold"
+                                   data-bs-toggle="tooltip"
+                                   data-bs-placement="top"
+                                   title="Identifies this period as a break.">
                                 Break Period (e.g. Recess or Lunch)
                             </label>
 
@@ -1167,7 +1198,6 @@
 
                 initializeTooltips();
 
-                // RETURN FOCUS TO ADD PERIOD
                 focusAndScroll(addRowButton);
 
             });
@@ -1200,9 +1230,6 @@
                     scheduleForm.submit();
 
                 });
-
-
-            // NO AUTOMATIC FOCUS ON SCHEDULE NAME
 
         });
 

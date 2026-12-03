@@ -5,48 +5,107 @@
     ViewData["Title"] = "Subject Area Management";
 }
 
-<div class="container-fluid">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+<style>
+    .action-btn {
+        width: 100px;
+        height: 34px;
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        gap: 5px;
+        padding: 5px 8px;
+        white-space: nowrap;
+    }
+
+    .table {
+        table-layout: fixed;
+        width: 100%;
+    }
+
+    .table th,
+    .table td {
+        text-align: center;
+        vertical-align: middle;
+    }
+
+    .table thead th {
+        font-weight: bold;
+    }
+
+    .table th:last-child,
+    .table td:last-child {
+        width: 220px;
+    }
+</style>
+
+<div class="container-fluid mt-4">
+
+    <!-- PAGE HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+
         <div>
-            <h2>Subject Area Management</h2>
+            <h3 class="fw-bold mb-0">
+                <i class="bi bi-collection me-2"></i>
+                Subject Area Management
+            </h3>
+
             <p class="text-muted mb-0">
                 Manage subject categories used in the subject catalog.
             </p>
         </div>
 
-        <a asp-action="Create" class="btn btn-primary">
-            <i class="bi bi-plus-circle me-1"></i> Add Subject Area
+        <a asp-action="Create"
+           class="btn btn-primary fw-bold px-4 py-2"
+           data-bs-toggle="tooltip"
+           data-bs-placement="top"
+           title="Add Subject Area">
+
+            <i class="bi bi-plus-circle me-1"></i>
+            Add Subject Area
         </a>
+
     </div>
 
+    <!-- SUCCESS MESSAGE -->
     @if (TempData["SuccessMessage"] != null)
     {
         <div class="alert alert-success alert-dismissible fade show"
              role="alert">
+
+            <i class="bi bi-check-circle-fill me-2"></i>
             @TempData["SuccessMessage"]
-            <button type="button" class="btn-close"
-                    data-bs-dismiss="alert"></button>
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
         </div>
     }
 
+    <!-- SUBJECT AREA TABLE -->
     <div class="card shadow-sm">
         <div class="card-body">
+
             <div class="table-responsive">
-                <table class="table table-hover align-middle">
-                    <thead class="table-light">
+
+                <table class="table table-bordered table-hover text-center">
+
+                    <thead class="table-dark">
                         <tr>
                             <th>Subject Area</th>
                             <th>Status</th>
-                            <th class="text-end">Actions</th>
+                            <th>Actions</th>
                         </tr>
                     </thead>
 
                     <tbody>
+
                         @if (Model.Any())
                         {
                             @foreach (var area in Model)
                             {
                                 <tr>
+
                                     <td class="fw-semibold">
                                         @area.SubjectAreaName
                                     </td>
@@ -54,48 +113,74 @@
                                     <td>
                                         @if (area.IsActive)
                                         {
-                                            <span class="badge bg-success">
+                                            <span class="badge bg-success rounded-pill px-3 py-2">
                                                 Active
                                             </span>
                                         }
                                         else
                                         {
-                                            <span class="badge bg-secondary">
+                                            <span class="badge bg-secondary rounded-pill px-3 py-2">
                                                 Inactive
                                             </span>
                                         }
                                     </td>
 
-                                    <td class="text-end">
-                                        <a asp-action="Edit"
-                                           asp-route-id="@area.SubjectAreaID"
-                                           class="btn btn-sm btn-outline-primary">
-                                            <i class="bi bi-pencil-square"></i>
-                                            Edit
-                                        </a>
+                                    <td>
 
-                                        <form asp-action="ToggleStatus"
-                                              asp-route-id="@area.SubjectAreaID"
-                                              method="post"
-                                              class="d-inline"
-                                              onsubmit="return confirm('Are you sure you want to @(area.IsActive ? "deactivate" : "activate") this subject area?');">
-                                            @Html.AntiForgeryToken()
+                                        <div class="d-flex justify-content-center align-items-center gap-1 flex-nowrap">
 
-                                            <button type="submit"
-                                                    class="btn btn-sm @(area.IsActive ? "btn-outline-danger" : "btn-outline-success")">
-                                                @if (area.IsActive)
-                                                {
-                                                    <i class="bi bi-x-circle"></i>
-                                                    @:Deactivate
-                                                }
-                                                else
-                                                {
-                                                    <i class="bi bi-check-circle"></i>
-                                                    @:Activate
-                                                }
-                                            </button>
-                                        </form>
+                                            <!-- EDIT BUTTON -->
+                                            <a asp-action="Edit"
+                                               asp-route-id="@area.SubjectAreaID"
+                                               class="btn btn-primary btn-sm action-btn mx-1"
+                                               data-bs-toggle="tooltip"
+                                               data-bs-placement="top"
+                                               title="Edit Subject Area">
+
+                                                <i class="bi bi-pencil-square"></i>
+                                                Edit
+                                            </a>
+
+                                            <!-- ACTIVATE / DEACTIVATE FORM -->
+                                            <form asp-action="ToggleStatus"
+                                                  asp-route-id="@area.SubjectAreaID"
+                                                  method="post"
+                                                  class="subject-area-status-form">
+
+                                                @Html.AntiForgeryToken()
+
+                                                <span data-bs-toggle="tooltip"
+                                                      data-bs-placement="top"
+                                                      title="@(area.IsActive ? "Deactivate Subject Area" : "Activate Subject Area")">
+
+                                                    <button type="button"
+                                                            class="btn @(area.IsActive ? "btn-danger" : "btn-success") btn-sm action-btn mx-1"
+                                                            data-bs-toggle="modal"
+                                                            data-bs-target="#subjectAreaStatusModal"
+                                                            data-subject-area-name="@area.SubjectAreaName"
+                                                            data-is-active="@area.IsActive.ToString().ToLower()">
+
+                                                        @if (area.IsActive)
+                                                        {
+                                                            <i class="bi bi-x-circle"></i>
+                                                            @:Deactivate
+                                                        }
+                                                        else
+                                                        {
+                                                            <i class="bi bi-check-circle"></i>
+                                                            @:Activate
+                                                        }
+
+                                                    </button>
+
+                                                </span>
+
+                                            </form>
+
+                                        </div>
+
                                     </td>
+
                                 </tr>
                             }
                         }
@@ -104,13 +189,246 @@
                             <tr>
                                 <td colspan="3"
                                     class="text-center text-muted py-4">
+
                                     No subject areas have been added yet.
+
                                 </td>
                             </tr>
                         }
+
                     </tbody>
+
                 </table>
+
             </div>
+
         </div>
     </div>
+
 </div>
+
+
+<!-- ACTIVATE / DEACTIVATE CONFIRMATION MODAL -->
+<div class="modal fade"
+     id="subjectAreaStatusModal"
+     tabindex="-1"
+     aria-labelledby="subjectAreaStatusModalLabel"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content border-0 shadow-lg">
+
+            <div class="modal-header text-white"
+                 id="subjectAreaModalHeader">
+
+                <h5 class="modal-title fw-bold"
+                    id="subjectAreaStatusModalLabel">
+
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    Confirm Action
+
+                </h5>
+
+                <button type="button"
+                        class="btn-close btn-close-white"
+                        data-bs-dismiss="modal">
+                </button>
+
+            </div>
+
+            <div class="modal-body text-center p-4">
+
+                <i id="subjectAreaModalIcon"
+                   class="bi bi-exclamation-circle-fill text-danger"
+                   style="font-size: 55px;">
+                </i>
+
+                <h4 class="fw-bold mt-3"
+                    id="subjectAreaModalQuestion">
+                    Are you sure?
+                </h4>
+
+                <p class="text-muted mb-2"
+                   id="subjectAreaModalMessage">
+                    Do you want to change the status of this subject area?
+                </p>
+
+                <h5 class="fw-bold text-dark"
+                    id="subjectAreaModalName">
+                </h5>
+
+                <div class="alert mt-3 mb-0"
+                     id="subjectAreaModalAlert">
+
+                    <i class="bi bi-info-circle-fill me-2"></i>
+                    Please confirm that you want to continue.
+
+                </div>
+
+            </div>
+
+            <div class="modal-footer justify-content-center">
+
+                <button type="button"
+                        class="btn btn-secondary px-4"
+                        data-bs-dismiss="modal">
+
+                    <i class="bi bi-x-circle me-1"></i>
+                    Cancel
+
+                </button>
+
+                <button type="button"
+                        class="btn btn-danger px-4"
+                        id="confirmSubjectAreaStatus">
+
+                    <i class="bi bi-check-circle me-1"></i>
+                    Confirm
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+
+        // HOVER-ONLY TOOLTIPS
+        var tooltipTriggerList =
+            [].slice.call(
+                document.querySelectorAll('[data-bs-toggle="tooltip"]')
+            );
+
+        tooltipTriggerList.forEach(function (tooltipTriggerEl) {
+            new bootstrap.Tooltip(tooltipTriggerEl, {
+                trigger: 'hover'
+            });
+        });
+
+
+        // SUBJECT AREA STATUS MODAL
+        let selectedSubjectAreaForm = null;
+
+        const subjectAreaStatusModal =
+            document.getElementById('subjectAreaStatusModal');
+
+        subjectAreaStatusModal.addEventListener('show.bs.modal', function (event) {
+
+            const button = event.relatedTarget;
+
+            selectedSubjectAreaForm = button.closest('form');
+
+            const subjectAreaName =
+                button.getAttribute('data-subject-area-name');
+
+            const isActive =
+                button.getAttribute('data-is-active') === 'true';
+
+            const modalHeader =
+                document.getElementById('subjectAreaModalHeader');
+
+            const modalIcon =
+                document.getElementById('subjectAreaModalIcon');
+
+            const modalQuestion =
+                document.getElementById('subjectAreaModalQuestion');
+
+            const modalMessage =
+                document.getElementById('subjectAreaModalMessage');
+
+            const modalName =
+                document.getElementById('subjectAreaModalName');
+
+            const modalAlert =
+                document.getElementById('subjectAreaModalAlert');
+
+            const confirmButton =
+                document.getElementById('confirmSubjectAreaStatus');
+
+
+            modalName.textContent = subjectAreaName;
+
+
+            if (isActive) {
+
+                // DEACTIVATE
+                modalHeader.className = 'modal-header bg-danger text-white';
+
+                modalIcon.className =
+                    'bi bi-exclamation-triangle-fill text-danger';
+
+                modalQuestion.textContent =
+                    'Deactivate Subject Area?';
+
+                modalMessage.textContent =
+                    'Are you sure you want to deactivate this subject area?';
+
+                modalAlert.className =
+                    'alert alert-warning mt-3 mb-0';
+
+                modalAlert.innerHTML =
+                    '<i class="bi bi-exclamation-triangle-fill me-2"></i>' +
+                    'This subject area will become inactive.';
+
+                confirmButton.className =
+                    'btn btn-danger px-4';
+
+                confirmButton.innerHTML =
+                    '<i class="bi bi-x-circle me-1"></i> Deactivate';
+
+            }
+            else {
+
+                // ACTIVATE
+                modalHeader.className = 'modal-header bg-success text-white';
+
+                modalIcon.className =
+                    'bi bi-check-circle-fill text-success';
+
+                modalQuestion.textContent =
+                    'Activate Subject Area?';
+
+                modalMessage.textContent =
+                    'Are you sure you want to activate this subject area?';
+
+                modalAlert.className =
+                    'alert alert-success mt-3 mb-0';
+
+                modalAlert.innerHTML =
+                    '<i class="bi bi-check-circle-fill me-2"></i>' +
+                    'This subject area will become active again.';
+
+                confirmButton.className =
+                    'btn btn-success px-4';
+
+                confirmButton.innerHTML =
+                    '<i class="bi bi-check-circle me-1"></i> Activate';
+
+            }
+
+        });
+
+
+        // CONFIRM STATUS CHANGE
+        document.getElementById('confirmSubjectAreaStatus')
+            .addEventListener('click', function () {
+
+                if (selectedSubjectAreaForm) {
+                    selectedSubjectAreaForm.submit();
+                }
+
+            });
+
+    </script>
+
+}
