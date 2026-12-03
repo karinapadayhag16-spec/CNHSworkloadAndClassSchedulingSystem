@@ -1,4 +1,5 @@
-﻿@model CNHSworkloadAndClassSchedulingSystem.Models.ViewModels.TeacherIndexPageViewModel
+﻿
+@model CNHSworkloadAndClassSchedulingSystem.Models.ViewModels.TeacherIndexPageViewModel
 
 @{
     ViewData["Title"] = "Teachers";
@@ -31,6 +32,40 @@
         }
 
     </div>
+
+    <!-- SUCCESS MESSAGE -->
+    @if (TempData["SuccessMessage"] is string successMessage)
+    {
+        <div class="alert alert-success alert-dismissible fade show"
+             role="alert">
+
+            <i class="bi bi-check-circle me-2"></i>
+            @successMessage
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+
+        </div>
+    }
+
+    <!-- ERROR MESSAGE -->
+    @if (TempData["ErrorMessage"] is string errorMessage)
+    {
+        <div class="alert alert-danger alert-dismissible fade show"
+             role="alert">
+
+            <i class="bi bi-exclamation-circle me-2"></i>
+            @errorMessage
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+
+        </div>
+    }
 
     <!-- ACTIVE SCHOOL YEAR -->
     @if (!string.IsNullOrEmpty(Model.ActiveSchoolYear))
@@ -95,7 +130,7 @@
                     <th>Expertise</th>
                     <th>Ancillary Duties</th>
                     <th>Weekly Workload</th>
-                    <th width="220">Actions</th>
+                    <th width="280">Actions</th>
                 </tr>
             </thead>
 
@@ -257,56 +292,91 @@
 
                             <!-- ACTIONS -->
                             <td>
-                                @if (teacher.HasActiveSchoolYearAssignment)
-                                {
-                                    <a asp-controller="Teacher"
-                                       asp-action="EditTeacher"
-                                       asp-route-id="@teacher.TeacherID"
-                                       class="btn btn-sm btn-primary"
-                                       data-bs-toggle="tooltip"
-                                       data-bs-placement="top"
-                                       title="Edit teacher information">
 
-                                        <i class="bi bi-pencil-square"></i>
-                                        Edit
+                                <div class="d-flex justify-content-center align-items-center gap-2 flex-wrap">
 
-                                    </a>
+                                    @if (teacher.HasActiveSchoolYearAssignment)
+                                    {
+                                        <!-- EDIT BUTTON -->
+                                        <a asp-controller="Teacher"
+                                           asp-action="EditTeacher"
+                                           asp-route-id="@teacher.TeacherID"
+                                           class="btn btn-sm btn-primary action-btn"
+                                           data-bs-toggle="tooltip"
+                                           data-bs-placement="top"
+                                           title="Edit teacher information">
 
-                                    <a asp-controller="Teacher"
-                                       asp-action="AssignAncillaryDuties"
-                                       asp-route-id="@teacher.TeacherID"
-                                       asp-route-termId="@Model.SelectedTermID"
-                                       class="btn btn-sm btn-success"
-                                       data-bs-toggle="tooltip"
-                                       data-bs-placement="top"
-                                       title="Assign or manage this teacher's ancillary duties">
+                                            <i class="bi bi-pencil-square"></i>
+                                            Edit
 
-                                        <i class="bi bi-list-check"></i>
-                                        Assign Duties
+                                        </a>
 
-                                    </a>
-                                }
-                                else
-                                {
-                                    <form asp-controller="Teacher"
-                                          asp-action="AssignTeacherToSchoolYear"
-                                          asp-route-id="@teacher.TeacherID"
-                                          method="post"
-                                          class="d-inline">
+                                        <!-- ASSIGN DUTIES BUTTON -->
+                                        <a asp-controller="Teacher"
+                                           asp-action="AssignAncillaryDuties"
+                                           asp-route-id="@teacher.TeacherID"
+                                           asp-route-termId="@Model.SelectedTermID"
+                                           class="btn btn-sm btn-success action-btn"
+                                           data-bs-toggle="tooltip"
+                                           data-bs-placement="top"
+                                           title="Assign or manage this teacher's ancillary duties">
 
-                                        <button type="submit"
-                                                class="btn btn-sm btn-primary"
-                                                data-bs-toggle="tooltip"
-                                                data-bs-placement="top"
-                                                title="Assign this teacher to the active school year">
+                                            <i class="bi bi-list-check"></i>
+                                            Assign Duties
 
-                                            <i class="bi bi-person-plus"></i>
-                                            Assign to School Year
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <!-- ASSIGN TO SCHOOL YEAR -->
+                                        <form asp-controller="Teacher"
+                                              asp-action="AssignTeacherToSchoolYear"
+                                              asp-route-id="@teacher.TeacherID"
+                                              method="post"
+                                              class="d-inline">
 
-                                        </button>
+                                            @Html.AntiForgeryToken()
 
-                                    </form>
-                                }
+                                            <button type="submit"
+                                                    class="btn btn-sm btn-primary"
+                                                    data-bs-toggle="tooltip"
+                                                    data-bs-placement="top"
+                                                    title="Assign this teacher to the active school year">
+
+                                                <i class="bi bi-person-plus"></i>
+                                                Assign to School Year
+
+                                            </button>
+
+                                        </form>
+                                    }
+
+                                    <!-- DELETE BUTTON -->
+                                    @if (User.Identity != null &&
+                                         User.Identity.IsAuthenticated &&
+                                         User.IsInRole("Admin"))
+                                    {
+                                        <span data-bs-toggle="tooltip"
+                                              data-bs-placement="top"
+                                              title="Permanently delete this teacher">
+
+                                            <button type="button"
+                                                    class="btn btn-sm btn-danger action-btn"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#deleteTeacherModal"
+                                                    data-teacher-id="@teacher.TeacherID"
+                                                    data-teacher-name="@teacher.LastName, @teacher.FirstName">
+
+                                                <i class="bi bi-trash"></i>
+                                                Delete
+
+                                            </button>
+
+                                        </span>
+                                    }
+
+                                </div>
+
                             </td>
 
                         </tr>
@@ -327,49 +397,4 @@
 
         </table>
 
-    </div>
-
-</div>
-
-<style>
-    /* WORKLOAD PROGRESS BAR */
-    .workload-progress {
-        height: 28px;
-        border-radius: 15px;
-        background-color: #d6d6d6;
-        overflow: hidden;
-        box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.15);
-    }
-
-    .workload-progress .progress-bar {
-        transition: width 0.3s ease;
-    }
-
-    /* NON-COUNTED WORKLOAD */
-    .workload-non-counted {
-        background-color: #6c757d;
-    }
-</style>
-
-@section Scripts {
-
-    <script>
-        document.addEventListener("DOMContentLoaded", function () {
-
-            var tooltipTriggerList =
-                [].slice.call(
-                    document.querySelectorAll('[data-bs-toggle="tooltip"]')
-                );
-
-            tooltipTriggerList.forEach(function (tooltipTriggerEl) {
-
-                new bootstrap.Tooltip(tooltipTriggerEl, {
-                    trigger: 'hover'
-                });
-
-            });
-
-        });
-    </script>
-
-}
+        
