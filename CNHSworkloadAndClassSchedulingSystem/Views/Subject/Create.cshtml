@@ -47,12 +47,10 @@
 
                             <input asp-for="SubjectName"
                                    class="form-control"
+                                   id="SubjectName"
                                    placeholder="Enter subject name"
                                    required
-                                   maxlength="100"
-                                   data-bs-toggle="tooltip"
-                                   data-bs-placement="right"
-                                   title="Enter the name of the subject." />
+                                   maxlength="100" />
 
                             <span asp-validation-for="SubjectName"
                                   class="text-danger"></span>
@@ -69,10 +67,8 @@
 
                             <select asp-for="GradeLevel"
                                     class="form-select"
-                                    required
-                                    data-bs-toggle="tooltip"
-                                    data-bs-placement="right"
-                                    title="Select the grade level where this subject will be offered.">
+                                    id="GradeLevel"
+                                    required>
 
                                 <option value="">Select Grade Level</option>
 
@@ -101,10 +97,8 @@
                             <select asp-for="SubjectAreaID"
                                     asp-items="Model.AvailableSubjectAreas"
                                     class="form-select"
-                                    required
-                                    data-bs-toggle="tooltip"
-                                    data-bs-placement="right"
-                                    title="Select the subject area this subject belongs to.">
+                                    id="SubjectAreaID"
+                                    required>
 
                                 <option value="">Select Subject Area</option>
 
@@ -125,10 +119,8 @@
 
                             <select asp-for="DifficultyLevel"
                                     class="form-select"
-                                    required
-                                    data-bs-toggle="tooltip"
-                                    data-bs-placement="right"
-                                    title="Select the difficulty level of this subject.">
+                                    id="DifficultyLevel"
+                                    required>
 
                                 <option value="">Select Difficulty Level</option>
 
@@ -153,10 +145,7 @@
 
                             <button type="submit"
                                     class="btn btn-success"
-                                    id="saveSubjectButton"
-                                    data-bs-toggle="tooltip"
-                                    data-bs-placement="top"
-                                    title="Save the new subject.">
+                                    id="saveSubjectButton">
 
                                 <i class="bi bi-save me-1"></i>
                                 Save Subject
@@ -165,10 +154,7 @@
 
                             <a asp-controller="Subject"
                                asp-action="Index"
-                               class="btn btn-secondary"
-                               data-bs-toggle="tooltip"
-                               data-bs-placement="top"
-                               title="Return to Subject Management.">
+                               class="btn btn-secondary">
 
                                 <i class="bi bi-arrow-left-circle me-1"></i>
                                 Back
@@ -195,21 +181,8 @@
     <script>
         document.addEventListener("DOMContentLoaded", function () {
 
-            // INITIALIZE BOOTSTRAP TOOLTIPS
-            const tooltipTriggerList =
-                [].slice.call(
-                    document.querySelectorAll('[data-bs-toggle="tooltip"]')
-                );
+            // GET ELEMENTS
 
-            tooltipTriggerList.forEach(function (tooltipTriggerEl) {
-
-                new bootstrap.Tooltip(tooltipTriggerEl, {
-                    trigger: 'hover'
-                });
-
-            });
-
-            // ENTER KEY NAVIGATION
             const form = document.getElementById("createSubjectForm");
 
             const subjectName =
@@ -227,37 +200,110 @@
             const saveButton =
                 document.getElementById("saveSubjectButton");
 
-            const fields = [
-                subjectName,
-                gradeLevel,
-                subjectArea,
-                difficultyLevel
-            ];
 
-            fields.forEach(function (field, index) {
+            // AUTOMATICALLY CAPITALIZE EACH WORD
 
-                field.addEventListener("keydown", function (event) {
+            subjectName.addEventListener("input", function () {
 
-                    if (event.key !== "Enter") return;
+                const start = this.selectionStart;
+                const end = this.selectionEnd;
 
-                    event.preventDefault();
-
-                    if (index < fields.length - 1) {
-
-                        fields[index + 1].focus();
-
-                    }
-                    else {
-
-                        saveButton.focus();
-
-                    }
-
+                this.value = this.value.replace(/\b\p{L}/gu, function (letter) {
+                    return letter.toUpperCase();
                 });
+
+                this.setSelectionRange(start, end);
 
             });
 
-            // SAVE BUTTON ENTER KEY
+
+            // AUTOMATICALLY OPEN DROPDOWN
+
+            function openDropdown(dropdown) {
+
+                if (!dropdown || dropdown.disabled) return;
+
+                setTimeout(function () {
+
+                    dropdown.focus();
+
+                    if (typeof dropdown.showPicker === "function") {
+
+                        try {
+                            dropdown.showPicker();
+                        }
+                        catch (error) {
+                            dropdown.focus();
+                        }
+
+                    }
+
+                }, 150);
+
+            }
+
+
+            // AUTOMATICALLY FOCUS ELEMENT
+
+            function focusElement(element) {
+
+                setTimeout(function () {
+                    element.focus();
+                }, 150);
+
+            }
+
+
+            // 1. SUBJECT NAME -> GRADE LEVEL
+
+            subjectName.addEventListener("keydown", function (event) {
+
+                if (event.key === "Enter") {
+
+                    event.preventDefault();
+
+                    openDropdown(gradeLevel);
+
+                }
+
+            });
+
+
+            // 2. GRADE LEVEL -> SUBJECT AREA
+
+            gradeLevel.addEventListener("change", function () {
+
+                gradeLevel.blur();
+
+                openDropdown(subjectArea);
+
+            });
+
+
+            // 3. SUBJECT AREA -> DIFFICULTY LEVEL
+
+            subjectArea.addEventListener("change", function () {
+
+                subjectArea.blur();
+
+                openDropdown(difficultyLevel);
+
+            });
+
+
+            // 4. DIFFICULTY LEVEL -> SAVE BUTTON
+
+            difficultyLevel.addEventListener("change", function () {
+
+                difficultyLevel.blur();
+
+                focusElement(saveButton);
+
+            });
+
+
+            // 5. SAVE BUTTON -> PRESS ENTER TO SAVE
+
             saveButton.addEventListener("keydown", function (event) {
 
                 if (event.key === "Enter") {
@@ -265,10 +311,14 @@
                     event.preventDefault();
 
                     if (form.checkValidity()) {
+
                         form.requestSubmit();
+
                     }
                     else {
+
                         form.reportValidity();
+
                     }
 
                 }

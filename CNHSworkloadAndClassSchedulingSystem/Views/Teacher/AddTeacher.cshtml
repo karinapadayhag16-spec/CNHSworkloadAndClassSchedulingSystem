@@ -177,7 +177,51 @@
                             </small>
 
                         </div>
+                        @if (ViewBag.ShowDuplicateConfirmation == true)
+                            {
+                                <div class="alert alert-warning">
+                                    <h5>
+                                        <i class="bi bi-exclamation-triangle"></i>
+                                        Possible Existing Teacher Found
+                                    </h5>
 
+                                    <p>
+                                        The system found teacher(s) with the same first and last name:
+                                    </p>
+
+                                    <ul>
+                                        @foreach (var teacherName in
+                                            (List<string>)ViewBag.PossibleDuplicateTeachers)
+                                        {
+                                            <li>@teacherName</li>
+                                        }
+                                    </ul>
+
+                                    <p>
+                                        Matching names do not necessarily mean they are the same person.
+                                        Please verify before proceeding.
+                                    </p>
+
+                                    <p>
+                                        If this is the same teacher, cancel and use the
+                                        <strong>Assign to School Year</strong> action in the Teacher
+                                        Management page instead.
+                                    </p>
+
+                                    <div class="form-check">
+                                        <input asp-for="ConfirmPossibleDuplicate"
+                                               class="form-check-input"
+                                               id="ConfirmPossibleDuplicate"
+                                               required />
+
+                                        <label asp-for="ConfirmPossibleDuplicate"
+                                               class="form-check-label">
+                                            I confirm that this is a different person and should be
+                                            added as a separate teacher.
+                                        </label>
+                                    </div>
+                                </div>
+                            }
                         <hr />
 
                         <!-- BUTTONS -->

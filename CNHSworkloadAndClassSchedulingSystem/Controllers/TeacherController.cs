@@ -5,6 +5,7 @@ using CNHSworkloadAndClassSchedulingSystem.Models.Domain;
 using CNHSworkloadAndClassSchedulingSystem.Models.Enums;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using CNHSworkloadAndClassSchedulingSystem.Models.ViewModels;
+using Microsoft.AspNetCore.Authorization;
 
 namespace CNHSworkloadAndClassSchedulingSystem.Controllers
 {
@@ -41,7 +42,6 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
                 .ToListAsync();
         }
 
-        // GET: Teacher
 
         // GET: Teacher
         public async Task<IActionResult> Index(int? termId)
@@ -65,6 +65,45 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
                     .ThenInclude(te => te.SubjectArea)
                 .OrderBy(t => t.LastName)
                 .ThenBy(t => t.FirstName)
+                .ToListAsync();
+            var activeSchoolYearID = activeSchoolYear?.SchoolYearId;
+
+            var teacherIDsWithSchedules = await _context.Schedules
+                .AsNoTracking()
+                .Select(s => s.TeacherID)
+                .Distinct()
+                .ToListAsync();
+
+            var teacherIDsWithPreviousAssignments = activeSchoolYearID.HasValue
+                ? await _context.TeacherSchoolYearAssignments
+                    .AsNoTracking()
+                    .Where(a => a.SchoolYearID != activeSchoolYearID.Value)
+                    .Select(a => a.TeacherID)
+                    .Distinct()
+                    .ToListAsync()
+                : await _context.TeacherSchoolYearAssignments
+                    .AsNoTracking()
+                    .Select(a => a.TeacherID)
+                    .Distinct()
+                    .ToListAsync();
+
+            var teacherIDsWithAncillaryDuties = await _context.TeacherAncillaryDuties
+                .AsNoTracking()
+                .Select(d => d.TeacherAssignment.TeacherID)
+                .Distinct()
+                .ToListAsync();
+
+            var teacherIDsWhoAreAdvisers = await _context.ClassSections
+                .AsNoTracking()
+                .Where(cs => cs.AdviserID != null)
+                .Select(cs => cs.AdviserID)
+                .Distinct()
+                .ToListAsync();
+
+            var teacherIDsWhoArePreferredTeachers = await _context.PreferredSubjectTeachers
+                .AsNoTracking()
+                .Select(p => p.TeacherID)
+                .Distinct()
                 .ToListAsync();
 
             // 3. Retrieve terms belonging to the active school year.
@@ -134,6 +173,7 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
             // 6. Build one row for each master Teacher record.
             pageModel.Teachers = teachers.Select(teacher =>
             {
+                
                 // Find the teacher's assignment for the active school year.
                 var assignment = activeSchoolYear == null
                     ? null
@@ -193,7 +233,16 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
                         .Where(d => d.CountsTowardWorkload)
                         .Sum(d => d.WeeklyMinutes),
 
-                    AssignedAncillaryDuties = assignedDuties
+                    AssignedAncillaryDuties = assignedDuties,
+                    CanDelete =
+                    activeSchoolYearID.HasValue &&
+                    teacher.SchoolYearAssignments.Any(
+                        a => a.SchoolYearID == activeSchoolYearID.Value) &&
+                    !teacherIDsWithPreviousAssignments.Contains(teacher.TeacherID) &&
+                    !teacherIDsWithSchedules.Contains(teacher.TeacherID) &&
+                    !teacherIDsWithAncillaryDuties.Contains(teacher.TeacherID) &&
+                    !teacherIDsWhoAreAdvisers.Contains(teacher.TeacherID) &&
+                    !teacherIDsWhoArePreferredTeachers.Contains(teacher.TeacherID),
                 };
             }).ToList();
 
@@ -279,7 +328,54 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
                 await PopulateSubjectAreaCheckboxes(model);
                 return View(model);
             }
+            // Normalize names by removing extra spaces and ignoring casing.
+            string NormalizeName(string value)
+            {
+                return string.Join(
+                    " ",
+                    value.Trim().Split(
+                        ' ',
+                        StringSplitOptions.RemoveEmptyEntries
+                    )
+                ).ToUpperInvariant();
+            }
 
+            var normalizedFirstName = NormalizeName(model.FirstName);
+            var normalizedLastName = NormalizeName(model.LastName);
+
+            // Retrieve existing master teacher names.
+            var existingTeachers = await _context.Teachers
+                .AsNoTracking()
+                .Select(t => new
+                {
+                    t.FirstName,
+                    t.LastName
+                })
+                .ToListAsync();
+
+            // Find possible name matches.
+            var possibleDuplicates = existingTeachers
+                .Where(t =>
+                    NormalizeName(t.FirstName) == normalizedFirstName &&
+                    NormalizeName(t.LastName) == normalizedLastName)
+                .Select(t => $"{t.FirstName} {t.LastName}")
+                .Distinct()
+                .ToList();
+
+            // If matches exist, require explicit confirmation.
+            if (possibleDuplicates.Any() && !model.ConfirmPossibleDuplicate)
+            {
+                ViewBag.PossibleDuplicateTeachers = possibleDuplicates;
+                ViewBag.ShowDuplicateConfirmation = true;
+
+                model.SchoolYearID = activeSchoolYear.SchoolYearId;
+                ViewBag.ActiveSchoolYear = activeSchoolYear.YearLabel;
+
+                PopulateTeacherDropdowns(model);
+                await PopulateSubjectAreaCheckboxes(model);
+
+                return View(model);
+            }
             // Create the permanent teacher record
             var teacher = new Teacher
             {
@@ -960,6 +1056,97 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
                     id = assignedDuty.TeacherAssignment.TeacherID,
                     termId = assignedDuty.TermID
                 });
+        }
+        [HttpPost]
+        [Authorize(Roles = "Admin")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteTeacher(int id)
+        {
+            // Get the active school year.
+            var activeSchoolYear = await _context.SchoolYears
+                .FirstOrDefaultAsync(sy =>
+                    sy.Status == SchoolYearStatus.Active);
+
+            if (activeSchoolYear == null)
+            {
+                TempData["ErrorMessage"] =
+                    "There is no active school year.";
+
+                return RedirectToAction(nameof(Index));
+            }
+
+            // Find the master teacher and all school-year assignments.
+            var teacher = await _context.Teachers
+                .Include(t => t.SchoolYearAssignments)
+                .FirstOrDefaultAsync(t => t.TeacherID == id);
+
+            if (teacher == null)
+            {
+                return NotFound();
+            }
+
+            // Teacher must have an assignment in the active school year.
+            bool hasActiveYearAssignment = teacher.SchoolYearAssignments
+                .Any(a => a.SchoolYearID == activeSchoolYear.SchoolYearId);
+
+            if (!hasActiveYearAssignment)
+            {
+                TempData["ErrorMessage"] =
+                    "Only teachers assigned to the active school year can be deleted.";
+
+                return RedirectToAction(nameof(Index));
+            }
+
+            // Protect teachers with assignments in other school years.
+            bool hasOtherSchoolYearAssignments = teacher.SchoolYearAssignments
+                .Any(a => a.SchoolYearID != activeSchoolYear.SchoolYearId);
+
+            if (hasOtherSchoolYearAssignments)
+            {
+                TempData["ErrorMessage"] =
+                    "This teacher has records in another school year and cannot be deleted.";
+
+                return RedirectToAction(nameof(Index));
+            }
+
+            // Protect teachers with schedules.
+            bool hasSchedules = await _context.Schedules
+                .AnyAsync(s => s.TeacherID == id);
+
+            // Protect teachers with ancillary duty records, including inactive ones.
+            bool hasAncillaryDuties = await _context.TeacherAncillaryDuties
+                .AnyAsync(d => d.TeacherAssignment.TeacherID == id);
+
+            // Protect teachers assigned as class advisers.
+            bool isAdviser = await _context.ClassSections
+                .AnyAsync(cs => cs.AdviserID == id);
+
+            // Protect teachers referenced as preferred subject teachers.
+            bool isPreferredTeacher = await _context.PreferredSubjectTeachers
+                .AnyAsync(p => p.TeacherID == id);
+
+            if (hasSchedules || hasAncillaryDuties ||
+                isAdviser || isPreferredTeacher)
+            {
+                TempData["ErrorMessage"] =
+                    "This teacher has existing records or assignments and cannot be deleted.";
+
+                return RedirectToAction(nameof(Index));
+            }
+
+            // Remove the teacher's empty active-year assignment first.
+            _context.TeacherSchoolYearAssignments.RemoveRange(
+                teacher.SchoolYearAssignments);
+
+            // Remove the master teacher record.
+            _context.Teachers.Remove(teacher);
+
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] =
+                $"{teacher.FirstName} {teacher.LastName} was deleted successfully.";
+
+            return RedirectToAction(nameof(Index));
         }
     }
 }
