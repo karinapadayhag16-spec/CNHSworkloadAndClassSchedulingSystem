@@ -11,5 +11,6 @@
         public int TimePeriodID { get; set; }
         public TimePeriod TimePeriod { get; set; }
         public DayOfWeek DayOfWeek { get; set; }
+        public int TermID { get; set; }
     }
 }

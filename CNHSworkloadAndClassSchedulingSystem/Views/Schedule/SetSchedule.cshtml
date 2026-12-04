@@ -664,24 +664,25 @@
             async function loadTeacherBookedSlots() {
 
                 const teacherID = teacherDropdown.value;
+                const subjectOfferingID = subjectDropdown.value;
 
                 // Clear previous teacher availability.
                 teacherBookedSlotKeys.clear();
 
-                if (!teacherID) {
+                if (!teacherID || !subjectOfferingID) {
                     updateSlotAvailability();
                     return;
                 }
 
                 teacherAvailabilityLoading = true;
-
                 updateSlotAvailability();
 
                 try {
 
                     const url =
                         '@Url.Action("GetTeacherBookedSlots", "Schedule")'
-                        + '?teacherID=' + teacherID;
+                        + '?teacherID=' + teacherID
+                        + '&subjectOfferingID=' + subjectOfferingID;
 
                     const response = await fetch(url);
 
@@ -689,9 +690,9 @@
                         throw new Error("Unable to retrieve teacher availability.");
                     }
 
-                    const bookedSlots = await response.json();
+                    const data = await response.json();
 
-                    bookedSlots.forEach(slot => {
+                    data.bookedSlots.forEach(slot => {
 
                         const key =
                             `${slot.day}-${slot.timePeriodID}`;
@@ -712,7 +713,6 @@
                 finally {
 
                     teacherAvailabilityLoading = false;
-
                     updateSlotAvailability();
 
                 }

@@ -186,7 +186,8 @@ namespace CNHSworkloadAndClassSchedulingSystem.Data
                 {
                     s.TeacherID,
                     s.TimePeriodID,
-                    s.DayOfWeek
+                    s.DayOfWeek,
+                    s.TermID
                 })
                 .IsUnique();
 
