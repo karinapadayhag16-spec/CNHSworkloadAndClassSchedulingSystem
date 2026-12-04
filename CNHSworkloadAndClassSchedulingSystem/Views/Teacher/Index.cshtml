@@ -24,13 +24,10 @@
                data-bs-toggle="tooltip"
                data-bs-placement="top"
                title="Add a new teacher">
-
                 <i class="bi bi-plus-circle"></i>
                 Add Teacher
-
             </a>
         }
-
     </div>
 
     <!-- SUCCESS MESSAGE -->
@@ -352,28 +349,32 @@
                                     }
 
                                     <!-- DELETE BUTTON -->
-                                    @if (User.Identity != null &&
-                                         User.Identity.IsAuthenticated &&
-                                         User.IsInRole("Admin"))
-                                    {
-                                        <span data-bs-toggle="tooltip"
-                                              data-bs-placement="top"
-                                              title="Permanently delete this teacher">
+                                        @if (User.Identity != null &&
+                                             User.Identity.IsAuthenticated &&
+                                             User.IsInRole("Admin") &&
+                                             teacher.CanDelete)
+                                        {
+                                            <form asp-controller="Teacher"
+                                                  asp-action="DeleteTeacher"
+                                                  asp-route-id="@teacher.TeacherID"
+                                                  method="post"
+                                                  class="d-inline"
+                                                  onsubmit="return confirm('Are you sure you want to permanently delete this teacher?');">
 
-                                            <button type="button"
-                                                    class="btn btn-sm btn-danger action-btn"
-                                                    data-bs-toggle="modal"
-                                                    data-bs-target="#deleteTeacherModal"
-                                                    data-teacher-id="@teacher.TeacherID"
-                                                    data-teacher-name="@teacher.LastName, @teacher.FirstName">
+                                                @Html.AntiForgeryToken()
 
-                                                <i class="bi bi-trash"></i>
-                                                Delete
+                                                <button type="submit"
+                                                        class="btn btn-sm btn-danger action-btn"
+                                                        data-bs-toggle="tooltip"
+                                                        title="Permanently delete this teacher">
 
-                                            </button>
+                                                    <i class="bi bi-trash"></i>
+                                                    Delete
 
-                                        </span>
-                                    }
+                                                </button>
+
+                                            </form>
+                                        }
 
                                 </div>
 

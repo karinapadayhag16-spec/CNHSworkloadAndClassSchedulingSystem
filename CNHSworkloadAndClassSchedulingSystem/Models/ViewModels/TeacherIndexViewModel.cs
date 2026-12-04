@@ -36,5 +36,6 @@ namespace CNHSworkloadAndClassSchedulingSystem.Models.ViewModels
             TotalWorkloadMinutes > 1800;
         public List<AssignedAncillaryDutyViewModel> AssignedAncillaryDuties
         { get; set; } = new();
+        public bool CanDelete { get; set; }
     }
 }

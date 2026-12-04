@@ -31,5 +31,6 @@ namespace CNHSworkloadAndClassSchedulingSystem.Models.ViewModels
 
         // Available active subject areas
         public List<SelectListItem> AvailableSubjectAreas { get; set; } = new();
+        public bool ConfirmPossibleDuplicate { get; set; }
     }
 }
