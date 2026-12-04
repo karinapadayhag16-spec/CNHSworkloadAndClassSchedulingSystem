@@ -247,6 +247,9 @@ namespace CNHSworkloadAndClassSchedulingSystem.Migrations
                     b.Property<int>("TeacherID")
                         .HasColumnType("int");
 
+                    b.Property<int>("TermID")
+                        .HasColumnType("int");
+
                     b.Property<int>("TimePeriodID")
                         .HasColumnType("int");
 
@@ -256,7 +259,7 @@ namespace CNHSworkloadAndClassSchedulingSystem.Migrations
 
                     b.HasIndex("TimePeriodID");
 
-                    b.HasIndex("TeacherID", "TimePeriodID", "DayOfWeek")
+                    b.HasIndex("TeacherID", "TimePeriodID", "DayOfWeek", "TermID")
                         .IsUnique();
 
                     b.ToTable("Schedules");

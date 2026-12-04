@@ -1493,11 +1493,15 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
                 .Distinct()
                 .ToList();
 
-            // Retrieve existing schedules occupying the selected days and periods.
+            // Retrieve existing schedules from the ACTIVE school year
+            // and selected term only.
             var existingSchedules = await _context.Schedules
                 .Where(s =>
                     selectedDays.Contains(s.DayOfWeek) &&
-                    selectedPeriodIDsForConflict.Contains(s.TimePeriodID))
+                    selectedPeriodIDsForConflict.Contains(s.TimePeriodID) &&
+                    s.SubjectOffering.TermID == model.TermID &&
+                    s.SubjectOffering.ClassSection.SchoolYearID ==
+                        activeSchoolYear.SchoolYearId)
                 .Select(s => new
                 {
                     s.TeacherID,
@@ -1551,7 +1555,8 @@ namespace CNHSworkloadAndClassSchedulingSystem.Controllers
                     SubjectOfferingID = subjectOffering.SubjectOfferingID,
                     TeacherID = model.TeacherID!.Value,
                     TimePeriodID = slot.TimePeriodID,
-                    DayOfWeek = slot.DayOfWeek
+                    DayOfWeek = slot.DayOfWeek,
+                    TermID = model.TermID,
                 }).ToList();
 
             _context.Schedules.AddRange(scheduleEntries);
